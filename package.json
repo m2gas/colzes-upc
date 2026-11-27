@@ -2,6 +2,7 @@
   "name": "colzes",
   "version": "0.0.0",
   "description": "Unofficial, student-made local MCP server to search and read UPC past Exams from UPCommons.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.13"
