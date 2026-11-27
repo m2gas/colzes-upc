@@ -15,18 +15,42 @@ export const registerFindSubjects: RegisterTool = (server, { store }) => {
     {
       title: "Find Subjects",
       description:
-        "Find UPC Subjects (assignatures) that have past Exams in UPCommons, by name or by official code. " +
-        "Name matching is case-insensitive and matches any part of the name. " +
+        "Find UPC Subjects (assignatures) that have past Exams in UPCommons, by name, acronym or official code. " +
+        'Name matching ignores case and accents ("fisica i" finds "FÍSICA I") and matches any part of the name. ' +
+        'Acronyms are derived from the initials of the name ("EDA" finds "ESTRUCTURES DE DADES I ALGORISMES"). ' +
+        "Narrow results with school and degree_plan (use list_degree_plans to get exact Degree Plan names). " +
         "The same course under a new code in a later plan is a different Subject, so a name search can return " +
         "several Subjects with similar names: use their Degree Plans to tell them apart, or ask the student.",
       inputSchema: {
-        query: z.string().trim().min(1).describe('Subject name (or part of it), e.g. "física", or an official code, e.g. "240016".'),
+        query: z
+          .string()
+          .trim()
+          .min(1)
+          .describe('Subject name (or part of it), e.g. "física", an acronym, e.g. "EDA", or an official code, e.g. "240016".'),
+        school: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe('Only Subjects with Exams tagged with this School: its acronym, e.g. "ETSEIB", or part of its name.'),
+        degree_plan: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe(
+            'Only Subjects with Exams tagged with this Degree Plan: its exact name from list_degree_plans, ' +
+              'e.g. "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)", or part of it.',
+          ),
       },
       outputSchema: {
-        subjects: z.array(SubjectSchema).describe("Matching Subjects; an exact code match comes first. Empty if none match."),
+        subjects: z
+          .array(SubjectSchema)
+          .describe("Matching Subjects; an exact code match comes first, then acronym matches. Empty if none match."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async ({ query }) => structured({ subjects: store.findSubjects({ query }) }),
+    async ({ query, school, degree_plan }) =>
+      structured({ subjects: store.findSubjects({ query, school, degreePlan: degree_plan }) }),
   );
 };

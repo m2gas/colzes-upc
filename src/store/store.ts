@@ -2,13 +2,18 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { META_TABLE, METADATA_TABLE_NAMES, METADATA_TABLES, SCHEMA_VERSION, SEED_FORMAT } from "./schema.js";
-import { foldForSearch } from "./search-text.js";
+import { foldForSearch, matchName, NameMatch } from "./search-text.js";
 
 export interface SubjectSummary {
   code: string;
   name: string;
   degree_plans: string[];
   schools: string[];
+  exam_count: number;
+}
+
+export interface DegreePlanSummary {
+  name: string;
   exam_count: number;
 }
 
@@ -29,6 +34,10 @@ export class Store {
     db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
     db.function("colzes_fold", { deterministic: true }, (text) =>
       typeof text === "string" ? foldForSearch(text) : null,
+    );
+    // How a name matches a user query (NameMatch: 0 none, 1 fragment, 2 acronym).
+    db.function("colzes_match", { deterministic: true }, (name, query) =>
+      typeof name === "string" && typeof query === "string" ? matchName(name, query) : NameMatch.None,
     );
     db.exec(META_TABLE);
     const store = new Store(db);
@@ -57,20 +66,30 @@ export class Store {
     });
   }
 
-  /** Subjects whose code equals the query, or whose name contains it (case-insensitive). */
-  findSubjects({ query }: { query: string }): SubjectSummary[] {
-    const q = query.trim();
+  /**
+   * Subjects whose code equals the query, whose acronym is the query, or whose
+   * name contains it (case- and accent-insensitive). Optionally only Subjects
+   * with Exams tagged with a matching School / Degree Plan (by acronym or name
+   * fragment). Exact code first, then acronym matches, then by name; Subjects
+   * sharing a name under different codes stay separate.
+   */
+  findSubjects({ query, school, degreePlan }: { query: string; school?: string; degreePlan?: string }): SubjectSummary[] {
     const rows = this.db
       .prepare(
         `SELECT s.code, s.name, COUNT(e.id) AS exam_count
            FROM subjects s JOIN exams e ON e.subject_code = s.code
-          WHERE s.code = ?1 COLLATE NOCASE
-             OR instr(colzes_fold(s.name), colzes_fold(?1)) > 0
+          WHERE (s.code = ?1 COLLATE NOCASE OR colzes_match(s.name, ?1) > 0)
+            AND (?2 IS NULL OR EXISTS (
+                  SELECT 1 FROM exam_schools xs JOIN exams xe ON xe.id = xs.exam_id
+                   WHERE xe.subject_code = s.code AND colzes_match(xs.school, ?2) > 0))
+            AND (?3 IS NULL OR EXISTS (
+                  SELECT 1 FROM exam_degree_plans xd JOIN exams xe ON xe.id = xd.exam_id
+                   WHERE xe.subject_code = s.code AND colzes_match(xd.degree_plan, ?3) > 0))
           GROUP BY s.code
-          ORDER BY (s.code = ?1 COLLATE NOCASE) DESC, s.name, s.code
+          ORDER BY (s.code = ?1 COLLATE NOCASE) DESC, colzes_match(s.name, ?1) DESC, s.name, s.code
           LIMIT ${MAX_SUBJECT_RESULTS}`,
       )
-      .all(q) as { code: string; name: string; exam_count: number }[];
+      .all(query.trim(), blankToNull(school), blankToNull(degreePlan)) as { code: string; name: string; exam_count: number }[];
 
     const plans = this.db.prepare(
       `SELECT DISTINCT d.degree_plan AS v FROM exam_degree_plans d JOIN exams e ON e.id = d.exam_id
@@ -89,6 +108,24 @@ export class Store {
       schools: column(schools, r.code),
       exam_count: Number(r.exam_count),
     }));
+  }
+
+  /**
+   * Degree Plans with the number of Exams tagged with each. With `school`, only
+   * Exams also tagged with a matching School (by acronym or name fragment) count.
+   */
+  listDegreePlans({ school }: { school?: string } = {}): DegreePlanSummary[] {
+    const rows = this.db
+      .prepare(
+        `SELECT d.degree_plan AS name, COUNT(DISTINCT d.exam_id) AS exam_count
+           FROM exam_degree_plans d
+          WHERE ?1 IS NULL OR EXISTS (
+                SELECT 1 FROM exam_schools xs WHERE xs.exam_id = d.exam_id AND colzes_match(xs.school, ?1) > 0)
+          GROUP BY d.degree_plan
+          ORDER BY d.degree_plan`,
+      )
+      .all(blankToNull(school)) as { name: string; exam_count: number }[];
+    return rows.map((r) => ({ name: r.name, exam_count: Number(r.exam_count) }));
   }
 
   private migrate(): void {
@@ -121,4 +158,8 @@ export class Store {
       throw err;
     }
   }
+}
+
+function blankToNull(v: string | undefined): string | null {
+  return v?.trim() ? v.trim() : null;
 }
