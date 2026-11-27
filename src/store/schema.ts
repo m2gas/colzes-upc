@@ -6,7 +6,7 @@
  * seed. Bump SCHEMA_VERSION whenever you change METADATA_TABLES.
  * Bump SEED_FORMAT only if old seeds can no longer be loaded.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const SEED_FORMAT = 1;
 
 export const METADATA_TABLE_NAMES = ["exam_languages", "exam_schools", "exam_degree_plans", "exams", "subjects"];
@@ -22,6 +22,9 @@ CREATE TABLE exams (
   handle TEXT NOT NULL,
   uri TEXT NOT NULL,
   title TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'unknown' CHECK (kind IN ('final', 'partial', 'resit', 'quiz', 'unknown')),
+  sequence INTEGER,
+  includes_solutions INTEGER NOT NULL DEFAULT 0,
   subject_code TEXT REFERENCES subjects(code),
   issued TEXT,
   year INTEGER,

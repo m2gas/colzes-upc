@@ -1,9 +1,10 @@
 import type { DSpaceItem } from "../upcommons/types.js";
+import { parseTitle, type ExamKind } from "./title-parser.js";
 
 /**
  * One Exam's metadata, normalised from a UPCommons item. This is what the seed
  * stores and the top-up (ticket 04) adds; extend it here when the store needs a
- * new field (e.g. parsed title fields in ticket 03).
+ * new field.
  */
 export interface ExamRecord {
   id: string;
@@ -11,6 +12,11 @@ export interface ExamRecord {
   uri: string;
   /** Original title, always kept verbatim. */
   title: string;
+  /** Parsed from the title (`title-parser.ts`); `unknown` when the title names no kind. */
+  kind: ExamKind;
+  /** Partial or Quiz number when the title gives one. */
+  sequence: number | null;
+  includesSolutions: boolean;
   /** Null when UPCommons has no parseable "NAME - CODE" course. */
   subject: { code: string; name: string } | null;
   degreePlans: string[];
@@ -32,12 +38,17 @@ export function toExamRecord(item: DSpaceItem): ExamRecord {
   const issued = first("dc.date.issued");
   const yearMatch = issued?.match(/^(\d{4})/);
   const accessValue = first("dc.rights.access") ?? "";
+  const title = first("dc.title") ?? item.name;
+  const parsed = parseTitle(title);
 
   return {
     id: item.uuid,
     handle: item.handle,
     uri: first("dc.identifier.uri") ?? `https://hdl.handle.net/${item.handle}`,
-    title: first("dc.title") ?? item.name,
+    title,
+    kind: parsed.kind,
+    sequence: parsed.sequence,
+    includesSolutions: parsed.includesSolutions,
     subject: parseSubject(first("dc.audience.course")),
     degreePlans: values("dc.audience.degree"),
     schools: values("dc.audience.mediator"),

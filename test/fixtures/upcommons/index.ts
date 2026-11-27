@@ -21,3 +21,8 @@ export const SCOPES = {
 export function recordedExams(): StubExam[] {
   return JSON.parse(readFileSync(new URL("./exams.json", import.meta.url), "utf8")) as StubExam[];
 }
+
+/** Extra recorded Exams covering more real title variants (see README.md); not served unless a test asks. */
+export function titleVariantExams(): StubExam[] {
+  return JSON.parse(readFileSync(new URL("./title-variants.json", import.meta.url), "utf8")) as StubExam[];
+}

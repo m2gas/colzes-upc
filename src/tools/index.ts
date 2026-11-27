@@ -1,5 +1,6 @@
 import type { RegisterTool } from "./context.js";
 import { registerFindSubjects } from "./find-subjects.js";
+import { registerListExams } from "./list-exams.js";
 
 /** Every tool the server exposes. New tool: add a file in this folder and one line here. */
-export const TOOLS: RegisterTool[] = [registerFindSubjects];
+export const TOOLS: RegisterTool[] = [registerFindSubjects, registerListExams];

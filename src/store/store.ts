@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { META_TABLE, METADATA_TABLE_NAMES, METADATA_TABLES, SCHEMA_VERSION, SEED_FORMAT } from "./schema.js";
 import { foldForSearch } from "./search-text.js";
+import { EXAM_KINDS, type ExamKind } from "../seed/title-parser.js";
 
 export interface SubjectSummary {
   code: string;
@@ -10,6 +11,35 @@ export interface SubjectSummary {
   degree_plans: string[];
   schools: string[];
   exam_count: number;
+}
+
+export interface ExamSummary {
+  id: string;
+  title: string;
+  year: number | null;
+  kind: ExamKind;
+  sequence: number | null;
+  includes_solutions: boolean;
+  languages: string[];
+  access: "open" | "restricted";
+  url: string;
+  cached: boolean;
+}
+
+export interface ExamFilters {
+  subjectCode: string;
+  yearFrom?: number;
+  yearTo?: number;
+  kind?: ExamKind;
+  /** ISO 639-2 code as tagged in UPCommons (`cat`, `spa`, `eng`). */
+  language?: string;
+}
+
+export interface ExamListing {
+  subject: { code: string; name: string };
+  exams: ExamSummary[];
+  /** Exams per kind under every filter except `kind`, so a kind filter's misses stay visible. */
+  kind_counts: Record<ExamKind, number>;
 }
 
 export const STORE_FILE = "colzes.sqlite";
@@ -89,6 +119,63 @@ export class Store {
       schools: column(schools, r.code),
       exam_count: Number(r.exam_count),
     }));
+  }
+
+  /** A Subject's Exams, newest first, filtered by year range, language and kind. Null if no such Subject. */
+  listExams(filters: ExamFilters): ExamListing | null {
+    const subject = this.db
+      .prepare("SELECT code, name FROM subjects WHERE code = ? COLLATE NOCASE")
+      .get(filters.subjectCode.trim()) as { code: string; name: string } | undefined;
+    if (!subject) return null;
+
+    const rows = this.db
+      .prepare(
+        `SELECT e.id, e.title, e.year, e.kind, e.sequence, e.includes_solutions, e.access, e.uri
+           FROM exams e
+          WHERE e.subject_code = :code
+            AND (:year_from IS NULL OR e.year >= :year_from)
+            AND (:year_to IS NULL OR e.year <= :year_to)
+            AND (:language IS NULL OR EXISTS (
+                  SELECT 1 FROM exam_languages l WHERE l.exam_id = e.id AND l.language = :language COLLATE NOCASE))
+          ORDER BY e.year IS NULL, e.year DESC, e.issued DESC, e.title, e.id`,
+      )
+      .all({
+        code: subject.code,
+        year_from: filters.yearFrom ?? null,
+        year_to: filters.yearTo ?? null,
+        language: filters.language ?? null,
+      }) as {
+      id: string;
+      title: string;
+      year: number | null;
+      kind: ExamKind;
+      sequence: number | null;
+      includes_solutions: number;
+      access: "open" | "restricted";
+      uri: string;
+    }[];
+
+    const kind_counts = Object.fromEntries(EXAM_KINDS.map((k) => [k, 0])) as Record<ExamKind, number>;
+    for (const r of rows) kind_counts[r.kind]++;
+
+    const languages = this.db.prepare("SELECT language AS v FROM exam_languages WHERE exam_id = ? ORDER BY 1");
+    const exams = rows
+      .filter((r) => !filters.kind || r.kind === filters.kind)
+      .map((r) => ({
+        id: r.id,
+        title: r.title,
+        year: r.year === null ? null : Number(r.year),
+        kind: r.kind,
+        sequence: r.sequence === null ? null : Number(r.sequence),
+        includes_solutions: Boolean(r.includes_solutions),
+        languages: (languages.all(r.id) as { v: string }[]).map((l) => l.v),
+        access: r.access,
+        url: r.uri,
+        // Nothing is downloaded yet; caching Exam content arrives with get_exam (ticket 05).
+        cached: false,
+      }));
+
+    return { subject, exams, kind_counts };
   }
 
   private migrate(): void {
