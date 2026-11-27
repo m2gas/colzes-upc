@@ -34,3 +34,14 @@ filed under older codes, `240053` (GETI 2010, Materials 2010, Matemàtiques 2009
 and `23702` (Enginyeria Industrial Pla 1994, tagged with EEBE too). Together with
 `ELECTROTÈCNIA - 240761` in `exams.json` they cover one Subject name shared by
 several codes.
+
+`title-variants.json`: 23 more real ETSEIB Exam items, same format and source,
+recorded on 2026-11-27 with about fifteen throttled keyword queries (Reava,
+Recull, "1er Control", "Quiz 2", "5è quadrimestre", "enunciat i solucions",
+"Parcial - 2", "3r Parcial", "parcial 1 2n quadrimestre"). They cover the title
+variants `list_exams` parses (`Examen Reava`, `Examen Parcial - 2`, `3r Parcial 1`,
+`1er Control`, `Quiz2- …`, `Examen final de reavaluació …: enunciat i solucions
+genèriques`, `Recull d'exàmens`, `(5è quadrimestre)`, `CONTROL DIGITAL (Examen, …)`,
+one Exam with no issue date). Their `scopes` hold only the ETSEIB sub-community.
+The stub doesn't serve them by default, so counts in other tests stay as they are;
+use `useUpcommonsStub({ exams: [...recordedExams(), ...titleVariantExams()] })`.
