@@ -1,5 +1,5 @@
 import { VERSION } from "../version.js";
-import type { DSpaceItem, ExamSearchPage } from "./types.js";
+import type { DSpaceBitstream, DSpaceBundle, DSpaceItem, ExamSearchPage } from "./types.js";
 
 /**
  * The only module that talks to UPCommons (DSpace 8.2 REST API).
@@ -11,6 +11,21 @@ import type { DSpaceItem, ExamSearchPage } from "./types.js";
 export interface UpcommonsClient {
   /** One page of Exams (items with `f.type=Examen`) inside a community or collection. */
   searchExams(params: SearchExamsParams): Promise<ExamSearchPage>;
+  /** An item's bundles: ORIGINAL (the PDF), TEXT (UPCommons' extracted text), THUMBNAIL, LICENSE… */
+  listBundles(itemId: string): Promise<DSpaceBundle[]>;
+  /** The files in one bundle. */
+  listBitstreams(bundleId: string): Promise<DSpaceBitstream[]>;
+  /**
+   * A file's content. Restricted content without a session fails with an
+   * `UpcommonsError` whose status is 401 (or 403).
+   */
+  downloadBitstream(bitstreamId: string): Promise<BitstreamContent>;
+}
+
+export interface BitstreamContent {
+  bytes: Uint8Array;
+  /** As UPCommons sent it, e.g. `application/pdf;charset=UTF-8`. */
+  contentType: string | null;
 }
 
 export interface SearchExamsParams {
@@ -68,7 +83,29 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
         .filter((i): i is DSpaceItem => i !== undefined);
       return { items, page: result.page };
     },
+
+    async listBundles(itemId) {
+      const body = (await http.getJson(`core/items/${encodeURIComponent(itemId)}/bundles`)) as Embedded<"bundles", DSpaceBundle>;
+      return embedded(body, "bundles");
+    },
+
+    async listBitstreams(bundleId) {
+      const body = (await http.getJson(`core/bundles/${encodeURIComponent(bundleId)}/bitstreams`)) as Embedded<"bitstreams", DSpaceBitstream>;
+      return embedded(body, "bitstreams");
+    },
+
+    downloadBitstream(bitstreamId) {
+      return http.getBytes(`core/bitstreams/${encodeURIComponent(bitstreamId)}/content`);
+    },
   };
+}
+
+type Embedded<K extends string, T> = { _embedded?: { [key in K]?: T[] } };
+
+function embedded<K extends string, T>(body: Embedded<K, T>, key: K): T[] {
+  const list = body._embedded?.[key];
+  if (!Array.isArray(list)) throw new UpcommonsError(`Unexpected ${key} response shape`);
+  return list;
 }
 
 interface DiscoverResponse {
@@ -82,8 +119,8 @@ interface DiscoverResponse {
 
 const MAX_BACKOFF_MS = 30_000;
 
-type AttemptOutcome =
-  | { ok: true; body: unknown }
+type AttemptOutcome<T> =
+  | { ok: true; body: T }
   | { ok: false; retryable: boolean; retryAfterMs?: number; error: UpcommonsError };
 
 /** Throttled, retrying HTTP with a descriptive user-agent. Requests are serialised, one in flight at a time. */
@@ -104,19 +141,30 @@ class PoliteHttp {
     this.userAgent = o.userAgent ?? USER_AGENT;
   }
 
-  getJson(path: string, query: Record<string, string>): Promise<unknown> {
+  getJson(path: string, query: Record<string, string> = {}): Promise<unknown> {
+    return this.request(path, query, "application/json", (res) => res.json());
+  }
+
+  getBytes(path: string): Promise<BitstreamContent> {
+    return this.request(path, {}, "*/*", async (res) => ({
+      bytes: new Uint8Array(await res.arrayBuffer()),
+      contentType: res.headers.get("content-type"),
+    }));
+  }
+
+  private request<T>(path: string, query: Record<string, string>, accept: string, read: (res: Response) => Promise<T>): Promise<T> {
     const url = new URL(path, this.baseUrl);
     for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
-    const run = () => this.fetchWithRetry(url);
+    const run = () => this.fetchWithRetry(url, accept, read);
     const result = this.queue.then(run, run);
     this.queue = result.catch(() => undefined);
     return result;
   }
 
-  private async fetchWithRetry(url: URL): Promise<unknown> {
+  private async fetchWithRetry<T>(url: URL, accept: string, read: (res: Response) => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       await this.waitForSlot();
-      const outcome = await this.attempt(url);
+      const outcome = await this.attempt(url, accept, read);
       this.lastFinish = performance.now();
       if (outcome.ok) return outcome.body;
       if (!outcome.retryable || attempt >= this.maxRetries) throw outcome.error;
@@ -125,14 +173,24 @@ class PoliteHttp {
     }
   }
 
-  private async attempt(url: URL): Promise<AttemptOutcome> {
+  /**
+   * One HTTP attempt. The single place requests are made: a session (ticket 06)
+   * adds its auth header here, so every call, content downloads included, uses it.
+   */
+  private async attempt<T>(url: URL, accept: string, read: (res: Response) => Promise<T>): Promise<AttemptOutcome<T>> {
     let res: Response;
     try {
-      res = await fetch(url, { headers: { "User-Agent": this.userAgent, Accept: "application/json" } });
+      res = await fetch(url, { headers: { "User-Agent": this.userAgent, Accept: accept } });
     } catch (err) {
       return { ok: false, retryable: true, error: new UpcommonsError(`Could not reach UPCommons: ${String(err)}`) };
     }
-    if (res.ok) return { ok: true, body: await res.json() };
+    if (res.ok) {
+      try {
+        return { ok: true, body: await read(res) };
+      } catch (err) {
+        return { ok: false, retryable: true, error: new UpcommonsError(`Broken response from UPCommons: ${String(err)}`) };
+      }
+    }
     await res.body?.cancel();
     return {
       ok: false,
