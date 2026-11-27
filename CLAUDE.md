@@ -2,6 +2,10 @@
 
 Unofficial, student-made local MCP server that lets AI agents search and read UPC past exams from UPCommons, so students can build Practice Exams. Read `GLOSSARY.md` and `docs/adr/` before working.
 
+## Decision log
+
+Before committing, append a section to `docs/decision-log.md` listing every decision this thread made (what, why, where), following the format at the top of that file. Include decisions that look small. Never rewrite earlier entries; add a new one that supersedes them.
+
 ## Agent skills
 
 ### Issue tracker
