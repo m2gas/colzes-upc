@@ -1,0 +1,7106 @@
+[
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "67c9b527-55e6-4339-9596-2edb347a5947"
+  ],
+  "item": {
+   "id": "1072d21e-a736-4405-9613-ff87cff55ed2",
+   "uuid": "1072d21e-a736-4405-9613-ff87cff55ed2",
+   "name": "SISTEMES DE CONTROL NO LINEALS (Examen 2n quadrimestre)",
+   "handle": "2117/168472",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "SISTEMES DE CONTROL NO LINEALS - 240AR021",
+      "language": null,
+      "authority": "virtual::40594",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN AUTOMÀTICA I ROBÒTICA (Pla 2012)",
+      "language": null,
+      "authority": "c79a58f2-9435-4ec1-8655-49c3529a1761",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Màster",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2019-09-19T17:10:49Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2019-09-19T17:10:49Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2019-06-19",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/168472",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "SISTEMES DE CONTROL NO LINEALS (Examen 2n quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "1412fb9a-bccc-47c8-9d12-54c1572d242b",
+      "language": null,
+      "authority": "virtual::40594",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "aec0b91e-a020-427c-ab6c-602fe51240cd",
+      "language": null,
+      "authority": "virtual::40594",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "aec0b91e-a020-427c-ab6c-602fe51240cd",
+      "language": null,
+      "authority": "virtual::40594",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:48:23.570+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "1cc3f069-dc0b-4a03-b102-ae3ce960666d",
+   "uuid": "1cc3f069-dc0b-4a03-b102-ae3ce960666d",
+   "name": "FÍSICA FONAMENTAL I (Examen parcial 2n quadrimestre)",
+   "handle": "2117/411856",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40370",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-07-17T09:09:08Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-07-17T09:09:08Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-04-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Preguntes curtes",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/411856",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA FONAMENTAL I (Examen parcial 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40370",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40370",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40370",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:31.086+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "885f1ee2-4411-47bb-bb65-eed39492c452"
+  ],
+  "item": {
+   "id": "1f5c80d5-d15c-4a28-a758-0add9524aed3",
+   "uuid": "1f5c80d5-d15c-4a28-a758-0add9524aed3",
+   "name": "ELECTROTÈCNIA (Examen parcial 2n quadrimestre)",
+   "handle": "2117/464682",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ELECTROTÈCNIA - 240761",
+      "language": null,
+      "authority": "virtual::54664",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN TECNOLOGIES INDUSTRIALS I ANÀLISI ECONÒMICA (Pla 2018)",
+      "language": null,
+      "authority": "4cb876aa-74b7-4604-a674-9c69288314f2",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Dòria Cerezo, Arnau",
+      "language": null,
+      "authority": "22f6b912-4630-415d-9188-1380ab7f5e0c;orcid:0000-0001-9352-066X;drac:182289;gauss:1004531",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Fretes Acevedo, Héctor Daniel",
+      "language": null,
+      "authority": "abc85def-36ba-48f3-8a95-97cf7388cee4;drac:34200288;gauss:1296049;orcid:0000-0002-2781-4173",
+      "confidence": 600,
+      "place": 1
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2026-06-18T17:24:04Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2026-04-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Test",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2025/2026",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/464682",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Open Access",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ELECTROTÈCNIA (Examen parcial 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "aa6460fe-e523-4c7d-a8d0-6afb02095bc5",
+      "language": null,
+      "authority": "virtual::54664",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "active",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "1482e45b-1c6d-4af2-b191-2a55c5ab617f",
+      "language": null,
+      "authority": "virtual::54664",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "1482e45b-1c6d-4af2-b191-2a55c5ab617f",
+      "language": null,
+      "authority": "virtual::54664",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-07-19T04:52:19.165+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "34b778ad-b684-46fe-b35a-68bdc9682079",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "c621cab7-7825-4a18-a516-f48f5c3fcbb3",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "21cb8812-e0d2-429a-94e5-309c33675258",
+   "uuid": "21cb8812-e0d2-429a-94e5-309c33675258",
+   "name": "ÀLGEBRA LINEAL (Examen parcial 2n quadrimestre)",
+   "handle": "2117/367533",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ÀLGEBRA LINEAL - 240011",
+      "language": null,
+      "authority": "virtual::39301",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": "741feb1a-f2fa-4595-a714-fb98c258aa31",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 3
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Amorós Torrent, Jaume",
+      "language": null,
+      "authority": "d45888b4-f1c6-45d7-ae5d-0b1731878246;orcid:0000-0002-3133-9985;drac:180348;gauss:1002696",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Delgado, Juan Antonio",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Fernández, Jesús",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "Bonet Revés, Carles",
+      "language": null,
+      "authority": "164c498f-3c5b-4f8a-966f-2ad28c9d7e20;orcid:0000-0002-4413-7952;drac:178924;gauss:1000872",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "Mancebo, Antonio",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 4
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-05-19T12:25:26Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2022-05-19T12:25:26Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2022-04-06",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2on quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2021/2022",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/367533",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ÀLGEBRA LINEAL (Examen parcial 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "e291213d-f665-4579-b174-55596859de9e",
+      "language": null,
+      "authority": "virtual::39301",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7d644166-98bb-48f3-a8a7-f1ec0e6e39a0",
+      "language": null,
+      "authority": "virtual::39301",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7d644166-98bb-48f3-a8a7-f1ec0e6e39a0",
+      "language": null,
+      "authority": "virtual::39301",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:40:42.833+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "34b778ad-b684-46fe-b35a-68bdc9682079",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "23835bd3-9ae3-4fff-ac97-4294d0cfff11",
+   "uuid": "23835bd3-9ae3-4fff-ac97-4294d0cfff11",
+   "name": "MÈTODES NUMÈRICS (Examen parcial_Quiz 2n quadrimestre)",
+   "handle": "2117/420389",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "MÈTODES NUMÈRICS - 240032",
+      "language": null,
+      "authority": "virtual::39312",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Susín Sánchez, Antonio",
+      "language": null,
+      "authority": "875a3604-b8cd-4f44-a649-e0672430a67e;orcid:0000-0002-0874-2784;drac:178603;gauss:1000634",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Ramírez, Rafael",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Puig, Joaquim",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "Roldán González, Pablo",
+      "language": null,
+      "authority": "346a2086-a4ba-49e0-82e1-10b0b962a37f;orcid:0000-0003-0744-1944;drac:183147;gauss:1004701",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "Jorba, Marc",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 4
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-12-11T19:23:01Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-12-11T19:23:01Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-05-03",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Test",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/420389",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "MÈTODES NUMÈRICS (Examen parcial_Quiz 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "6f93f3c5-61e7-4250-a59b-abb3bf107c15",
+      "language": null,
+      "authority": "virtual::39312",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "fe37867a-0c12-4f99-91e6-8c9d4266df83",
+      "language": null,
+      "authority": "virtual::39312",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "fe37867a-0c12-4f99-91e6-8c9d4266df83",
+      "language": null,
+      "authority": "virtual::39312",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:40:43.966+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "2c10bed4-e0ef-4ec2-911b-35011a08795d",
+   "uuid": "2c10bed4-e0ef-4ec2-911b-35011a08795d",
+   "name": "FÍSICA FONAMENTAL I (Examen final 1r quadrimestre)",
+   "handle": "2117/401931",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40373",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-02-14T17:38:15Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-02-14T17:38:15Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-01-12",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Qüestions i problemes + examen de pràctiques de laboratori",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/401931",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA FONAMENTAL I (Examen final 1r quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40373",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40373",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40373",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:32.512+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "3179cc93-d046-45d6-83a1-00593f2b441e",
+   "uuid": "3179cc93-d046-45d6-83a1-00593f2b441e",
+   "name": "Solucions Segon Control AS – Grup 10",
+   "handle": "2117/154560",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ARQUITECTURA DEL SOFTWARE - 270080",
+      "language": null,
+      "authority": "virtual::31539",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+      "language": null,
+      "authority": "b7868388-2540-4d35-ac9b-951b1884ad2e",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES AEROESPACIALS (Pla 2010)",
+      "language": null,
+      "authority": "4c6ab895-47a5-4eb8-bc44-14914c092f81",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "GRAU EN ENGINYERIA CIVIL (Pla 2010)",
+      "language": null,
+      "authority": "38ae1ca3-ad61-4c31-8fc4-79afbe7703cc",
+      "confidence": 600,
+      "place": 4
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Camins, Canals i Ports de Barcelona",
+      "language": null,
+      "authority": "95055d1b-4cf6-4b75-9138-0ba02343553d",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2013-09-13T09:36:06Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2013-09-13T09:36:06Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2011-11-25",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/154560",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Solucions Segon Control AS – Grup 10",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "e6608607-04df-4833-9fa8-d7d5f0695467",
+      "language": null,
+      "authority": "virtual::31539",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "336a6f9c-4610-40fd-831f-686675bd2fac",
+      "language": null,
+      "authority": "virtual::31539",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "336a6f9c-4610-40fd-831f-686675bd2fac",
+      "language": null,
+      "authority": "virtual::31539",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:58:47.430+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "3fd7f2aa-8491-45f4-90c0-455f1dc08221",
+   "uuid": "3fd7f2aa-8491-45f4-90c0-455f1dc08221",
+   "name": "Examen Parcial",
+   "handle": "2117/330765",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA DE FLUIDS - 230487",
+      "language": null,
+      "authority": "virtual::34857",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+      "language": null,
+      "authority": "f8b2dd0d-67e6-47cf-95f7-2693c1a21b63",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+      "language": null,
+      "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2020-10-26T10:15:35Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2020-10-26T10:15:35Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2019",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/330765",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Parcial",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "750ccf53-c749-4c9d-aa40-5bf3c95cda81",
+      "language": null,
+      "authority": "virtual::34857",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::34857",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::34857",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:21:52.348+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "34b778ad-b684-46fe-b35a-68bdc9682079",
+   "c621cab7-7825-4a18-a516-f48f5c3fcbb3",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "405707db-da2c-4fb3-a760-03b73b62942f",
+   "uuid": "405707db-da2c-4fb3-a760-03b73b62942f",
+   "name": "ESTADÍSTICA (Exàmen parcial 2n quadrimestre)",
+   "handle": "2117/367499",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ESTADÍSTICA - 240042",
+      "language": null,
+      "authority": "virtual::39425",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": "741feb1a-f2fa-4595-a714-fb98c258aa31",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 3
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-05-18T13:22:02Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2022-05-18T13:22:02Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2022-04-04",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2on quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2021/2022",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/367499",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "spa",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ESTADÍSTICA (Exàmen parcial 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "27ff91c0-b407-4875-9373-d7223a5024b8",
+      "language": null,
+      "authority": "virtual::39425",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "f66fe041-42a1-4f1b-8b17-c2904c2e6452",
+      "language": null,
+      "authority": "virtual::39425",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "f66fe041-42a1-4f1b-8b17-c2904c2e6452",
+      "language": null,
+      "authority": "virtual::39425",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:40:57.711+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "5344a1f3-ee45-47f7-9ee9-1e2fd9060873",
+   "uuid": "5344a1f3-ee45-47f7-9ee9-1e2fd9060873",
+   "name": "Examen Parcial",
+   "handle": "2117/164235",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA DE FLUIDS - 230487",
+      "language": null,
+      "authority": "virtual::34896",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+      "language": null,
+      "authority": "f8b2dd0d-67e6-47cf-95f7-2693c1a21b63",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+      "language": null,
+      "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2019-02-15T09:09:03Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2019-02-15T09:09:03Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2018-11-20",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/164235",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Parcial",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "750ccf53-c749-4c9d-aa40-5bf3c95cda81",
+      "language": null,
+      "authority": "virtual::34896",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::34896",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::34896",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:21:57.249+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "c621cab7-7825-4a18-a516-f48f5c3fcbb3",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "34b778ad-b684-46fe-b35a-68bdc9682079"
+  ],
+  "item": {
+   "id": "697a8935-9573-4e3c-9123-37510edc8d2c",
+   "uuid": "697a8935-9573-4e3c-9123-37510edc8d2c",
+   "name": "CÀLCUL I (Examen parcial 1r quadrimestre)",
+   "handle": "2117/381563",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "CÀLCUL I - 240012",
+      "language": null,
+      "authority": "virtual::39588",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": "741feb1a-f2fa-4595-a714-fb98c258aa31",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 3
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Bonet Revés, Carles",
+      "language": null,
+      "authority": "164c498f-3c5b-4f8a-966f-2ad28c9d7e20;orcid:0000-0002-4413-7952;drac:178924;gauss:1000872",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Hernando, Carmen",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Peña, Marta",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "Solá-Morales, Joan",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "Villanueva Castelltort, Jordi",
+      "language": null,
+      "authority": "0c318d0f-0c99-4b0a-af2c-e8020663406d;orcid:0000-0001-8725-2785;drac:179951;gauss:1002328",
+      "confidence": 600,
+      "place": 4
+     },
+     {
+      "value": "Pizarro, Jordi",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 5
+     },
+     {
+      "value": "Moreno, Román",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 6
+     },
+     {
+      "value": "Lamas Rodríguez, José",
+      "language": null,
+      "authority": "0db3621c-e8e6-4351-8dc2-e32aa5c8fcc2;orcid:0000-0002-1809-1823;drac:30147245",
+      "confidence": 600,
+      "place": 7
+     },
+     {
+      "value": "Schmidt, Marc",
+      "language": null,
+      "authority": null,
+      "confidence": 600,
+      "place": 8
+     },
+     {
+      "value": "Bruera Méndez, Renzo",
+      "language": null,
+      "authority": "6679cad5-3e86-410f-ac71-9559fb0e4a6c;orcid:0000-0003-1184-4586;drac:32267891",
+      "confidence": 600,
+      "place": 9
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2023-02-01T08:47:45Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2023-02-01T08:47:45Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2022-10-28",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Enunciat i solució de l'examen parcial de l'assignatura Càlcul I del 1r quadrimestre del curs 2022-2023.",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "1r quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2022/2023",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/381563",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "CÀLCUL I (Examen parcial 1r quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "63f79367-5c92-4658-ab44-ef8e3d7b0627",
+      "language": null,
+      "authority": "virtual::39588",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "b68da9ad-8571-4819-8098-69a21a328bb5",
+      "language": null,
+      "authority": "virtual::39588",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "b68da9ad-8571-4819-8098-69a21a328bb5",
+      "language": null,
+      "authority": "virtual::39588",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-09-20T06:42:17.917+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0dede6c1-9c64-4ff4-ae91-314f6967839c"
+  ],
+  "item": {
+   "id": "6bb23670-b634-4a34-b661-60321c450460",
+   "uuid": "6bb23670-b634-4a34-b661-60321c450460",
+   "name": "CONTROL NO LINEAL, ÒPTIM I PREDICTIU (Examen 2n quadrimestre)",
+   "handle": "2117/168548",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "CONTROL NO LINEAL, ÒPTIM I PREDICTIU - 240IAU21",
+      "language": null,
+      "authority": "virtual::41207",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN ENGINYERIA INDUSTRIAL (Pla 2014)",
+      "language": null,
+      "authority": "053a5c9d-b4a1-4b03-82b1-051a0dfb0a5a",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Màster",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2019-09-20T17:47:58Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2019-09-20T17:47:58Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2019-06-27",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/168548",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "CONTROL NO LINEAL, ÒPTIM I PREDICTIU (Examen 2n quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "5a284fd0-6584-4ceb-b9a9-551d3c26ab30",
+      "language": null,
+      "authority": "virtual::41207",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "5769169e-6501-48d7-974d-4473944a2c02",
+      "language": null,
+      "authority": "virtual::41207",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "5769169e-6501-48d7-974d-4473944a2c02",
+      "language": null,
+      "authority": "virtual::41207",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:51:16.546+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0dede6c1-9c64-4ff4-ae91-314f6967839c"
+  ],
+  "item": {
+   "id": "74470acb-6096-4a7b-9768-39ff33a2a4c7",
+   "uuid": "74470acb-6096-4a7b-9768-39ff33a2a4c7",
+   "name": "TECNOLOGIA DE MÀQUINES (Examen de reavaluació)",
+   "handle": "2117/364448",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "TECNOLOGIA DE MÀQUINES - 240EI012",
+      "language": null,
+      "authority": "virtual::41217",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN ENGINYERIA INDUSTRIAL (Pla 2014)",
+      "language": null,
+      "authority": "053a5c9d-b4a1-4b03-82b1-051a0dfb0a5a",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Màster",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-17T16:08:22Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2022-03-17T16:08:22Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2015-07-03",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2022-03-17T16:08:23Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Enunciat i solució de l'examen reavaluació de l'assignatura Tecnologia de Màquines del curs 2014-2015",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/364448",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "TECNOLOGIA DE MÀQUINES (Examen de reavaluació)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "af5a1b06-aeff-4138-bbc1-86bfe022a6f3",
+      "language": null,
+      "authority": "virtual::41217",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7db24845-7637-45f7-93ae-839c3135d782",
+      "language": null,
+      "authority": "virtual::41217",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7db24845-7637-45f7-93ae-839c3135d782",
+      "language": null,
+      "authority": "virtual::41217",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:51:18.665+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "784c5894-2e24-4bf1-b9ca-5f056651062b",
+   "uuid": "784c5894-2e24-4bf1-b9ca-5f056651062b",
+   "name": "FÍSICA I (Examen final, 2n quadrimestre)",
+   "handle": "2117/433620",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40382",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Garcia Benadí, Albert",
+      "language": null,
+      "authority": "1eb17de3-7cef-4e8b-8ddb-4c6692bd84b0;orcid:0000-0002-5560-4392;drac:2184319;gauss:1003561",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Sánchez Baena, Juan",
+      "language": null,
+      "authority": "ff267ba3-b3e5-4dc5-bbe1-fa5820c78cf4;orcid:0000-0001-6825-2843;drac:19687486;gauss:1161664",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Grossi, Claudia",
+      "language": null,
+      "authority": "c9bd1d77-2517-4a0c-963c-2e6de27f4065;orcid:0000-0001-6678-4440;drac:4983877;gauss:1119983",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "Salud Puig, Josep",
+      "language": null,
+      "authority": "a8729481-9639-4512-b04d-3efe7d81b345;orcid:0000-0002-9359-8122;drac:179514;gauss:1001835",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "Sempau Roma, Josep",
+      "language": null,
+      "authority": "02d348eb-0b42-4ef9-8200-ccc950fcc1ed;orcid:0000-0002-2754-7685;drac:179812;gauss:1002183",
+      "confidence": 600,
+      "place": 4
+     },
+     {
+      "value": "Díez Berart, Sergio",
+      "language": null,
+      "authority": "b29add1a-d6c2-4e74-ad03-f2805d665819;orcid:0000-0002-7241-9009;drac:182125;gauss:1004382",
+      "confidence": 600,
+      "place": 5
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2025-07-07T08:02:53Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2025-07-07T08:02:53Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2025-07-04",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2025-07-04T12:10:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "L'examen i les solucions de la reavaluació del curs de Física I  l'ETSEIB [GETI] 2024/2025",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2024/2025",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/433620",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Open Access",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA I (Examen final, 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40382",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.identifier.atenea": [
+     {
+      "value": "5008645",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40382",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40382",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:37.387+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "796ab091-48e9-48c0-aeaa-b67239c8f231",
+   "uuid": "796ab091-48e9-48c0-aeaa-b67239c8f231",
+   "name": "Examen Parcial",
+   "handle": "2117/159665",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA DE FLUIDS - 230487",
+      "language": null,
+      "authority": "virtual::34993",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+      "language": null,
+      "authority": "f8b2dd0d-67e6-47cf-95f7-2693c1a21b63",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+      "language": null,
+      "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2016-05-02T08:47:13Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2016-05-02T08:47:13Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2015-11-10",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/159665",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Parcial",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "750ccf53-c749-4c9d-aa40-5bf3c95cda81",
+      "language": null,
+      "authority": "virtual::34993",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::34993",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::34993",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:22:10.332+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "7a4ec67d-9cf6-4228-8e31-4e8825871f83",
+   "uuid": "7a4ec67d-9cf6-4228-8e31-4e8825871f83",
+   "name": "FÍSICA FONAMENTAL I (Examen final 2n quadrimestre)",
+   "handle": "2117/412138",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40384",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-07-19T13:14:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-07-19T13:14:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-06-12",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Preguntes curtes",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/412138",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA FONAMENTAL I (Examen final 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40384",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40384",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40384",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:37.694+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "34b778ad-b684-46fe-b35a-68bdc9682079",
+   "c621cab7-7825-4a18-a516-f48f5c3fcbb3"
+  ],
+  "item": {
+   "id": "7f331801-f462-4c31-a661-f56280630293",
+   "uuid": "7f331801-f462-4c31-a661-f56280630293",
+   "name": "ELECTROMAGNETISME (Examen de reavaluació)",
+   "handle": "2117/364176",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ELECTROMAGNETISME - 240031",
+      "language": null,
+      "authority": "virtual::39672",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": "741feb1a-f2fa-4595-a714-fb98c258aa31",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-15T18:25:18Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2022-03-15T18:25:18Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2016-07",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2022-03-15T18:25:18Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Enunciats i solució de l'examen de reavaluació de l'assignatura Electromagnetisme del curs 2015-2016",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/364176",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ELECTROMAGNETISME (Examen de reavaluació)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "8a1e0361-460a-4a85-8130-fc005020da72",
+      "language": null,
+      "authority": "virtual::39672",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "bd350907-205e-4f19-b616-0ba34d406254",
+      "language": null,
+      "authority": "virtual::39672",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "bd350907-205e-4f19-b616-0ba34d406254",
+      "language": null,
+      "authority": "virtual::39672",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:41:29.837+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "868230d1-5583-472d-8ae6-0285e4fd2eab",
+   "uuid": "868230d1-5583-472d-8ae6-0285e4fd2eab",
+   "name": "FÍSICA FONAMENTAL I (Examen de pràctiques de laboratori)",
+   "handle": "2117/412139",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40387",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-07-19T13:16:28Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-07-19T13:16:28Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-06-12",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Preguntes curtes",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/412139",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA FONAMENTAL I (Examen de pràctiques de laboratori)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40387",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40387",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40387",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:38.624+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "8998dcf7-4bbb-4ef7-8545-002647f931ed",
+   "uuid": "8998dcf7-4bbb-4ef7-8545-002647f931ed",
+   "name": "FÍSICA I (Examen final, 1r quadrimestre)",
+   "handle": "2117/425510",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40388",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Garcia Benadí, Albert",
+      "language": null,
+      "authority": "1eb17de3-7cef-4e8b-8ddb-4c6692bd84b0;orcid:0000-0002-5560-4392;drac:2184319;gauss:1003561",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Díez Berart, Sergio",
+      "language": null,
+      "authority": "b29add1a-d6c2-4e74-ad03-f2805d665819;orcid:0000-0002-7241-9009;drac:182125;gauss:1004382",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Levit Valenzuela, Rafael",
+      "language": null,
+      "authority": "b856c22d-11d2-47e4-a23b-bc12b242cbe9;drac:183063;gauss:1067623",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2025-03-03T13:02:35Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2025-03-03T13:02:35Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2025-03-03",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2025-03-03T12:10:08Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Examen, amb solucions, de laboratori de Física I del quadrimestre de tardor curs 2024/2025 del GeTI de l'ETSEIB.",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "1r quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2024/2025",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/425510",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Open Access",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA I (Examen final, 1r quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40388",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.identifier.atenea": [
+     {
+      "value": "4950578",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40388",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40388",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:39.232+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "8c551b48-5139-4dde-b02d-016a6d9f9fb4",
+   "uuid": "8c551b48-5139-4dde-b02d-016a6d9f9fb4",
+   "name": "Examen final",
+   "handle": "2117/410102",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA DE FLUIDS - 230487",
+      "language": null,
+      "authority": "virtual::35039",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+      "language": null,
+      "authority": "f8b2dd0d-67e6-47cf-95f7-2693c1a21b63",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+      "language": null,
+      "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-06-17T13:45:07Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-06-17T13:45:07Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-01",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "1r quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023-2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/410102",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen final",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "750ccf53-c749-4c9d-aa40-5bf3c95cda81",
+      "language": null,
+      "authority": "virtual::35039",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::35039",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::35039",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:22:16.487+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "91ae0fbd-a844-4e5e-9dbf-6aa8371668c1",
+   "uuid": "91ae0fbd-a844-4e5e-9dbf-6aa8371668c1",
+   "name": "Solucions Tercer Control AS – Grup 10",
+   "handle": "2117/154562",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ARQUITECTURA DEL SOFTWARE - 270080",
+      "language": null,
+      "authority": "virtual::31807",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+      "language": null,
+      "authority": "b7868388-2540-4d35-ac9b-951b1884ad2e",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES AEROESPACIALS (Pla 2010)",
+      "language": null,
+      "authority": "4c6ab895-47a5-4eb8-bc44-14914c092f81",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "GRAU EN ENGINYERIA CIVIL (Pla 2010)",
+      "language": null,
+      "authority": "38ae1ca3-ad61-4c31-8fc4-79afbe7703cc",
+      "confidence": 600,
+      "place": 4
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Camins, Canals i Ports de Barcelona",
+      "language": null,
+      "authority": "95055d1b-4cf6-4b75-9138-0ba02343553d",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2013-09-13T09:39:57Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2013-09-13T09:39:57Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2011-12-23",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/154562",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Solucions Tercer Control AS – Grup 10",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "e6608607-04df-4833-9fa8-d7d5f0695467",
+      "language": null,
+      "authority": "virtual::31807",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "336a6f9c-4610-40fd-831f-686675bd2fac",
+      "language": null,
+      "authority": "virtual::31807",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "336a6f9c-4610-40fd-831f-686675bd2fac",
+      "language": null,
+      "authority": "virtual::31807",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:59:23.562+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "92dadab1-a01d-47bf-9e9f-1c1167f5eff6",
+   "uuid": "92dadab1-a01d-47bf-9e9f-1c1167f5eff6",
+   "name": "Examen  Quiz 1",
+   "handle": "2117/170042",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ANÀLISI DE DADES I EXPLOTACIÓ DE LA INFORMACIÓ - 270100",
+      "language": null,
+      "authority": "virtual::31813",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+      "language": null,
+      "authority": "b7868388-2540-4d35-ac9b-951b1884ad2e",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES AEROESPACIALS (Pla 2010)",
+      "language": null,
+      "authority": "4c6ab895-47a5-4eb8-bc44-14914c092f81",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "GRAU EN ENGINYERIA CIVIL (Pla 2010)",
+      "language": null,
+      "authority": "38ae1ca3-ad61-4c31-8fc4-79afbe7703cc",
+      "confidence": 600,
+      "place": 4
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Camins, Canals i Ports de Barcelona",
+      "language": null,
+      "authority": "95055d1b-4cf6-4b75-9138-0ba02343553d",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2019-10-14T08:31:07Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2019-10-14T08:31:07Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2019-04-02",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/170042",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen  Quiz 1",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "5fb368a4-bd23-4c19-b38e-9fed519fad36",
+      "language": null,
+      "authority": "virtual::31813",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "45c35884-6ed0-4e49-812a-2078954508be",
+      "language": null,
+      "authority": "virtual::31813",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "45c35884-6ed0-4e49-812a-2078954508be",
+      "language": null,
+      "authority": "virtual::31813",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:59:24.397+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0dede6c1-9c64-4ff4-ae91-314f6967839c"
+  ],
+  "item": {
+   "id": "940787bf-dd1f-4964-b656-2361ceaeb0bc",
+   "uuid": "940787bf-dd1f-4964-b656-2361ceaeb0bc",
+   "name": "TECNOLOGIA DE MÀQUINES (Examen de reavaluació)",
+   "handle": "2117/364454",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "TECNOLOGIA DE MÀQUINES - 240EI012",
+      "language": null,
+      "authority": "virtual::41256",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN ENGINYERIA INDUSTRIAL (Pla 2014)",
+      "language": null,
+      "authority": "053a5c9d-b4a1-4b03-82b1-051a0dfb0a5a",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Màster",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-17T16:08:30Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2022-03-17T16:08:30Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2017-07-05",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2022-03-17T16:08:31Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Enunciat i solució de l'examen reavaluació de l'assignatura Tecnologia de Màquines del curs 2016-2017",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/364454",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "TECNOLOGIA DE MÀQUINES (Examen de reavaluació)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "af5a1b06-aeff-4138-bbc1-86bfe022a6f3",
+      "language": null,
+      "authority": "virtual::41256",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7db24845-7637-45f7-93ae-839c3135d782",
+      "language": null,
+      "authority": "virtual::41256",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7db24845-7637-45f7-93ae-839c3135d782",
+      "language": null,
+      "authority": "virtual::41256",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:51:26.276+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "9b74d825-07b2-48cc-907e-b14e8f3af9ba",
+   "uuid": "9b74d825-07b2-48cc-907e-b14e8f3af9ba",
+   "name": "Examen Parcial",
+   "handle": "2117/162291",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA DE FLUIDS - 230487",
+      "language": null,
+      "authority": "virtual::35089",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+      "language": null,
+      "authority": "f8b2dd0d-67e6-47cf-95f7-2693c1a21b63",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+      "language": null,
+      "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2017-10-04T15:41:44Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2017-10-04T15:41:44Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2016-10-10",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/162291",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Parcial",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "750ccf53-c749-4c9d-aa40-5bf3c95cda81",
+      "language": null,
+      "authority": "virtual::35089",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::35089",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::35089",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:22:22.809+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "a6b15356-cc21-483f-a86a-539a0c5d5f3a",
+   "uuid": "a6b15356-cc21-483f-a86a-539a0c5d5f3a",
+   "name": "FÍSICA FONAMENTAL I (Examen parcial 2on quadrimestre)",
+   "handle": "2117/407342",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40392",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-04-30T17:08:30Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-04-30T17:08:30Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-04-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Test i preguntes curtes",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/407342",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA FONAMENTAL I (Examen parcial 2on quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40392",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40392",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40392",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:41.202+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "c621cab7-7825-4a18-a516-f48f5c3fcbb3"
+  ],
+  "item": {
+   "id": "a8182cc4-93f6-4967-853a-edfc5ffc2272",
+   "uuid": "a8182cc4-93f6-4967-853a-edfc5ffc2272",
+   "name": "MATERIALS (Examen parcial 2n quadrimestre)",
+   "handle": "2117/390572",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "MATERIALS - 240033",
+      "language": null,
+      "authority": "virtual::40296",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": "741feb1a-f2fa-4595-a714-fb98c258aa31",
+      "confidence": 600,
+      "place": 1
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2023-07-11T07:05:26Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2023-07-11T07:05:26Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2023-04-13",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Enunciat i solució de l'examen parcial de l'assignatura Materials del 2n quadrimestre del curs 2022-2023.",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2022/2023",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/390572",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "MATERIALS (Examen parcial 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "814f3c9e-1cda-4820-bced-0d2c8341e9e2",
+      "language": null,
+      "authority": "virtual::40296",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "2ccd9880-e882-4397-9592-986133b844f6",
+      "language": null,
+      "authority": "virtual::40296",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "2ccd9880-e882-4397-9592-986133b844f6",
+      "language": null,
+      "authority": "virtual::40296",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:45:35.499+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "a8c31ce9-b0a8-4199-8fe2-cdca6108acb5",
+   "uuid": "a8c31ce9-b0a8-4199-8fe2-cdca6108acb5",
+   "name": "FÍSICA I (Examen final, 1r quadrimestre)",
+   "handle": "2117/425512",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA I - 240016",
+      "language": null,
+      "authority": "virtual::40393",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.contributor.author": [
+     {
+      "value": "Garcia Benadí, Albert",
+      "language": null,
+      "authority": "1eb17de3-7cef-4e8b-8ddb-4c6692bd84b0;orcid:0000-0002-5560-4392;drac:2184319;gauss:1003561",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Díez Berart, Sergio",
+      "language": null,
+      "authority": "b29add1a-d6c2-4e74-ad03-f2805d665819;orcid:0000-0002-7241-9009;drac:182125;gauss:1004382",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Sánchez Baena, Juan",
+      "language": null,
+      "authority": "ff267ba3-b3e5-4dc5-bbe1-fa5820c78cf4;orcid:0000-0001-6825-2843;drac:19687486;gauss:1161664",
+      "confidence": 600,
+      "place": 2
+     },
+     {
+      "value": "Levit Valenzuela, Rafael",
+      "language": null,
+      "authority": "b856c22d-11d2-47e4-a23b-bc12b242cbe9;drac:183063;gauss:1067623",
+      "confidence": 600,
+      "place": 3
+     },
+     {
+      "value": "Salud Puig, Josep",
+      "language": null,
+      "authority": "a8729481-9639-4512-b04d-3efe7d81b345;orcid:0000-0002-9359-8122;drac:179514;gauss:1001835",
+      "confidence": 600,
+      "place": 4
+     },
+     {
+      "value": "Talavera Sánchez, Pedro",
+      "language": null,
+      "authority": "cb8c9269-10d7-4551-9926-c43b9edca24a;drac:180171;gauss:1119396",
+      "confidence": 600,
+      "place": 5
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2025-03-03T13:04:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2025-03-03T13:04:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2025-03-03",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2025-03-03T11:10:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "1r quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2024/2025",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/425512",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Open Access",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA I (Examen final, 1r quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "b95d4231-a7a4-43c5-a0a0-25b3195937a9",
+      "language": null,
+      "authority": "virtual::40393",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.identifier.atenea": [
+     {
+      "value": "4950497",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40393",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "7ef677d4-a576-4473-99ad-1f4c729c0256",
+      "language": null,
+      "authority": "virtual::40393",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:41.434+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "0d9fe49e-c9d3-4ac3-bb96-537e807000d4"
+  ],
+  "item": {
+   "id": "c4eeacda-358a-4da7-8e1c-0116d757864f",
+   "uuid": "c4eeacda-358a-4da7-8e1c-0116d757864f",
+   "name": "FÍSICA FONAMENTAL II (Examen parcial 2n quadrimestre)",
+   "handle": "2117/411873",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA II - 240026",
+      "language": null,
+      "authority": "virtual::40400",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": "cf445615-d1d8-4705-9212-731e86f32095",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-07-17T09:59:28Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2024-07-17T09:59:28Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-04-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Test",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "2n quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "2023/2024",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/411873",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FÍSICA FONAMENTAL II (Examen parcial 2n quadrimestre)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "668ac7a3-48ac-4ac2-8058-41a053eedaf2",
+      "language": null,
+      "authority": "virtual::40400",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "1e1bf420-59b4-4802-a5ea-85cabd00051c",
+      "language": null,
+      "authority": "virtual::40400",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "1e1bf420-59b4-4802-a5ea-85cabd00051c",
+      "language": null,
+      "authority": "virtual::40400",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:46:43.572+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "34b778ad-b684-46fe-b35a-68bdc9682079",
+   "c621cab7-7825-4a18-a516-f48f5c3fcbb3"
+  ],
+  "item": {
+   "id": "d6b8cae4-6877-4697-8824-15becd355c52",
+   "uuid": "d6b8cae4-6877-4697-8824-15becd355c52",
+   "name": "ELECTROMAGNETISME (Examen reavaluació 2017-2018)",
+   "handle": "2117/364182",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ELECTROMAGNETISME - 240031",
+      "language": null,
+      "authority": "virtual::40018",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": "741feb1a-f2fa-4595-a714-fb98c258aa31",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-15T18:25:24Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2022-03-15T18:25:24Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2018-07",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.updated": [
+     {
+      "value": "2022-03-15T18:25:24Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description": [
+     {
+      "value": "Enunciat i solució de l'examen reavaluació de l'assignatura Electromagnetisme del curs 2017-2018",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/364182",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ELECTROMAGNETISME (Examen reavaluació 2017-2018)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "8a1e0361-460a-4a85-8130-fc005020da72",
+      "language": null,
+      "authority": "virtual::40018",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "bd350907-205e-4f19-b616-0ba34d406254",
+      "language": null,
+      "authority": "virtual::40018",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "bd350907-205e-4f19-b616-0ba34d406254",
+      "language": null,
+      "authority": "virtual::40018",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:43:42.006+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264"
+  ],
+  "item": {
+   "id": "ee0ee88c-7bae-4125-8950-d0275372eb91",
+   "uuid": "ee0ee88c-7bae-4125-8950-d0275372eb91",
+   "name": "Examen Parcial",
+   "handle": "2117/354873",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FÍSICA DE FLUIDS - 230487",
+      "language": null,
+      "authority": "virtual::35295",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+      "language": null,
+      "authority": "f8b2dd0d-67e6-47cf-95f7-2693c1a21b63",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+      "language": null,
+      "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2021-10-28T10:39:06Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2021-10-28T10:39:06Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2020",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/354873",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Parcial",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "750ccf53-c749-4c9d-aa40-5bf3c95cda81",
+      "language": null,
+      "authority": "virtual::35295",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::35295",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "20b590f4-a5fc-4633-8ee9-6233ead8f5d5",
+      "language": null,
+      "authority": "virtual::35295",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:22:49.809+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "67c9b527-55e6-4339-9596-2edb347a5947"
+  ],
+  "item": {
+   "id": "f8b5f8d7-6dc5-42c2-968d-459f8ec40fa8",
+   "uuid": "f8b5f8d7-6dc5-42c2-968d-459f8ec40fa8",
+   "name": "SISTEMES DE CONTROL LINEAL MULTIVARIABLE (Examen 1r quadrimestre)",
+   "handle": "2117/176566",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "SISTEMES DE CONTROL LINEAL MULTIVARIABLE - 240AR011",
+      "language": null,
+      "authority": "virtual::40682",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN AUTOMÀTICA I ROBÒTICA (Pla 2012)",
+      "language": null,
+      "authority": "c79a58f2-9435-4ec1-8655-49c3529a1761",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Màster",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2020-02-03T18:42:08Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2020-02-03T18:42:08Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2020-01-16",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/176566",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "eng",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "SISTEMES DE CONTROL LINEAL MULTIVARIABLE (Examen 1r quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "77beed9b-7a80-49c9-b61d-019f698ee0ea",
+      "language": null,
+      "authority": "virtual::40682",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "8edf7547-d237-49bf-a42c-45f16ecdf005",
+      "language": null,
+      "authority": "virtual::40682",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "8edf7547-d237-49bf-a42c-45f16ecdf005",
+      "language": null,
+      "authority": "virtual::40682",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:48:31.351+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90"
+  ],
+  "item": {
+   "id": "fddb7f22-35f8-4217-a320-75c850d8788b",
+   "uuid": "fddb7f22-35f8-4217-a320-75c850d8788b",
+   "name": "Examen Parcial",
+   "handle": "2117/480956",
+   "metadata": {
+    "dc.date.accessioned": [
+     {
+      "value": "2026-11-16T10:23:48Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "1995-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicterm": [
+     {
+      "value": "1r quadrimestre",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.academicyear": [
+     {
+      "value": "1995/1996",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/480956",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Parcial",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-11-26T11:56:18.850+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ }
+]

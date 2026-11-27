@@ -1,0 +1,20 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Store } from "../store/store.js";
+import type { UpcommonsClient } from "../upcommons/client.js";
+
+/** What every tool may use. Add dependencies here, not as module globals. */
+export interface ToolContext {
+  store: Store;
+  upcommons: UpcommonsClient;
+}
+
+/** One tool per file: `export const registerX: RegisterTool = (server, ctx) => server.registerTool(...)`. */
+export type RegisterTool = (server: McpServer, ctx: ToolContext) => void;
+
+/** Tool result carrying structured data (validated by the tool's outputSchema) plus a JSON text copy. */
+export function structured<T extends Record<string, unknown>>(data: T) {
+  return {
+    structuredContent: data,
+    content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
+  };
+}

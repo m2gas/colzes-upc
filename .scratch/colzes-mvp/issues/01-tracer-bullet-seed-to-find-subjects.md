@@ -4,12 +4,21 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The package builds and the server starts over stdio.
-- [ ] A UPCommons stub serves recorded fixtures of real public ETSEIB metadata (discover/search results and item metadata), including messy titles and Exams tagged with several Degree Plans and Schools.
-- [ ] The seed builder harvests the configured School scope (configuration, not hardcoded), splits "NAME - CODE" into Subject name and code, dedupes Exams appearing in several collections, and writes a SQL text seed.
-- [ ] The server loads the seed into a SQLite store in the per-user data directory on first run.
-- [ ] `find_subjects(query)` matches by Subject name and by official code; each result has code, name, Degree Plans, Schools and Exam count.
-- [ ] The UPCommons client throttles to about 2 requests/second, sends a descriptive user-agent, and backs off on errors.
-- [ ] Tests go through the MCP boundary only (in-memory client + stub); no test touches internals or the schema.
+- [x] The package builds and the server starts over stdio.
+- [x] A UPCommons stub serves recorded fixtures of real public ETSEIB metadata (discover/search results and item metadata), including messy titles and Exams tagged with several Degree Plans and Schools.
+- [x] The seed builder harvests the configured School scope (configuration, not hardcoded), splits "NAME - CODE" into Subject name and code, dedupes Exams appearing in several collections, and writes a SQL text seed.
+- [x] The server loads the seed into a SQLite store in the per-user data directory on first run.
+- [x] `find_subjects(query)` matches by Subject name and by official code; each result has code, name, Degree Plans, Schools and Exam count.
+- [x] The UPCommons client throttles to about 2 requests/second, sends a descriptive user-agent, and backs off on errors.
+- [x] Tests go through the MCP boundary only (in-memory client + stub); no test touches internals or the schema.
+
+## Comments
+
+Done on `ticket/01-tracer-bullet`. Notes for 02–05:
+- Tests: `test/README.md` (harness, stub, how to extend). Fixtures and how they were picked: `test/fixtures/upcommons/README.md`.
+- New tool: one file in `src/tools/` exporting a `RegisterTool`, plus one line in `src/tools/index.ts`. Return `structured({...})` and declare an `outputSchema`.
+- Store: `src/store/store.ts` owns the schema (`schema.ts`). Add a method per question a tool asks. Bump `SCHEMA_VERSION` when metadata tables change (the store rebuilds them from the seed). Mapping an `ExamRecord` to rows happens only in `store/rows.ts`, shared by the seed renderer and future inserts.
+- UPCommons: add calls as methods on `UpcommonsClient` (`src/upcommons/client.ts`). They inherit throttling, the user-agent and backoff.
+- Name matching goes through `foldForSearch` (`src/store/search-text.ts`). Ticket 02 adds accent folding there.

@@ -1,0 +1,139 @@
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+import { recordedExams, type StubExam } from "../fixtures/upcommons/index.js";
+
+/**
+ * An HTTP stand-in for UPCommons' REST API (the one fake in the test suite).
+ * Serves recorded real metadata and records every request it receives.
+ *
+ * Extend it by adding a route in `route()` plus whatever state it needs; keep
+ * responses shaped like the real DSpace 8.2 API.
+ */
+export interface UpcommonsStub {
+  /** API root to hand to Colzes, e.g. `http://127.0.0.1:1234/server/api`. */
+  readonly apiUrl: string;
+  /** Every request received, in order. */
+  readonly requests: RecordedRequest[];
+  /** Adds Exams to what the stub serves (e.g. "published after the seed was built"). */
+  addExams(exams: StubExam[]): void;
+  /** The next `count` requests fail with `status` (and optional Retry-After seconds). */
+  failNext(count: number, status: number, retryAfterSeconds?: number): void;
+  close(): Promise<void>;
+}
+
+export interface RecordedRequest {
+  method: string;
+  /** Path below the API root, e.g. `discover/search/objects`. */
+  path: string;
+  query: URLSearchParams;
+  headers: IncomingMessage["headers"];
+  /** `performance.now()` when the request arrived. */
+  at: number;
+  /** Status the stub answered with. */
+  status: number;
+}
+
+export interface UpcommonsStubOptions {
+  /** Exams to serve; defaults to every recorded fixture. */
+  exams?: StubExam[];
+}
+
+const API_PREFIX = "/server/api/";
+
+export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Promise<UpcommonsStub> {
+  const exams: StubExam[] = [...(options.exams ?? recordedExams())];
+  const requests: RecordedRequest[] = [];
+  const failures: { status: number; retryAfterSeconds?: number }[] = [];
+
+  const server = createServer((req, res) => {
+    const url = new URL(req.url ?? "/", "http://stub");
+    const record: RecordedRequest = {
+      method: req.method ?? "GET",
+      path: url.pathname.startsWith(API_PREFIX) ? url.pathname.slice(API_PREFIX.length) : url.pathname,
+      query: url.searchParams,
+      headers: req.headers,
+      at: performance.now(),
+      status: 0,
+    };
+    requests.push(record);
+    const send = (status: number, body: unknown, headers: Record<string, string> = {}) => {
+      record.status = status;
+      res.writeHead(status, { "Content-Type": "application/json", ...headers });
+      res.end(JSON.stringify(body));
+    };
+
+    const failure = failures.shift();
+    if (failure) {
+      const headers: Record<string, string> = failure.retryAfterSeconds !== undefined ? { "Retry-After": String(failure.retryAfterSeconds) } : {};
+      return send(failure.status, dspaceError(failure.status, url.pathname), headers);
+    }
+    route(record, url, exams, send);
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  const apiUrl = `http://127.0.0.1:${port}/server/api`;
+
+  return {
+    apiUrl,
+    requests,
+    addExams: (more) => void exams.push(...more),
+    failNext(count, status, retryAfterSeconds) {
+      for (let i = 0; i < count; i++) failures.push({ status, retryAfterSeconds });
+    },
+    close: () =>
+      new Promise<void>((resolve, reject) => {
+        server.closeAllConnections();
+        server.close((err) => (err ? reject(err) : resolve()));
+      }),
+  };
+}
+
+type Send = (status: number, body: unknown, headers?: Record<string, string>) => void;
+
+function route(req: RecordedRequest, url: URL, exams: StubExam[], send: Send): void {
+  if (req.method === "GET" && req.path === "discover/search/objects") return discoverSearch(url, exams, send);
+  send(404, dspaceError(404, url.pathname));
+}
+
+/** `GET /discover/search/objects?scope=<uuid>&f.type=Examen,equals&page=N&size=M[&sort=field,DIR]` */
+function discoverSearch(url: URL, exams: StubExam[], send: Send): void {
+  const q = url.searchParams;
+  if (q.get("f.type") !== "Examen,equals") {
+    // Colzes must always filter to Exams; anything else is a bug in the client.
+    return send(400, dspaceError(400, url.pathname, "stub only serves f.type=Examen,equals searches"));
+  }
+  const scope = q.get("scope");
+  const size = Math.min(Number(q.get("size") ?? 20), 100);
+  const page = Number(q.get("page") ?? 0);
+  if (!scope || !Number.isInteger(size) || size < 1 || !Number.isInteger(page) || page < 0) {
+    return send(400, dspaceError(400, url.pathname));
+  }
+
+  let matching = exams.filter((e) => e.scopes.includes(scope)).map((e) => e.item);
+  const sort = q.get("sort");
+  if (sort) {
+    const [field = "", dir = "ASC"] = sort.split(",");
+    const key = (i: StubExam["item"]) =>
+      field === "lastModified" ? (i.lastModified ?? "") : (i.metadata[field]?.[0]?.value ?? "");
+    matching = [...matching].sort((a, b) => key(a).localeCompare(key(b)) * (dir.toUpperCase() === "DESC" ? -1 : 1));
+  }
+
+  const totalElements = matching.length;
+  const slice = matching.slice(page * size, page * size + size);
+  send(200, {
+    type: "discover",
+    _embedded: {
+      searchResult: {
+        page: { number: page, size, totalPages: Math.ceil(totalElements / size), totalElements },
+        _embedded: {
+          objects: slice.map((item) => ({ type: "discover", _embedded: { indexableObject: item } })),
+        },
+      },
+    },
+  });
+}
+
+function dspaceError(status: number, path: string, message = "An exception has occurred") {
+  return { timestamp: new Date().toISOString(), status, error: "stub error", message, path };
+}

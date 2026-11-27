@@ -1,0 +1,33 @@
+{
+  "name": "colzes",
+  "version": "0.0.0",
+  "description": "Unofficial, student-made local MCP server to search and read UPC past Exams from UPCommons.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "colzes": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "config",
+    "seed"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/cli.js",
+    "build-seed": "node dist/cli.js build-seed"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

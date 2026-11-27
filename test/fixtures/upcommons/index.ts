@@ -1,0 +1,23 @@
+import { readFileSync } from "node:fs";
+import type { DSpaceItem } from "../../../src/upcommons/types.js";
+
+/** A recorded UPCommons item plus the discover scopes (community/collection UUIDs) it appears in. */
+export interface StubExam {
+  scopes: string[];
+  item: DSpaceItem;
+}
+
+/** Real UPCommons scopes used in the fixtures. */
+export const SCOPES = {
+  /** Exàmens › ETSEIB sub-community: what the shipped config harvests. */
+  ETSEIB: "973da59c-82da-493b-ae21-fdf8fadb5a90",
+  /** Collection "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)". */
+  GETI_2010: "014af86f-cfa3-4afe-97bc-87214f140264",
+  /** Collection "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)". */
+  GETI_2022: "0d9fe49e-c9d3-4ac3-bb96-537e807000d4",
+} as const;
+
+/** A fresh deep copy of every recorded Exam (see README.md for provenance). */
+export function recordedExams(): StubExam[] {
+  return JSON.parse(readFileSync(new URL("./exams.json", import.meta.url), "utf8")) as StubExam[];
+}
