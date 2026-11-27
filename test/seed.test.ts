@@ -33,10 +33,10 @@ describe("seed builder → first run", () => {
   it("pages through every result UPCommons has", async () => {
     const stub = await useUpcommonsStub();
     const { seedPath, summary } = await buildSeedFrom(stub, { pageSize: 5 });
+    expect(stub.requests.map((r) => r.query.get("page"))).toEqual(["0", "1", "2", "3", "4", "5", "6"]);
     const colzes = await startColzes({ stub, seedPath });
 
     expect(summary.exams).toBe(32);
-    expect(stub.requests.map((r) => r.query.get("page"))).toEqual(["0", "1", "2", "3", "4", "5", "6"]);
     // The last page's Exams made it into the index too.
     const counts = await Promise.all(
       ["240016", "230487", "270080", "240EI012"].map(

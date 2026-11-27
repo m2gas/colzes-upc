@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { META_TABLE, METADATA_TABLE_NAMES, METADATA_TABLES, SCHEMA_VERSION, SEED_FORMAT } from "./schema.js";
 import { foldForSearch } from "./search-text.js";
+import { examRowsSql, subjectRowSql } from "./rows.js";
+import type { ExamRecord } from "../seed/exam-record.js";
 
 export interface SubjectSummary {
   code: string;
@@ -10,6 +12,32 @@ export interface SubjectSummary {
   degree_plans: string[];
   schools: string[];
   exam_count: number;
+}
+
+/** Where the next top-up starts from. */
+export interface TopUpWatermark {
+  /** UPCommons scopes the seed was harvested from; the top-up covers exactly these. */
+  scopeIds: string[];
+  /** Newest `dc.date.accessioned` in the index; null when the index is empty. */
+  newestAccessioned: string | null;
+}
+
+/** Outcome of this store's most recent top-up attempt. */
+export interface TopUpAttempt {
+  state: "running" | "succeeded" | "failed" | "skipped";
+  started_at: string;
+  finished_at: string | null;
+  exams_added: number | null;
+  message: string | null;
+}
+
+export interface IndexStatus {
+  exams_indexed: number;
+  exams_cached: number;
+  newest_exam_added_at: string | null;
+  seed_loaded_at: string | null;
+  last_sync_at: string | null;
+  top_up: TopUpAttempt | null;
 }
 
 export const STORE_FILE = "colzes.sqlite";
@@ -51,10 +79,63 @@ export class Store {
     if (Number(format) !== SEED_FORMAT) {
       throw new Error(`Unsupported seed format ${format ?? "(missing)"}; expected ${SEED_FORMAT}`);
     }
+    const scopeIds = sql.match(/^-- scope-ids: (.*)$/m)?.[1] ?? "";
     this.transaction(() => {
       this.db.exec(sql);
       this.setMeta("seed_loaded_at", new Date().toISOString());
+      this.setMeta("scope_ids", scopeIds);
     });
+  }
+
+  topUpWatermark(): TopUpWatermark {
+    const row = this.db.prepare("SELECT MAX(accessioned) AS newest FROM exams").get() as { newest: string | null };
+    return {
+      scopeIds: (this.getMeta("scope_ids") ?? "").split(",").filter(Boolean),
+      newestAccessioned: row.newest,
+    };
+  }
+
+  /** Adds Exams the index doesn't have yet, all or nothing. Returns how many were new. */
+  addExams(records: ExamRecord[]): number {
+    const known = this.db.prepare("SELECT 1 FROM exams WHERE id = ?");
+    let added = 0;
+    this.transaction(() => {
+      for (const r of records) {
+        if (known.get(r.id)) continue;
+        const rows = r.subject ? [subjectRowSql(r.subject), ...examRowsSql(r)] : examRowsSql(r);
+        this.db.exec(rows.join("\n"));
+        added++;
+      }
+    });
+    return added;
+  }
+
+  recordTopUp(attempt: TopUpAttempt): void {
+    this.transaction(() => {
+      this.setMeta("top_up", JSON.stringify(attempt));
+      if (attempt.state === "succeeded" && attempt.finished_at) this.setMeta("last_sync_at", attempt.finished_at);
+    });
+  }
+
+  indexStatus(): IndexStatus {
+    const row = this.db.prepare("SELECT COUNT(*) AS n, MAX(accessioned) AS newest FROM exams").get() as {
+      n: number;
+      newest: string | null;
+    };
+    const topUp = this.getMeta("top_up");
+    return {
+      exams_indexed: Number(row.n),
+      exams_cached: this.countCachedExams(),
+      newest_exam_added_at: row.newest,
+      seed_loaded_at: this.getMeta("seed_loaded_at") ?? null,
+      last_sync_at: this.getMeta("last_sync_at") ?? null,
+      top_up: topUp ? (JSON.parse(topUp) as TopUpAttempt) : null,
+    };
+  }
+
+  /** Exams whose content is cached locally. The cache arrives with get_exam (ticket 05); count it here. */
+  private countCachedExams(): number {
+    return 0;
   }
 
   /** Subjects whose code equals the query, or whose name contains it (case-insensitive). */
@@ -97,7 +178,7 @@ export class Store {
     this.transaction(() => {
       for (const t of METADATA_TABLE_NAMES) this.db.exec(`DROP TABLE IF EXISTS ${t}`);
       this.db.exec(METADATA_TABLES);
-      this.db.exec("DELETE FROM meta WHERE key = 'seed_loaded_at'");
+      this.db.exec("DELETE FROM meta WHERE key IN ('seed_loaded_at', 'scope_ids', 'last_sync_at', 'top_up')");
       this.db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     });
   }

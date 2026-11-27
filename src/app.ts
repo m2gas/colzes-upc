@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { Store } from "./store/store.js";
+import { Store, type TopUpAttempt } from "./store/store.js";
+import { topUp } from "./top-up.js";
 import { TOOLS } from "./tools/index.js";
 import type { ToolContext } from "./tools/context.js";
 import type { UpcommonsClient } from "./upcommons/client.js";
@@ -13,10 +14,18 @@ export interface ColzesOptions {
   seedPath: string;
   upcommons: UpcommonsClient;
   log?: (line: string) => void;
+  /** Page size for the start-up top-up (tests use small pages to exercise paging). */
+  topUpPageSize?: number;
 }
 
 export interface Colzes {
   server: McpServer;
+  /**
+   * The start-up top-up, running in the background so it never delays the MCP
+   * handshake. Resolves with its outcome (failures included); never rejects
+   * except when Colzes is closed before it finishes.
+   */
+  topUp: Promise<TopUpAttempt>;
   close(): Promise<void>;
 }
 
@@ -49,9 +58,20 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
   const ctx: ToolContext = { store, upcommons: options.upcommons };
   for (const register of TOOLS) register(server, ctx);
 
+  // Fetch Exams published since the newest one we have. Never awaited here:
+  // an unreachable UPCommons must not delay or break startup.
+  const stopping = new AbortController();
+  const topUpRun = topUp(store, options.upcommons, { pageSize: options.topUpPageSize, signal: stopping.signal });
+  topUpRun.then(
+    (a) => log(`Top-up ${a.state}${a.exams_added ? `: ${a.exams_added} new Exams` : ""}${a.message ? `. ${a.message}` : ""}`),
+    () => {},
+  );
+
   return {
     server,
+    topUp: topUpRun,
     async close() {
+      stopping.abort();
       await server.close();
       store.close();
     },

@@ -70,13 +70,21 @@ export async function startColzes(options: {
   /** Reuse a data dir to simulate a later run on the same machine. */
   dataDir?: string;
   client?: HttpUpcommonsClientOptions;
+  /**
+   * Wait for the start-up top-up to finish before returning (default true), so
+   * tests see a settled index and stub traffic. `false` to observe it running.
+   */
+  waitForTopUp?: boolean;
+  topUpPageSize?: number;
 }): Promise<ColzesTestClient> {
   const dataDir = options.dataDir ?? useTempDir("colzes-data-");
   const colzes = await createColzes({
     dataDir,
     seedPath: options.seedPath ?? join(dataDir, "no-seed.sql"),
     upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, ...options.client, baseUrl: options.stub.apiUrl }),
+    topUpPageSize: options.topUpPageSize,
   });
+  if (options.waitForTopUp ?? true) await colzes.topUp;
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "colzes-test", version: "0.0.0" });
   await colzes.server.connect(serverTransport);
