@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { recordedExams, SCOPES, type StubExam } from "./fixtures/upcommons/index.js";
 import { buildSeedFrom, startColzes, useUpcommonsStub } from "./support/harness.js";
-import type { RecordedRequest, UpcommonsStub } from "./support/upcommons-stub.js";
+import type { UpcommonsStub } from "./support/upcommons-stub.js";
 
 /** Newest dc.date.accessioned among the recorded fixtures (what the seed knows). */
 const NEWEST_IN_SEED = "2026-11-16T10:23:48Z";
@@ -31,8 +31,6 @@ async function firstRun(stub: UpcommonsStub) {
   await run.close();
   return run.dataDir;
 }
-
-const topUpRequests = (requests: RecordedRequest[]) => requests.filter((r) => r.query.get("sort") !== null);
 
 describe("incremental top-up on start", () => {
   it("adds Exams published in UPCommons since the last run", async () => {
@@ -73,14 +71,14 @@ describe("incremental top-up on start", () => {
       // Missing from the seed but older than its newest Exam: not something a top-up looks for.
       publishedLater(4, { accessioned: "2020-01-01T00:00:00Z", course: "OBLIDADA - 240000" }),
     ]);
-    const before = stub.requests.length;
+    const before = stub.requestsOf("discover").length;
 
     const laterRun = await startColzes({ stub, dataDir, topUpPageSize: 2 });
 
     // Newest first, two per page: [new 3, new 2], [new 1, newest known (same
     // timestamp as the watermark, so fetched again)], then an older Exam: stop,
     // instead of walking all 18 pages.
-    const requests = topUpRequests(stub.requests.slice(before));
+    const requests = stub.requestsOf("discover").slice(before);
     expect(requests.map((r) => [r.query.get("page"), r.query.get("sort"), r.query.get("scope")])).toEqual(
       ["0", "1", "2"].map((page) => [page, "dc.date.accessioned,DESC", SCOPES.ETSEIB]),
     );
@@ -91,8 +89,9 @@ describe("incremental top-up on start", () => {
   it("tops up within the scope the seed was built from", async () => {
     const stub = await useUpcommonsStub();
     const { seedPath } = await buildSeedFrom(stub, { scope: { label: "GETI 2022", scopes: [{ id: SCOPES.GETI_2022 }] } });
+    const before = stub.requestsOf("discover").length;
     await startColzes({ stub, seedPath });
-    expect(topUpRequests(stub.requests).map((r) => r.query.get("scope"))).toEqual([SCOPES.GETI_2022]);
+    expect(stub.requestsOf("discover").slice(before).map((r) => r.query.get("scope"))).toEqual([SCOPES.GETI_2022]);
   });
 
   it("does not add an Exam twice when it shows up again", async () => {
@@ -111,11 +110,11 @@ describe("incremental top-up on start", () => {
     const stub = await useUpcommonsStub();
     const dataDir = await firstRun(stub);
     stub.addExams([1, 2, 3, 4].map((n) => publishedLater(n, { accessioned: `2026-11-2${n}T09:00:00Z` })));
-    const before = stub.requests.length;
+    const before = stub.requestsOf("discover").length;
 
     await startColzes({ stub, dataDir, topUpPageSize: 1, client: { minIntervalMs: undefined } });
 
-    const requests = stub.requests.slice(before);
+    const requests = stub.requestsOf("discover").slice(before);
     expect(requests.length).toBeGreaterThanOrEqual(4);
     for (let i = 1; i < requests.length; i++) expect(requests[i]!.at - requests[i - 1]!.at).toBeGreaterThanOrEqual(500 - 15);
   });

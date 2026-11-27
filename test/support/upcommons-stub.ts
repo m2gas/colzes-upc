@@ -8,14 +8,20 @@ import { recordedExams, type StubExam } from "../fixtures/upcommons/index.js";
  * An HTTP stand-in for UPCommons' REST API (the one fake in the test suite).
  * Serves recorded real metadata and records every request it receives.
  *
- * Extend it by adding a route in `route()` plus whatever state it needs; keep
- * responses shaped like the real DSpace 8.2 API.
+ * Extend it by adding a route (with its traffic category) to `ROUTES` plus
+ * whatever state it needs; keep responses shaped like the real DSpace 8.2 API.
  */
 export interface UpcommonsStub {
   /** API root to hand to Colzes, e.g. `http://127.0.0.1:1234/server/api`. */
   readonly apiUrl: string;
-  /** Every request received, in order. */
+  /**
+   * Every request received, in order. Prefer `requestsOf(category)` in
+   * assertions: the server's start-up top-up adds `discover` traffic to every
+   * run, so totals mean little (see test/README.md).
+   */
   readonly requests: RecordedRequest[];
+  /** The requests of the given categories, in order (a fresh array each call). */
+  requestsOf(...categories: TrafficCategory[]): RecordedRequest[];
   /** Adds Exams to what the stub serves (e.g. "published after the seed was built"). */
   addExams(exams: StubExam[]): void;
   /** The next `count` requests fail with `status` (and optional Retry-After seconds). */
@@ -23,10 +29,23 @@ export interface UpcommonsStub {
   close(): Promise<void>;
 }
 
+/**
+ * What a request to UPCommons is for, decided by the route it hits (see `ROUTES`):
+ *
+ * - `discover`: Exam metadata searches (`discover/search/objects`), made by the
+ *   seed builder and by the server's start-up top-up.
+ * - `content`: an Exam's bundles, file listings and file downloads (`core/...`).
+ * - `auth`: login, session status and CSRF (`authn/...`, `security/...`).
+ *   Classified already, served once restricted reads need a session.
+ * - `unknown`: anything the stub has no route for (answered 404).
+ */
+export type TrafficCategory = "discover" | "content" | "auth" | "unknown";
+
 export interface RecordedRequest {
   method: string;
   /** Path below the API root, e.g. `discover/search/objects`. */
   path: string;
+  category: TrafficCategory;
   query: URLSearchParams;
   headers: IncomingMessage["headers"];
   /** `performance.now()` when the request arrived. */
@@ -52,9 +71,12 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
 
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://stub");
+    const path = url.pathname.startsWith(API_PREFIX) ? url.pathname.slice(API_PREFIX.length) : url.pathname;
+    const match = matchRoute(path);
     const record: RecordedRequest = {
       method: req.method ?? "GET",
-      path: url.pathname.startsWith(API_PREFIX) ? url.pathname.slice(API_PREFIX.length) : url.pathname,
+      path,
+      category: match?.route.category ?? "unknown",
       query: url.searchParams,
       headers: req.headers,
       at: performance.now(),
@@ -76,7 +98,9 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
       const headers: Record<string, string> = failure.retryAfterSeconds !== undefined ? { "Retry-After": String(failure.retryAfterSeconds) } : {};
       return send(failure.status, dspaceError(failure.status, url.pathname), headers);
     }
-    route(record, url, { exams, contents }, send);
+    if (record.method !== "GET") return send(405, dspaceError(405, url.pathname));
+    if (!match?.route.handle) return send(404, dspaceError(404, url.pathname));
+    match.route.handle(match.params, url, { exams, contents }, send);
   });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -86,6 +110,7 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
   return {
     apiUrl,
     requests,
+    requestsOf: (...categories) => requests.filter((r) => categories.includes(r.category)),
     addExams: (more) => void exams.push(...more),
     failNext(count, status, retryAfterSeconds) {
       for (let i = 0; i < count; i++) failures.push({ status, retryAfterSeconds });
@@ -106,15 +131,42 @@ interface StubData {
   contents: StubContents;
 }
 
-function route(req: RecordedRequest, url: URL, { exams, contents }: StubData, send: Send): void {
-  if (req.method !== "GET") return send(405, dspaceError(405, url.pathname));
-  if (req.path === "discover/search/objects") return discoverSearch(url, exams, send);
+/**
+ * Every UPCommons path the stub knows, with its traffic category. Add new
+ * endpoints here; a route without `handle` is classified but answers 404.
+ */
+interface Route {
+  pattern: RegExp;
+  category: Exclude<TrafficCategory, "unknown">;
+  handle?: (params: string[], url: URL, data: StubData, send: Send) => void;
+}
 
-  let m: RegExpMatchArray | null;
-  if ((m = req.path.match(/^core\/items\/([^/]+)\/bundles$/))) return itemBundles(m[1]!, url, exams, contents, send);
-  if ((m = req.path.match(/^core\/bundles\/([^/]+)\/bitstreams$/))) return bundleBitstreams(m[1]!, url, contents, send);
-  if ((m = req.path.match(/^core\/bitstreams\/([^/]+)\/content$/))) return bitstreamContent(m[1]!, url, contents, send);
-  send(404, dspaceError(404, url.pathname));
+const ROUTES: Route[] = [
+  { pattern: /^discover\/search\/objects$/, category: "discover", handle: (_, url, d, send) => discoverSearch(url, d.exams, send) },
+  {
+    pattern: /^core\/items\/([^/]+)\/bundles$/,
+    category: "content",
+    handle: ([id], url, d, send) => itemBundles(id!, url, d.exams, d.contents, send),
+  },
+  {
+    pattern: /^core\/bundles\/([^/]+)\/bitstreams$/,
+    category: "content",
+    handle: ([id], url, d, send) => bundleBitstreams(id!, url, d.contents, send),
+  },
+  {
+    pattern: /^core\/bitstreams\/([^/]+)\/content$/,
+    category: "content",
+    handle: ([id], url, d, send) => bitstreamContent(id!, url, d.contents, send),
+  },
+  { pattern: /^(authn|security)\//, category: "auth" },
+];
+
+function matchRoute(path: string): { route: Route; params: string[] } | undefined {
+  for (const route of ROUTES) {
+    const m = path.match(route.pattern);
+    if (m) return { route, params: m.slice(1) };
+  }
+  return undefined;
 }
 
 /** `GET /core/items/{uuid}/bundles`. An item with no recorded content has no bundles. */

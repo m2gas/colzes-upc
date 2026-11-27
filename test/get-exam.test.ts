@@ -8,12 +8,10 @@ import {
   recordedContents,
 } from "./fixtures/upcommons/contents.js";
 import { buildSeedFrom, startColzes, useUpcommonsStub } from "./support/harness.js";
-import type { UpcommonsStub } from "./support/upcommons-stub.js";
 
 async function colzesWithEtseibSeed() {
   const stub = await useUpcommonsStub();
   const { seedPath } = await buildSeedFrom(stub);
-  stub.requests.length = 0; // only count what the server under test does
   const colzes = await startColzes({ stub, seedPath });
   return { stub, colzes, seedPath };
 }
@@ -23,8 +21,6 @@ function servedPdf(examId: string): Buffer {
   const original = recordedContents()[examId]!.find((b) => b.name === "ORIGINAL")!;
   return original.files[0]!.body;
 }
-
-const contentRequests = (stub: UpcommonsStub) => stub.requests.filter((r) => r.path.startsWith("core/"));
 
 describe("get_exam", () => {
   it("is offered to the agent as a tool", async () => {
@@ -80,14 +76,14 @@ describe("get_exam", () => {
     expect(exam.text).toBe("PDF text layer, not used when TEXT exists");
   });
 
-  it("downloads an Exam only once: a second read makes no HTTP request", async () => {
+  it("downloads an Exam only once: a second read fetches no content", async () => {
     const { stub, colzes } = await colzesWithEtseibSeed();
     const first = await colzes.callTool("get_exam", { exam_id: OPEN_WITHOUT_TEXT });
-    expect(contentRequests(stub).length).toBeGreaterThan(0);
+    const before = stub.requestsOf("content").length;
+    expect(before).toBeGreaterThan(0);
 
-    const before = stub.requests.length;
     const second = await colzes.callTool("get_exam", { exam_id: OPEN_WITHOUT_TEXT });
-    expect(stub.requests.length).toBe(before);
+    expect(stub.requestsOf("content")).toHaveLength(before);
     expect(second).toEqual(first);
   });
 
@@ -96,19 +92,19 @@ describe("get_exam", () => {
     const first = await colzes.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
     await colzes.close();
 
-    // The restart's metadata top-up may call UPCommons; Exam content must not be fetched again.
-    const before = contentRequests(stub).length;
+    // The restart's top-up makes discover requests; Exam content must not be fetched again.
+    const before = stub.requestsOf("content").length;
     const later = await startColzes({ stub, seedPath, dataDir: colzes.dataDir });
     expect(await later.callTool("get_exam", { exam_id: OPEN_WITH_TEXT })).toEqual(first);
     const pdf = await later.client.readResource({ uri: first.pdf_resource_uri });
     expect(Buffer.from((pdf.contents[0] as { blob: string }).blob, "base64")).toEqual(servedPdf(OPEN_WITH_TEXT));
-    expect(contentRequests(stub).length).toBe(before);
+    expect(stub.requestsOf("content")).toHaveLength(before);
   });
 
   it("downloads only the PDF and UPCommons' text, not thumbnails", async () => {
     const { stub, colzes } = await colzesWithEtseibSeed();
     await colzes.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
-    const downloads = contentRequests(stub).filter((r) => r.path.endsWith("/content"));
+    const downloads = stub.requestsOf("content").filter((r) => r.path.endsWith("/content"));
     expect(downloads.map((r) => r.path)).toEqual([
       "core/bitstreams/238126ca-d0ac-446b-86de-df283ac32deb/content",
       "core/bitstreams/c00bf8e5-3b17-4d86-af70-ee017580d4d3/content",
@@ -127,7 +123,7 @@ describe("get_exam", () => {
     const result = await colzes.callToolRaw("get_exam", { exam_id: "00000000-0000-4000-8000-000000000000" });
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result.content)).toMatch(/list_exams/);
-    expect(contentRequests(stub)).toEqual([]);
+    expect(stub.requestsOf("content")).toEqual([]);
   });
 
   it("reports an Exam that has no PDF in UPCommons", async () => {
@@ -148,7 +144,7 @@ describe("get_exam", () => {
     const throttled = await startColzes({ stub, seedPath, client: { minIntervalMs: undefined } });
     await throttled.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
 
-    const requests = contentRequests(stub);
+    const requests = stub.requestsOf("content");
     expect(requests).toHaveLength(5);
     for (let i = 1; i < requests.length; i++) expect(requests[i]!.at - requests[i - 1]!.at).toBeGreaterThanOrEqual(485);
   });
@@ -194,10 +190,10 @@ describe("Exam PDFs as MCP resources", () => {
     const { contents } = await colzes.client.readResource({ uri });
     expect(Buffer.from((contents[0] as { blob: string }).blob, "base64")).toEqual(servedPdf(OPEN_WITH_TEXT));
 
-    const before = stub.requests.length;
+    const before = stub.requestsOf("content").length;
     const exam = await colzes.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
     expect(exam.text).toBe(UPCOMMONS_TEXT);
-    expect(stub.requests.length).toBe(before);
+    expect(stub.requestsOf("content")).toHaveLength(before);
   });
 
   it("rejects a PDF URI for an Exam that doesn't exist", async () => {
