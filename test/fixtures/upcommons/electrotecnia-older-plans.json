@@ -1,0 +1,425 @@
+[
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "014af86f-cfa3-4afe-97bc-87214f140264",
+   "34b778ad-b684-46fe-b35a-68bdc9682079"
+  ],
+  "item": {
+   "id": "5237dd7e-11e9-4dd2-ac02-bdbdcfbcf28a",
+   "uuid": "5237dd7e-11e9-4dd2-ac02-bdbdcfbcf28a",
+   "name": "ELECTROTÈCNIA (Examen 2n quadrimestre)",
+   "handle": "2117/168385",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ELECTROTÈCNIA - 240053",
+      "language": null,
+      "authority": "virtual::39496",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": "2b808739-0eb8-42e4-83be-c7f6114c4ca3",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": "be0be036-87e9-4af6-9211-a4e8befa7ecb",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": "c0f602f4-a737-4de3-a62c-92261df2a575",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Grau",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": "27405c67-f134-4281-8b37-1daa5900a27b",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2019-09-18T16:45:19Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2019-09-18T16:45:19Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2019-06-11",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/168385",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ELECTROTÈCNIA (Examen 2n quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "10bf8550-3fc0-4eac-8dcc-74379509a13c",
+      "language": null,
+      "authority": "virtual::39496",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "ae31c1e2-b93e-4ced-929b-aa396212e99d",
+      "language": null,
+      "authority": "virtual::39496",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "ae31c1e2-b93e-4ced-929b-aa396212e99d",
+      "language": null,
+      "authority": "virtual::39496",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:41:06.564+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "973da59c-82da-493b-ae21-fdf8fadb5a90",
+   "a19c9ede-8457-459e-a339-265d3a3c0836"
+  ],
+  "item": {
+   "id": "1de807f7-7be1-4822-a6e6-9e4592cb4bc3",
+   "uuid": "1de807f7-7be1-4822-a6e6-9e4592cb4bc3",
+   "name": "ELECTROTÈCNIA (5è quadrimestre)",
+   "handle": "2117/153905",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ELECTROTÈCNIA - 23702",
+      "language": null,
+      "authority": "virtual::14757",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "ENGINYERIA INDUSTRIAL (Pla 1994)",
+      "language": null,
+      "authority": "2886504c-3542-41cf-9452-d6994bdc29c6",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN ENGINYERIA EN ENERGIA (Pla 2009)",
+      "language": null,
+      "authority": "d8853f27-0358-4069-bfc5-a1ba599683e7",
+      "confidence": 600,
+      "place": 1
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN ENGINYERIA EN ENERGIA (Pla 2007)",
+      "language": null,
+      "authority": "fe1d67f9-68d7-4da2-b5e3-a477b5bcaf35",
+      "confidence": 600,
+      "place": 2
+     }
+    ],
+    "dc.audience.educationlevel": [
+     {
+      "value": "Estudis de primer/segon cicle",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "Màster",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola d'Enginyeria de Barcelona Est",
+      "language": null,
+      "authority": "07f6557a-23d3-49b1-8ac4-d163412f9fac",
+      "confidence": 600,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": "c346f0f5-94c4-446e-9c81-5e5743696c96",
+      "confidence": 600,
+      "place": 1
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2013-07-02T11:23:12Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.available": [
+     {
+      "value": "2013-07-02T11:23:12Z",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2010-01-15",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.description.resolved": [
+     {
+      "value": "Resolved",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/153905",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.publisher": [
+     {
+      "value": "Universitat Politècnica de Catalunya",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ELECTROTÈCNIA (5è quadrimestre)",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": "",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dspace.entity.type": [
+     {
+      "value": "Publication",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.course.authority": [
+     {
+      "value": "c0e9da87-525a-4401-b49a-2dcf812dbd0a",
+      "language": null,
+      "authority": "virtual::14757",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "local.personalitzatitulacions": [
+     {
+      "value": "all",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication": [
+     {
+      "value": "8697757e-c427-45a1-b231-e9ef15822753",
+      "language": null,
+      "authority": "virtual::14757",
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "relation.isCourseOfPublication.latestForDiscovery": [
+     {
+      "value": "8697757e-c427-45a1-b231-e9ef15822753",
+      "language": null,
+      "authority": "virtual::14757",
+      "confidence": -1,
+      "place": -1
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T20:48:36.888+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ }
+]

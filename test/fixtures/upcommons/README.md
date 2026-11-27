@@ -26,3 +26,11 @@ quiz, solucions, open access) to cover what later tickets need:
 
 Need more? Record a few more items the same way (stay ≤ 2 req/s, never harvest
 the collection) and append them; keep `scopes` consistent with the rule above.
+
+`electrotecnia-older-plans.json`: 2 more real ETSEIB items recorded the same way
+(ticket 02), kept out of `exams.json` so the default stub and its counts stay
+unchanged. Tests opt in with `stub.addExams(...)`. They are ELECTROTÈCNIA Exams
+filed under older codes, `240053` (GETI 2010, Materials 2010, Matemàtiques 2009)
+and `23702` (Enginyeria Industrial Pla 1994, tagged with EEBE too). Together with
+`ELECTROTÈCNIA - 240761` in `exams.json` they cover one Subject name shared by
+several codes.

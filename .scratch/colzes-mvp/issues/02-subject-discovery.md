@@ -4,11 +4,20 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Accent- and case-insensitive name matching.
-- [ ] Acronym matching derived from Subject names.
-- [ ] `school` and `degree_plan` filters on `find_subjects`.
-- [ ] Same-name Subjects with different codes are returned as separate results.
-- [ ] `list_degree_plans(school?)` returns Degree Plan names with Exam counts.
-- [ ] Covered by MCP-boundary tests against the stub fixtures.
+- [x] Accent- and case-insensitive name matching.
+- [x] Acronym matching derived from Subject names.
+- [x] `school` and `degree_plan` filters on `find_subjects`.
+- [x] Same-name Subjects with different codes are returned as separate results.
+- [x] `list_degree_plans(school?)` returns Degree Plan names with Exam counts.
+- [x] Covered by MCP-boundary tests against the stub fixtures.
+
+## Comments
+
+Done on `ticket/02-subject-discovery`. Notes for later tickets:
+- `foldForSearch` now folds accents, case and the Catalan middle dot. `matchName(name, query)` in `src/store/search-text.ts` matches by acronym or by name fragment. The store exposes it to SQL as `colzes_match(name, query)` (0 none, 1 fragment, 2 acronym). `colzes_fold` is still registered.
+- Acronyms are derived at query time (`acronymOf`): no schema change, `SCHEMA_VERSION` unchanged.
+- `school` / `degree_plan` filters accept an acronym ("ETSEIB", "GETI") or a name fragment. A filtered Subject keeps its full Degree Plans, Schools and Exam count.
+- `list_degree_plans(school?)` counts distinct Exams per Degree Plan; with `school`, only Exams also tagged with that School count.
+- New fixture `test/fixtures/upcommons/electrotecnia-older-plans.json` (opt-in via `stub.addExams`); `exams.json` is untouched.

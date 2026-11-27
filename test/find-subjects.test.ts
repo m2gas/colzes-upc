@@ -16,7 +16,7 @@ describe("find_subjects", () => {
     const colzes = await colzesWithEtseibSeed();
     const { tools } = await colzes.client.listTools();
     const tool = tools.find((t) => t.name === "find_subjects");
-    expect(tool?.description).toMatch(/name or by official code/);
+    expect(tool?.description).toMatch(/name, acronym or official code/);
     expect(tool?.inputSchema.required).toEqual(["query"]);
   });
 
