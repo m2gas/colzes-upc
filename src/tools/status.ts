@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { structured, type RegisterTool } from "./context.js";
+
+const TopUpSchema = z.object({
+  state: z
+    .enum(["running", "succeeded", "failed", "skipped"])
+    .describe("running: still checking UPCommons; failed: UPCommons unreachable, the index is as of last_sync_at."),
+  started_at: z.string(),
+  finished_at: z.string().nullable(),
+  exams_added: z.number().int().nullable().describe("New Exams this check added."),
+  message: z.string().nullable(),
+});
+
+const IndexSchema = z.object({
+  exams_indexed: z.number().int().describe("Exams Colzes knows about (metadata, searchable without a session)."),
+  exams_cached: z.number().int().describe("Exams whose content is downloaded on this machine."),
+  newest_exam_added_at: z.string().nullable().describe("When the newest indexed Exam was added to UPCommons."),
+  seed_loaded_at: z.string().nullable().describe("When the index shipped with Colzes was loaded on this machine."),
+  last_sync_at: z
+    .string()
+    .nullable()
+    .describe("Last time Colzes successfully checked UPCommons for new Exams; null if it never could."),
+  top_up: TopUpSchema.nullable().describe("The most recent check for new Exams (runs on every start)."),
+});
+
+export const registerStatus: RegisterTool = (server, { store }) => {
+  server.registerTool(
+    "status",
+    {
+      title: "Colzes status",
+      description:
+        "How fresh Colzes' Exam index is: how many Exams are indexed and cached, and when Colzes last checked " +
+        "UPCommons for new Exams (it does so on every start). Call it to warn the student before relying on recent Exams.",
+      inputSchema: {},
+      // Grouped by area so later fields (e.g. the student's session) sit alongside `index`.
+      outputSchema: { index: IndexSchema },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async () => structured({ index: store.indexStatus() }),
+  );
+};

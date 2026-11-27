@@ -6,7 +6,7 @@
  * seed. Bump SCHEMA_VERSION whenever you change METADATA_TABLES.
  * Bump SEED_FORMAT only if old seeds can no longer be loaded.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const SEED_FORMAT = 1;
 
 export const METADATA_TABLE_NAMES = ["exam_languages", "exam_schools", "exam_degree_plans", "exams", "subjects"];

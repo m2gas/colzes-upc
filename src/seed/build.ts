@@ -43,7 +43,7 @@ export async function buildSeed(
 
   const records = [...exams.values()];
   return {
-    sql: renderSeed(records, { label: scope.label }),
+    sql: renderSeed(records, { label: scope.label, scopeIds: scope.scopes.map((s) => s.id) }),
     summary: {
       exams: records.length,
       subjects: new Set(records.flatMap((r) => (r.subject ? [r.subject.code] : []))).size,

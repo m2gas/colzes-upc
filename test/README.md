@@ -26,5 +26,10 @@ Extending:
   DSpace 8.2, plus any state/knobs it needs (`addExams`, `failNext` are examples).
 - New stub data: append recorded items to `fixtures/upcommons/exams.json`.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
+- Every start runs the incremental top-up (one or more `discover/search/objects`
+  requests with `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so
+  the index and `stub.requests` are settled when it returns; pass
+  `waitForTopUp: false` to observe it running. Count your own traffic from
+  `stub.requests.length` after `startColzes`, not from zero.
 - `test/stdio.test.ts` runs the built `dist/cli.js`; `npm test` builds first
   (vitest global setup).
