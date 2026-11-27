@@ -25,6 +25,10 @@ Extending:
 - New UPCommons endpoint: add a route in `support/upcommons-stub.ts`, shaped like
   DSpace 8.2, plus any state/knobs it needs (`addExams`, `failNext` are examples).
 - New stub data: append recorded items to `fixtures/upcommons/exams.json`.
+- Exam content (bundles, PDFs, TEXT files): `fixtures/upcommons/contents.ts`.
+  PDFs are synthetic (`syntheticPdf(lines)`), so a test knows the exact text our
+  extraction should find. Pass `useUpcommonsStub({ contents })` to vary it (e.g.
+  drop the TEXT bundle); restricted files answer 401.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - `test/stdio.test.ts` runs the built `dist/cli.js`; `npm test` builds first
   (vitest global setup).

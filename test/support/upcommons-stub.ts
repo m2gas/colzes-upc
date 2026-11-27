@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
+import { recordedContents, type StubBundle, type StubContents, type StubFile } from "../fixtures/upcommons/contents.js";
 import { recordedExams, type StubExam } from "../fixtures/upcommons/index.js";
 
 /**
@@ -36,12 +38,15 @@ export interface RecordedRequest {
 export interface UpcommonsStubOptions {
   /** Exams to serve; defaults to every recorded fixture. */
   exams?: StubExam[];
+  /** Bundles and files per Exam id; defaults to `fixtures/upcommons/contents.ts`. */
+  contents?: StubContents;
 }
 
 const API_PREFIX = "/server/api/";
 
 export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Promise<UpcommonsStub> {
   const exams: StubExam[] = [...(options.exams ?? recordedExams())];
+  const contents: StubContents = options.contents ?? recordedContents();
   const requests: RecordedRequest[] = [];
   const failures: { status: number; retryAfterSeconds?: number }[] = [];
 
@@ -56,8 +61,12 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
       status: 0,
     };
     requests.push(record);
-    const send = (status: number, body: unknown, headers: Record<string, string> = {}) => {
+    const send: Send = (status, body, headers = {}) => {
       record.status = status;
+      if (Buffer.isBuffer(body)) {
+        res.writeHead(status, { "Content-Type": "application/octet-stream", ...headers });
+        return void res.end(body);
+      }
       res.writeHead(status, { "Content-Type": "application/json", ...headers });
       res.end(JSON.stringify(body));
     };
@@ -67,7 +76,7 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
       const headers: Record<string, string> = failure.retryAfterSeconds !== undefined ? { "Retry-After": String(failure.retryAfterSeconds) } : {};
       return send(failure.status, dspaceError(failure.status, url.pathname), headers);
     }
-    route(record, url, exams, send);
+    route(record, url, { exams, contents }, send);
   });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -89,11 +98,79 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
   };
 }
 
+/** A JSON body, or a Buffer sent as-is (file content). */
 type Send = (status: number, body: unknown, headers?: Record<string, string>) => void;
 
-function route(req: RecordedRequest, url: URL, exams: StubExam[], send: Send): void {
-  if (req.method === "GET" && req.path === "discover/search/objects") return discoverSearch(url, exams, send);
+interface StubData {
+  exams: StubExam[];
+  contents: StubContents;
+}
+
+function route(req: RecordedRequest, url: URL, { exams, contents }: StubData, send: Send): void {
+  if (req.method !== "GET") return send(405, dspaceError(405, url.pathname));
+  if (req.path === "discover/search/objects") return discoverSearch(url, exams, send);
+
+  let m: RegExpMatchArray | null;
+  if ((m = req.path.match(/^core\/items\/([^/]+)\/bundles$/))) return itemBundles(m[1]!, url, exams, contents, send);
+  if ((m = req.path.match(/^core\/bundles\/([^/]+)\/bitstreams$/))) return bundleBitstreams(m[1]!, url, contents, send);
+  if ((m = req.path.match(/^core\/bitstreams\/([^/]+)\/content$/))) return bitstreamContent(m[1]!, url, contents, send);
   send(404, dspaceError(404, url.pathname));
+}
+
+/** `GET /core/items/{uuid}/bundles`. An item with no recorded content has no bundles. */
+function itemBundles(itemId: string, url: URL, exams: StubExam[], contents: StubContents, send: Send): void {
+  if (!exams.some((e) => e.item.uuid === itemId)) return send(404, dspaceError(404, url.pathname));
+  const bundles = contents[itemId] ?? [];
+  send(200, embeddedPage("bundles", bundles.map(bundleJson)));
+}
+
+/** `GET /core/bundles/{uuid}/bitstreams` */
+function bundleBitstreams(bundleId: string, url: URL, contents: StubContents, send: Send): void {
+  const bundle = Object.values(contents).flat().find((b) => b.uuid === bundleId);
+  if (!bundle) return send(404, dspaceError(404, url.pathname));
+  send(200, embeddedPage("bitstreams", bundle.files.map((f, i) => bitstreamJson(f, bundle, i))));
+}
+
+/** `GET /core/bitstreams/{uuid}/content`: the file itself; 401 for restricted content (no session yet). */
+function bitstreamContent(fileId: string, url: URL, contents: StubContents, send: Send): void {
+  const file = Object.values(contents).flat().flatMap((b) => b.files).find((f) => f.uuid === fileId);
+  if (!file) return send(404, dspaceError(404, url.pathname));
+  if (file.restricted) return send(401, dspaceError(401, url.pathname, "Authentication is required"));
+  send(200, file.body, {
+    "Content-Type": file.contentType,
+    "Content-Disposition": `inline;filename="${file.name}"`,
+  });
+}
+
+/** Shapes below follow the responses recorded from UPCommons (DSpace 8.2), minus `_links`. */
+function bundleJson(b: StubBundle) {
+  return { uuid: b.uuid, name: b.name, handle: null, metadata: { "dc.title": [dcValue(b.name)] }, type: "bundle" };
+}
+
+function bitstreamJson(f: StubFile, b: StubBundle, index: number) {
+  return {
+    id: f.uuid,
+    uuid: f.uuid,
+    name: f.name,
+    handle: null,
+    metadata: { "dc.title": [dcValue(f.name)] },
+    bundleName: b.name,
+    sizeBytes: f.body.length,
+    checkSum: { checkSumAlgorithm: "MD5", value: createHash("md5").update(f.body).digest("hex") },
+    sequenceId: index + 1,
+    type: "bitstream",
+  };
+}
+
+function dcValue(value: string) {
+  return { value, language: null, authority: null, confidence: -1, place: 0 };
+}
+
+function embeddedPage(key: string, list: unknown[]) {
+  return {
+    _embedded: { [key]: list },
+    page: { number: 0, size: 20, totalPages: list.length ? 1 : 0, totalElements: list.length },
+  };
 }
 
 /** `GET /discover/search/objects?scope=<uuid>&f.type=Examen,equals&page=N&size=M[&sort=field,DIR]` */

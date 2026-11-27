@@ -57,3 +57,19 @@ CREATE TABLE IF NOT EXISTS meta (
   value TEXT NOT NULL
 );
 `;
+
+/**
+ * Downloaded Exam content (ticket 05). Not a metadata table: it is never
+ * rebuilt from the seed, so cached Exams survive a SCHEMA_VERSION bump. No
+ * foreign key to `exams` for the same reason. The PDF itself is a file in the
+ * data directory (see Store); this row is written last and marks it complete.
+ */
+export const CONTENT_TABLES = `
+CREATE TABLE IF NOT EXISTS exam_contents (
+  exam_id TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  text_source TEXT NOT NULL CHECK (text_source IN ('upcommons', 'extracted')),
+  pdf_size INTEGER NOT NULL,
+  cached_at TEXT NOT NULL
+);
+`;

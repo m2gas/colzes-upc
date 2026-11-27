@@ -26,3 +26,19 @@ quiz, solucions, open access) to cover what later tickets need:
 
 Need more? Record a few more items the same way (stay ≤ 2 req/s, never harvest
 the collection) and append them; keep `scopes` consistent with the rule above.
+
+## Exam content
+
+`contents.ts`: the bundles and files the stub serves for three Exams (ticket 05).
+
+- `OPEN_WITH_TEXT` (FÍSICA I, `8998dcf7…`): bundle names and ids, and the ORIGINAL
+  and TEXT file names and ids, are the real ones, recorded on 2026-11-27 with five
+  throttled requests (`core/items/{id}/bundles`, `core/bundles/{id}/bitstreams`
+  for ORIGINAL and TEXT, one HEAD and one GET of content to check headers). Real
+  items also have METADATA and LICENSE bundles; the TEXT file is named
+  `<pdf name>.txt`.
+- `OPEN_WITHOUT_TEXT` (FÍSICA I, `784c5894…`): synthetic bundles, no TEXT bundle.
+- `RESTRICTED` (FÍSICA FONAMENTAL I, `2c10bed4…`): synthetic; content answers 401.
+
+All file bodies are synthetic: small PDFs built by `synthetic-pdf.ts` and short
+texts. No real PDF or extracted text is committed.

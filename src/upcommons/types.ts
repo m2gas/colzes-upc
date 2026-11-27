@@ -20,3 +20,16 @@ export interface ExamSearchPage {
   items: DSpaceItem[];
   page: { number: number; size: number; totalPages: number; totalElements: number };
 }
+
+export interface DSpaceBundle {
+  uuid: string;
+  /** ORIGINAL, TEXT, THUMBNAIL, LICENSE, METADATA… */
+  name: string;
+}
+
+export interface DSpaceBitstream {
+  uuid: string;
+  name: string;
+  bundleName?: string;
+  sizeBytes?: number;
+}

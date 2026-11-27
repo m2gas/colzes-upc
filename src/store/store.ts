@@ -1,7 +1,7 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { META_TABLE, METADATA_TABLE_NAMES, METADATA_TABLES, SCHEMA_VERSION, SEED_FORMAT } from "./schema.js";
+import { CONTENT_TABLES, META_TABLE, METADATA_TABLE_NAMES, METADATA_TABLES, SCHEMA_VERSION, SEED_FORMAT } from "./schema.js";
 import { foldForSearch } from "./search-text.js";
 
 export interface SubjectSummary {
@@ -12,7 +12,26 @@ export interface SubjectSummary {
   exam_count: number;
 }
 
+/** An Exam as `get_exam` needs it from the index. */
+export interface ExamRef {
+  id: string;
+  title: string;
+  uri: string;
+  access: "open" | "restricted";
+}
+
+/** Where an Exam's text came from: UPCommons' TEXT bundle, or our own PDF extraction. */
+export type TextSource = "upcommons" | "extracted";
+
+export interface CachedExamContent {
+  text: string;
+  text_source: TextSource;
+  pdf_size: number;
+}
+
 export const STORE_FILE = "colzes.sqlite";
+/** Downloaded PDFs live here, inside the data directory, one `<exam id>.pdf` each. */
+const PDF_DIR = "pdfs";
 const MAX_SUBJECT_RESULTS = 50;
 
 /**
@@ -21,17 +40,23 @@ const MAX_SUBJECT_RESULTS = 50;
  * needs answered, returning plain tool-shaped data.
  */
 export class Store {
-  private constructor(private readonly db: DatabaseSync) {}
+  private constructor(
+    private readonly db: DatabaseSync,
+    private readonly pdfDir: string,
+  ) {}
 
   static open(dataDir: string): Store {
     mkdirSync(dataDir, { recursive: true });
+    const pdfDir = join(dataDir, PDF_DIR);
+    mkdirSync(pdfDir, { recursive: true });
     const db = new DatabaseSync(join(dataDir, STORE_FILE));
     db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
     db.function("colzes_fold", { deterministic: true }, (text) =>
       typeof text === "string" ? foldForSearch(text) : null,
     );
     db.exec(META_TABLE);
-    const store = new Store(db);
+    db.exec(CONTENT_TABLES);
+    const store = new Store(db, pdfDir);
     store.migrate();
     return store;
   }
@@ -89,6 +114,62 @@ export class Store {
       schools: column(schools, r.code),
       exam_count: Number(r.exam_count),
     }));
+  }
+
+  /** One Exam from the index, or undefined if no Exam has that id. */
+  getExam(id: string): ExamRef | undefined {
+    const row = this.db.prepare("SELECT id, title, uri, access FROM exams WHERE id = ?").get(id) as ExamRef | undefined;
+    return row ? { ...row } : undefined;
+  }
+
+  /** The Exam's downloaded text, if it has been read before. */
+  getExamContent(id: string): CachedExamContent | undefined {
+    const row = this.db
+      .prepare("SELECT text, text_source, pdf_size FROM exam_contents WHERE exam_id = ?")
+      .get(id) as CachedExamContent | undefined;
+    return row ? { text: row.text, text_source: row.text_source, pdf_size: Number(row.pdf_size) } : undefined;
+  }
+
+  /** Keeps a downloaded Exam: the PDF as a file, the text in the database (written last, so it marks completion). */
+  saveExamContent(id: string, content: { pdf: Uint8Array; text: string; textSource: TextSource }): void {
+    const file = this.pdfFile(id);
+    const partial = `${file}.part`;
+    writeFileSync(partial, content.pdf);
+    renameSync(partial, file);
+    this.db
+      .prepare(
+        `INSERT INTO exam_contents(exam_id, text, text_source, pdf_size, cached_at) VALUES(?, ?, ?, ?, ?)
+         ON CONFLICT(exam_id) DO UPDATE SET text = excluded.text, text_source = excluded.text_source,
+           pdf_size = excluded.pdf_size, cached_at = excluded.cached_at`,
+      )
+      .run(id, content.text, content.textSource, content.pdf.byteLength, new Date().toISOString());
+  }
+
+  /** The cached PDF's bytes, or undefined if the Exam hasn't been downloaded. */
+  readExamPdf(id: string): Uint8Array | undefined {
+    if (!this.getExamContent(id)) return undefined;
+    try {
+      return readFileSync(this.pdfFile(id));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Every downloaded Exam, newest year first. */
+  listCachedExams(): ExamRef[] {
+    const rows = this.db
+      .prepare(
+        `SELECT e.id, e.title, e.uri, e.access FROM exam_contents c JOIN exams e ON e.id = c.exam_id
+          ORDER BY e.year DESC, e.title, e.id`,
+      )
+      .all() as unknown as ExamRef[];
+    return rows.map((r) => ({ ...r }));
+  }
+
+  private pdfFile(id: string): string {
+    // Exam ids are UPCommons UUIDs; refuse anything that could escape the folder.
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error(`Not an Exam id: ${id}`);
+    return join(this.pdfDir, `${id.toLowerCase()}.pdf`);
   }
 
   private migrate(): void {
