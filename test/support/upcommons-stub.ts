@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { recordedContents, type StubBundle, type StubContents, type StubFile } from "../fixtures/upcommons/contents.js";
-import { recordedExams, type StubExam } from "../fixtures/upcommons/index.js";
+import { EXAMS_COMMUNITY, recordedExams, type StubExam } from "../fixtures/upcommons/index.js";
 
 /**
  * An HTTP stand-in for UPCommons' REST API (the one fake in the test suite).
@@ -26,6 +26,8 @@ export interface UpcommonsStub {
   addExams(exams: StubExam[]): void;
   /** The next `count` requests fail with `status` (and optional Retry-After seconds). */
   failNext(count: number, status: number, retryAfterSeconds?: number): void;
+  /** The next `count` requests are answered only after `ms` (a slow UPCommons). */
+  delayNext(count: number, ms: number): void;
   /**
    * A UPCommons session token (a DSpace JWT) as a browser login would produce,
    * valid for `lifetimeMs` (default 30 minutes, like UPCommons). Negative = already expired.
@@ -40,7 +42,7 @@ export interface UpcommonsStub {
  * What a request to UPCommons is for, decided by the route it hits (see `ROUTES`):
  *
  * - `discover`: Exam metadata searches (`discover/search/objects`), made by the
- *   seed builder and by the server's start-up top-up.
+ *   seed builder, the server's start-up top-up and `find_subjects`' live lookup.
  * - `content`: an Exam's bundles, file listings and file downloads (`core/...`).
  * - `auth`: session renewal, status and logout, and CSRF (`authn/...`, `security/...`).
  * - `unknown`: anything the stub has no route for (answered 404).
@@ -77,6 +79,7 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
   const contents: StubContents = options.contents ?? recordedContents();
   const requests: RecordedRequest[] = [];
   const failures: { status: number; retryAfterSeconds?: number }[] = [];
+  const delays: number[] = [];
   const auth = new StubAuth();
 
   const server = createServer((req, res) => {
@@ -103,14 +106,20 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
       res.end(JSON.stringify(body));
     };
 
-    const failure = failures.shift();
-    if (failure) {
-      const headers: Record<string, string> = failure.retryAfterSeconds !== undefined ? { "Retry-After": String(failure.retryAfterSeconds) } : {};
-      return send(failure.status, dspaceError(failure.status, url.pathname), headers);
-    }
-    if (!match?.route.handle) return send(404, dspaceError(404, url.pathname));
-    if (record.method !== (match.route.method ?? "GET")) return send(405, dspaceError(405, url.pathname));
-    match.route.handle(match.params, url, { exams, contents, auth, req }, send);
+    const respond = () => {
+      const failure = failures.shift();
+      if (failure) {
+        const headers: Record<string, string> = failure.retryAfterSeconds !== undefined ? { "Retry-After": String(failure.retryAfterSeconds) } : {};
+        return send(failure.status, dspaceError(failure.status, url.pathname), headers);
+      }
+      if (!match?.route.handle) return send(404, dspaceError(404, url.pathname));
+      if (record.method !== (match.route.method ?? "GET")) return send(405, dspaceError(405, url.pathname));
+      match.route.handle(match.params, url, { exams, contents, auth, req }, send);
+    };
+    const delay = delays.shift();
+    if (delay === undefined) respond();
+    // The client may give up meanwhile; answer only if it's still listening.
+    else setTimeout(() => void (res.destroyed ? (record.status = -1) : respond()), delay);
   });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -124,6 +133,9 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
     addExams: (more) => void exams.push(...more),
     failNext(count, status, retryAfterSeconds) {
       for (let i = 0; i < count; i++) failures.push({ status, retryAfterSeconds });
+    },
+    delayNext(count, ms) {
+      for (let i = 0; i < count; i++) delays.push(ms);
     },
     issueToken: (lifetimeMs) => auth.issue(lifetimeMs),
     revokeSessions: () => auth.revokeAll(),
@@ -336,7 +348,13 @@ function embeddedPage(key: string, list: unknown[]) {
   };
 }
 
-/** `GET /discover/search/objects?scope=<uuid>&f.type=Examen,equals&page=N&size=M[&sort=field,DIR]` */
+/**
+ * `GET /discover/search/objects?scope=<uuid>&f.type=Examen,equals&page=N&size=M[&sort=field,DIR][&query=…]`
+ *
+ * `scope` is a community or collection; the Exams community (`EXAMS_COMMUNITY`)
+ * is UPCommons' root for Exams, so it holds every Exam the stub serves.
+ * `query` understands only what Colzes sends (see `courseQuery`), else 400.
+ */
 function discoverSearch(url: URL, exams: StubExam[], send: Send): void {
   const q = url.searchParams;
   if (q.get("f.type") !== "Examen,equals") {
@@ -350,7 +368,16 @@ function discoverSearch(url: URL, exams: StubExam[], send: Send): void {
     return send(400, dspaceError(400, url.pathname));
   }
 
-  let matching = exams.filter((e) => e.scopes.includes(scope)).map((e) => e.item);
+  let matching = exams.filter((e) => scope === EXAMS_COMMUNITY || e.scopes.includes(scope)).map((e) => e.item);
+  const query = q.get("query");
+  if (query !== null) {
+    const phrases = courseQuery(query);
+    if (!phrases) return send(400, dspaceError(400, url.pathname, `stub doesn't understand query ${query}`));
+    matching = matching.filter((item) => {
+      const course = solrTokens((item.metadata["dc.audience.course"] ?? []).map((v) => v.value).join(" "));
+      return phrases.some((p) => containsRun(course, p));
+    });
+  }
   const sort = q.get("sort");
   if (sort) {
     const [field = "", dir = "ASC"] = sort.split(",");
@@ -372,6 +399,40 @@ function discoverSearch(url: URL, exams: StubExam[], send: Send): void {
       },
     },
   });
+}
+
+/**
+ * The query forms Colzes sends: `dc.audience.course:"<phrase>"`, several joined
+ * with ` OR `. Returns each phrase's tokens, or null for anything else. Like
+ * UPCommons' Solr (checked live, ticket 14), a phrase matches a run of whole
+ * words in the course field, ignoring case and accents, and `·` / `.` inside a
+ * word ("INTEL·LIGÈNCIA", "INTEL.LIGÈNCIA") don't split it differently from the query.
+ */
+function courseQuery(query: string): string[][] | null {
+  const parts = query.split(" OR ");
+  const phrases: string[][] = [];
+  for (const part of parts) {
+    const m = part.match(/^dc\.audience\.course:"([^"\\]*)"$/);
+    if (!m) return null;
+    phrases.push(solrTokens(m[1]!));
+  }
+  return phrases;
+}
+
+function solrTokens(text: string): string[] {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/(\p{L})[·.](\p{L})/gu, "$1$2")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+}
+
+function containsRun(words: string[], run: string[]): boolean {
+  if (run.length === 0) return false;
+  for (let i = 0; i + run.length <= words.length; i++) if (run.every((w, k) => words[i + k] === w)) return true;
+  return false;
 }
 
 function dspaceError(status: number, path: string, message = "An exception has occurred") {

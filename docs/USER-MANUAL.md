@@ -190,7 +190,7 @@ After F8, `session` is `{ "logged_in": true, "expires_at": "<about 30 minutes af
 
 ### F4. `find_subjects`
 
-**For:** you find your Subject the way you'd name it: official code, part of the name with or without accents, Roman or Arabic numerals, an acronym, or with a typo. School and Degree Plan filters narrow it down. Each result has `code`, `name`, `degree_plans`, `schools`, `exam_count` and `match`, which says how sure the match is, best first: `code`, `name`, `acronym`, `prefix`, `words`, `fragment`, `fuzzy`. Results come in that order, then by how much of the name the query covers, then by Exam count. Typo-tolerant (`fuzzy`) matches appear only when the other kinds found fewer than 5 Subjects, and at most 10 of them.
+**For:** you find your Subject the way you'd name it: official code, part of the name with or without accents, Roman or Arabic numerals, an acronym, or with a typo. School and Degree Plan filters narrow it down. Each result has `code`, `name`, `degree_plans`, `schools`, `exam_count` and `match`, which says how sure the match is, best first: `code`, `name`, `acronym`, `prefix`, `words`, `fragment`, `fuzzy`. Results come in that order, then by how much of the name the query covers, then by Exam count. Typo-tolerant (`fuzzy`) matches appear only when the other kinds found fewer than 5 Subjects, and at most 10 of them. When the index has no match, or only `fuzzy` ones, Colzes asks UPCommons for the query across every School (ticket 14): Subjects it finds there whose name or code matches are added to the index and come back as `match: "live"`, with a `note`. Expected values for the live rows were measured against real UPCommons on 2026-11-28.
 
 Ask the agent each of these, or run the `cz` line:
 
@@ -205,11 +205,14 @@ Ask the agent each of these, or run the `cz` line:
 | "Find the Subject CP." (acronym) | `find_subjects { query: "CP" }` | 8 results, all `match: "acronym"`. First `240EI011 CONTROL DE PROCESSOS` (57) and `240EQ013 CONTROL DE PROCESSOS` (7), then other Schools' CP Subjects such as `26251 CÀLCUL DE PROBABILITATS` and `320030 COMPLEMENTS DE PROGRAMACIÓ`, plus `POL322 CALORIMETRIA DE POLÍMERS`. Within the tier, a name the query covers more of comes first, then more Exams. "de" is skipped when building the acronym. |
 | "Find física i in GETI at ETSEIB." | `find_subjects { query: "fisica i", school: "ETSEIB", degree_plan: "GETI" }` | 2 results: `240016 FÍSICA I` (`name`), then `230488 ASTROFÍSICA I COSMOLOGIA` (`fragment`). The Enginyeria Química `FÍSICA I` (21763) and 240714 are gone. "GETI" matches GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS by acronym. Each result still lists all its Degree Plans. |
 | "Find control de processos in a Pla 2022 Degree Plan." | `find_subjects { query: "control de processos", degree_plan: "Pla 2022" }` | Only `240EI011` (240EQ013's only plan is Pla 2012). |
-| "Find zzzz." | `find_subjects { query: "zzzz" }` | `{ "subjects": [] }`, not an error. |
+| "Find zzzz." | `find_subjects { query: "zzzz" }` | `"subjects": []`, not an error, and a `note` saying Colzes also asked UPCommons and it has no other Subject matching. Asking again within 15 minutes gives `[]` with no note (no new request). |
+| "Find Programació 1." (not an ETSEIB Subject) | `find_subjects { query: "Programació 1" }` | After a few seconds, 3 results, all `match: "live"`: `340371 PROGRAMACIÓ I` (32 Exams, EPSEVG), `28002 PROGRAMACIÓ I` (20, FIB), then `270204 ALGORÍSMIA I PROGRAMACIÓ 1` (60, FIB). `note`: "…asked UPCommons and added 3 Subject(s) marked "live"…". No `PROGRAMACIÓ I ESTRUCTURES DE DADES`: UPCommons returns it, but its "I" is "and", so it doesn't match. |
+| "Find programacio 1." (again, right after) | `find_subjects { query: "programacio 1" }` | At once, the same 3 Subjects from the index: `name`, `name`, `words`. No `note`. Then "List the Exams of 270204." lists 60 Exams. |
+| "Find física." | `find_subjects { query: "física" }` | Local results only (strong matches), no `note`: UPCommons isn't asked. |
 
 Terminal form: `cz --method tools/call --tool-name find_subjects --tool-arg 'query="240EI011"'` (the quotes matter, see 1.3). Filters: add `--tool-arg 'school="ETSEIB"' --tool-arg 'degree_plan="GETI"'`.
 
-- [ ] F4 passes: code, exact name first, numerals, accents ignored, typos (`fuzzy`), acronym, school and degree_plan filters, no match.
+- [ ] F4 passes: code, exact name first, numerals, accents ignored, typos (`fuzzy`), acronym, school and degree_plan filters, no match, live lookup (`live`, then local on the second ask).
 
 ### F5. `list_degree_plans`
 
@@ -560,7 +563,7 @@ claude mcp remove colzes-dev          # so the agent only sees the offline one; 
 Start a new Claude Code session and ask:
 
 1. "Check Colzes' status." Then again after 20 seconds.
-2. "Find termotecnia." / "List the Exams of 240171."
+2. "Find termotecnia." / "List the Exams of 240171." / "Find quimica inorganica avancada." (no match in the index)
 3. "Read the Colzes Exam 7dcff540-4331-481e-9ceb-a7029c809b33." (downloaded in F9)
 4. "Read the Colzes Exam a81fc2a6-f999-4f90-98c4-657afe491a32." (not downloaded)
 5. "Download all Exams of 240761." (already synced in F11)
@@ -568,7 +571,7 @@ Start a new Claude Code session and ask:
 **Expected:**
 
 1. The server starts at once. `top_up.state` is `running` for about 15 seconds (four retries with backoff), then `failed`, with `exams_added: 0` and `message: "Could not check UPCommons for new Exams; the index is as of the last sync. Could not reach UPCommons: TypeError: fetch failed"`. `last_sync_at` keeps the previous successful time (`null` if it never succeeded).
-2. `find_subjects` and `list_exams` work exactly as in F4 and F6.
+2. `find_subjects` and `list_exams` work exactly as in F4 and F6. The query with no match in the index tries UPCommons and, after at most 15 seconds, returns the local results (none) and a `note` that Colzes could not reach UPCommons, not an error.
 3. The cached Exam's text comes back.
 4. Error: `Could not download Exam "CONTROL DE PROCESSOS ( Examen final 1r quadrimestre)" from UPCommons: Could not reach UPCommons: TypeError: fetch failed`, after about 15 seconds of retries.
 5. Every Exam `skipped` as `already_cached`. An Exam that needed downloading would be `failed` with `reason: "upcommons"`.
@@ -696,7 +699,7 @@ F1   first start and seed load .......... :
 F2   background top-up .................. :
 F3   status (index + session) ........... :
 F4   find_subjects ...................... :
-       code / fragment / accents / acronym / school+degree_plan / no match:
+       code / fragment / accents / acronym / school+degree_plan / no match / live (Programació 1):
 F5   list_degree_plans .................. :
 F6   list_exams ......................... :
        years / kind / language / kind_counts / kind_source / cached:

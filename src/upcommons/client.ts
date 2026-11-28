@@ -9,7 +9,7 @@ import type { DSpaceBitstream, DSpaceBundle, DSpaceItem, ExamSearchPage } from "
  * (ADR 0001). Add new UPCommons calls here as methods; keep them thin.
  */
 export interface UpcommonsClient {
-  /** One page of Exams (items with `f.type=Examen`) inside a community or collection. */
+  /** One page of Exams (items with `f.type=Examen`) inside a community or collection, optionally matching a query. */
   searchExams(params: SearchExamsParams): Promise<ExamSearchPage>;
   /** An item's bundles: ORIGINAL (the PDF), TEXT (UPCommons' extracted text), THUMBNAIL, LICENSE… */
   listBundles(itemId: string): Promise<DSpaceBundle[]>;
@@ -64,8 +64,12 @@ export interface SearchExamsParams {
   page: number;
   /** Page size; UPCommons caps it at 100. */
   size: number;
-  /** DSpace sort, e.g. `dc.date.accessioned,DESC`. Omitted = UPCommons' default order. */
+  /** DSpace sort, e.g. `dc.date.accessioned,DESC`. Omitted = UPCommons' default order (relevance when there's a query). */
   sort?: string;
+  /** Solr query, e.g. `dc.audience.course:"programació 1"`. Omitted = every Exam in the scope. */
+  query?: string;
+  /** Gives up (no more attempts or retries) once aborted; the call then rejects with the signal's reason. */
+  signal?: AbortSignal;
 }
 
 export const DEFAULT_UPCOMMONS_API = "https://upcommons.upc.edu/server/api";
@@ -99,14 +103,19 @@ export class UpcommonsError extends Error {
 export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = {}): UpcommonsClient {
   const http = new PoliteHttp(options);
   return {
-    async searchExams({ scope, page, size, sort }) {
-      const body = (await http.getJson("discover/search/objects", {
-        scope,
-        "f.type": "Examen,equals",
-        page: String(page),
-        size: String(size),
-        ...(sort ? { sort } : {}),
-      })) as DiscoverResponse;
+    async searchExams({ scope, page, size, sort, query, signal }) {
+      const body = (await http.getJson(
+        "discover/search/objects",
+        {
+          scope,
+          "f.type": "Examen,equals",
+          page: String(page),
+          size: String(size),
+          ...(sort ? { sort } : {}),
+          ...(query ? { query } : {}),
+        },
+        signal,
+      )) as DiscoverResponse;
       const result = body._embedded?.searchResult;
       if (!result?.page) throw new UpcommonsError("Unexpected discover/search response shape");
       const items = (result._embedded?.objects ?? [])
@@ -237,6 +246,8 @@ interface RequestSpec<T> {
   headers?: Record<string, string>;
   /** Don't add the session's token (requests that set their own, like renewal). */
   anonymous?: boolean;
+  /** Stop waiting, attempting and retrying once aborted. */
+  signal?: AbortSignal;
   read: (res: Response) => Promise<T>;
 }
 
@@ -260,8 +271,8 @@ class PoliteHttp {
     this.session = o.session;
   }
 
-  getJson(path: string, query: Record<string, string> = {}): Promise<unknown> {
-    return this.send(path, { query, accept: "application/json", read: (res) => res.json() });
+  getJson(path: string, query: Record<string, string> = {}, signal?: AbortSignal): Promise<unknown> {
+    return this.send(path, { query, accept: "application/json", read: (res) => res.json(), signal });
   }
 
   getBytes(path: string): Promise<BitstreamContent> {
@@ -283,7 +294,9 @@ class PoliteHttp {
   private async fetchWithRetry<T>(url: URL, spec: RequestSpec<T>): Promise<T> {
     let reasked = false;
     for (let attempt = 0; ; attempt++) {
+      spec.signal?.throwIfAborted();
       await this.waitForSlot();
+      spec.signal?.throwIfAborted();
       const outcome = await this.attempt(url, spec);
       this.lastFinish = performance.now();
       if (outcome.ok) return outcome.body;
@@ -297,7 +310,7 @@ class PoliteHttp {
       }
       if (!outcome.retryable || attempt >= this.maxRetries) throw outcome.error;
       const backoff = Math.min(this.backoffBaseMs * 2 ** attempt, MAX_BACKOFF_MS);
-      await sleep(Math.max(backoff, outcome.retryAfterMs ?? 0));
+      await sleep(Math.max(backoff, outcome.retryAfterMs ?? 0), spec.signal);
     }
   }
 
@@ -311,8 +324,9 @@ class PoliteHttp {
     if (sentToken) headers.Authorization = `Bearer ${sentToken}`;
     let res: Response;
     try {
-      res = await fetch(url, { method: spec.method ?? "GET", headers });
+      res = await fetch(url, { method: spec.method ?? "GET", headers, signal: spec.signal });
     } catch (err) {
+      if (spec.signal?.aborted) throw spec.signal.reason;
       return { ok: false, retryable: true, error: new UpcommonsError(`Could not reach UPCommons: ${String(err)}`) };
     }
     if (res.ok) {
@@ -346,6 +360,15 @@ function parseRetryAfter(header: string | null): number | undefined {
   return Number.isNaN(date) ? undefined : Math.min(Math.max(date - Date.now(), 0), MAX_BACKOFF_MS);
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/** Resolves after `ms`, or as soon as `signal` aborts (the caller checks it next). */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done, { once: true });
+  });
 }

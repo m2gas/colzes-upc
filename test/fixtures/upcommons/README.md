@@ -86,3 +86,15 @@ texts. No real PDF or extracted text is committed.
 (one PDF, no TEXT, text `syntheticExamText(id)`) for each listed Exam without
 recorded content, restricted unless in `open`. `FISICA_I_OPEN` and
 `FISICA_I_RESTRICTED` list the 8 Exams the fixtures file under FÍSICA I - 240016.
+
+`outside-seed.json` (ticket 14, live Subject lookup): 6 real Exams from Schools
+outside the ETSEIB seed, recorded on 2026-11-28 from the same API while probing
+how `query=` behaves (8 throttled requests in all, Colzes' user-agent), with
+`_links` dropped. Their `scopes` hold only the Exams community
+(`760da645-…`): the stub serves that scope with every Exam, so only a
+community-wide search finds them. They are 3 × `ALGORÍSMIA I PROGRAMACIÓ 1 -
+270204` (FIB; one accessioned 2026-11-06), 2 × `PROGRAMACIÓ I - 340371`
+(EPSEVG) and 1 × `PROGRAMACIÓ I ESTRUCTURES DE DADES - 230906` (ETSETB), which
+UPCommons returns for the phrase "programació i" but which doesn't match
+"programació 1" under the local tiers (its "I" is "and"). Not served unless a
+test asks: `useUpcommonsStub({ exams: [...recordedExams(), ...outsideSeedExams()] })`.

@@ -115,13 +115,24 @@ These are the tools Colzes gives your agent. You don't call them yourself; just 
 
 | Tool | What it does |
 | --- | --- |
-| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan. |
+| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan. When nothing (or only a typo guess) matches in the index, it asks UPCommons and adds what it finds there (`live`); see below. |
 | `list_degree_plans` | Lists the Degree Plans with their number of Exams, so the agent can match "GETI 2022" to the right one. |
 | `list_exams` | Lists a Subject's Exams with year, kind, Partial number, language, whether solutions are included, access (open or restricted), whether it's downloaded, and a UPCommons link. You can filter by years, kind and language. |
 | `search_exams` | Keyword search over Exam titles and the text of the Exams you've downloaded. The agent searches in Catalan, Spanish and English. |
 | `get_exam` | Reads an Exam: downloads it the first time, then serves it from your computer. Returns the text and a link to the original PDF. |
 | `sync_subject` | Downloads every Exam of one Subject, so you can study offline and search all of it. |
 | `status` | Whether you're logged in and until when, how fresh the index is, and how many Exams are indexed and downloaded. |
+
+### Subjects missing from the index
+
+The index ships with ETSEIB's Exams and tops itself up at every start. When you ask for a Subject it doesn't have (another School's, or one published since the seed was built), `find_subjects` asks UPCommons directly, across every School:
+
+- It only asks when the index has no match, or only typo guesses (`fuzzy`). A normal search never leaves your computer.
+- It searches UPCommons' course field for your words, and adds only the Exams of Subjects whose name or code really matches your query, so a loose hit doesn't fill your index with unrelated Subjects. Those Subjects come back marked `match: "live"`.
+- It adds metadata only (titles, years, Degree Plans, Schools), never downloads an Exam, and makes at most two requests through the same polite, throttled client, giving up after 15 seconds.
+- What it adds stays in your index, so the next search for that Subject is local, and `list_exams`, `search_exams`, `get_exam` and `sync_subject` work with it straight away.
+- The same query isn't sent to UPCommons again for 15 minutes (1 minute after a failure).
+- If UPCommons can't be reached, you get the local results plus a `note` saying so, never an error.
 
 Each Exam's kind (Final, Partial, Resit or Quiz) comes from its title, or from its downloaded text when the title doesn't say. See [How Exam kinds are classified](#how-exam-kinds-are-classified).
 

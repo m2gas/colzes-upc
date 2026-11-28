@@ -28,7 +28,8 @@ const TOKEN = /[\p{L}\p{N}]+/gu;
 const ROMAN = /^(?=[ivx]+$)x{0,3}(ix|iv|v?i{0,3})$/;
 const ROMAN_VALUE: Record<string, number> = { i: 1, v: 5, x: 10 };
 
-function romanValue(text: string): number | null {
+/** The value of a lowercase Roman numeral (i–xxxix), or null. */
+export function romanValue(text: string): number | null {
   if (!ROMAN.test(text)) return null;
   let total = 0;
   for (let k = 0; k < text.length; k++) {

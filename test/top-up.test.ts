@@ -83,7 +83,8 @@ describe("incremental top-up on start", () => {
       ["0", "1", "2"].map((page) => [page, "dc.date.accessioned,DESC", SCOPES.ETSEIB]),
     );
     expect((await laterRun.callTool("find_subjects", { query: "240016" })).subjects[0].exam_count).toBe(11);
-    expect((await laterRun.callTool("find_subjects", { query: "240000" })).subjects).toEqual([]);
+    // list_exams reads the index only (find_subjects would look the missing Subject up live).
+    expect((await laterRun.callToolRaw("list_exams", { subject_code: "240000" })).isError).toBe(true);
   });
 
   it("tops up within the scope the seed was built from", async () => {

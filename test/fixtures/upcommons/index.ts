@@ -7,6 +7,9 @@ export interface StubExam {
   item: DSpaceItem;
 }
 
+/** UPCommons' "Exàmens" community: the root holding every School's Exams. */
+export const EXAMS_COMMUNITY = "760da645-0fb8-4837-b010-47aff4d724ca";
+
 /** Real UPCommons scopes used in the fixtures. */
 export const SCOPES = {
   /** The Exàmens community itself, parent of every School's sub-community: what the shipped config harvests. */
@@ -48,4 +51,12 @@ function load(file: string): StubExam[] {
   const exams = JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")) as StubExam[];
   for (const e of exams) if (!e.scopes.includes(SCOPES.EXAMS)) e.scopes.push(SCOPES.EXAMS);
   return exams;
+}
+
+/**
+ * Real Exams from Schools outside the seed's scope (FIB, EPSEVG, ETSETB), recorded
+ * in ticket 14 for the live Subject lookup; see README.md. Not served unless a test asks.
+ */
+export function outsideSeedExams(): StubExam[] {
+  return JSON.parse(readFileSync(new URL("./outside-seed.json", import.meta.url), "utf8")) as StubExam[];
 }

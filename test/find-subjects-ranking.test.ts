@@ -143,6 +143,6 @@ describe("find_subjects ranking", () => {
     expect(tool?.description).toMatch(/fuzzy/);
     const subject = (tool?.outputSchema?.properties?.subjects as { items: { properties: Record<string, { enum?: string[] }> } })
       .items.properties;
-    expect(subject.match?.enum).toEqual(["code", "name", "acronym", "prefix", "words", "fragment", "fuzzy"]);
+    expect(subject.match?.enum).toEqual(["code", "name", "acronym", "prefix", "words", "fragment", "fuzzy", "live"]);
   });
 });

@@ -25,7 +25,8 @@ describe("seed builder → first run", () => {
     const colzes = await startColzes({ stub, seedPath });
 
     // FÍSICA DE FLUIDS is only tagged with GETI 2010; FÍSICA I only with GETI 2022.
-    expect((await colzes.callTool("find_subjects", { query: "física de fluids" })).subjects).toEqual([]);
+    // (list_exams reads the index only; find_subjects would look the missing Subject up live.)
+    expect((await colzes.callToolRaw("list_exams", { subject_code: "230487" })).isError).toBe(true);
     expect((await colzes.callTool("find_subjects", { query: "240016" })).subjects).toHaveLength(1);
     expect(stub.requestsOf("discover").every((r) => r.query.get("scope") === SCOPES.GETI_2022)).toBe(true);
   });
@@ -70,6 +71,6 @@ describe("seed builder → first run", () => {
   it("starts with an empty index when no seed is shipped", async () => {
     const stub = await useUpcommonsStub();
     const colzes = await startColzes({ stub });
-    expect((await colzes.callTool("find_subjects", { query: "física" })).subjects).toEqual([]);
+    expect((await colzes.callTool("status")).index.exams_indexed).toBe(0);
   });
 });

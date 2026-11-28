@@ -72,7 +72,8 @@ describe("every UPC School", () => {
     const { seedPath: etseibSeed } = await buildSeedFrom(stub, { scope: ETSEIB_SCOPE });
     const old = await startColzes({ stub, seedPath: etseibSeed, sessionToken: stub.issueToken() });
     await old.callTool("get_exam", { exam_id: CONTROL_NO_LINEALS });
-    expect((await old.callTool("find_subjects", { query: "270020" })).subjects).toEqual([]);
+    // Not in the ETSEIB index. Checked with list_exams: find_subjects would look it up live (ticket 14).
+    expect((await old.callToolRaw("list_exams", { subject_code: "270020" })).isError).toBe(true);
     await old.close();
 
     // The new release ships the all-Schools seed.
