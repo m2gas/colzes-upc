@@ -7,7 +7,7 @@ import { DEFAULT_SCOPE_PATH, DEFAULT_SEED_PATH, loadHarvestScope } from "./confi
 import { defaultDataDir } from "./paths.js";
 import { buildSeed } from "./seed/build.js";
 import { login, loginPageFor, logout } from "./session/login.js";
-import { playwrightLoginBrowser } from "./session/playwright-browser.js";
+import { localLoginBrowser } from "./session/browser/index.js";
 import { Session } from "./session/session.js";
 import { Store, type KindReport } from "./store/store.js";
 import { createHttpUpcommonsClient, DEFAULT_UPCOMMONS_API } from "./upcommons/client.js";
@@ -30,8 +30,9 @@ Environment:
   COLZES_DATA_DIR        Per-user data folder (default: your OS's standard one).
   COLZES_SEED_PATH       Seed to load on first run (default: the one shipped in the package).
   COLZES_UPCOMMONS_URL   UPCommons REST API root (default: ${DEFAULT_UPCOMMONS_API}).
-  COLZES_BROWSER         Browser for \`colzes login\` (an executable path; default: Chrome, then Edge,
-                         then a Chromium from \`npx playwright install chromium\`).`;
+  COLZES_BROWSER         Browser for \`colzes login\`: \`chrome\`, \`brave\`, \`firefox\` or an executable path
+                         (default: your default browser if it is one of those, else Chrome, Brave,
+                         Firefox, then Edge or Chromium).`;
 
 export async function main(argv: string[]): Promise<void> {
   const [command, ...rest] = argv;
@@ -93,7 +94,7 @@ async function loginCommand(): Promise<void> {
   const { expiresAt } = await login({
     dataDir: defaultDataDir(),
     upcommons: upcommons(),
-    browser: playwrightLoginBrowser(),
+    browser: localLoginBrowser({ log }),
     loginUrl: loginPageFor(upcommonsApiUrl()),
     log,
   });
