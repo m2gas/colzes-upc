@@ -445,3 +445,8 @@ Record a decision whenever you chose between real options. That includes interpr
 - **Other open tabs don't follow a click until reloaded.** Not asked for.
 - **The tests check the markup; behaviour was checked in headless Brave and isn't in the suite.** The suite has no browser, as in ticket 16. (`test/save-practice-exam.test.ts`)
 - **Not checked: Firefox, Safari, a real screen reader, or a run with a real agent.**
+
+## 2026-11-28 · Ticket 18 written · `main`
+
+- **The Practice Exam page gets its own look, designed with the Impeccable skill, the maintainer choosing among 3 directions.** They find the ticket 16 look "too claudey". Compared by README only, not tried: make-interfaces-feel-better and Emil Kowalski's skills (details and motion), frontend-design (Claude's own guidance), taste-skill (company sites), ui-ux-pro-max (broader). Ticket 16's structure and ticket 17's button stay. (ticket 18)
+- **The skill is used in the worktree and not committed.** It's a tool for designing the page, not part of Colzes, and it's third-party.
