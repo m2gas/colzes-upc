@@ -371,3 +371,8 @@ Record a decision whenever you chose between real options. That includes interpr
 - **Files are created with `wx` and 0600, numbered `-2`, `-3`… when taken, in the folder the agent passes or `~/Colzes`.** The server's own working directory isn't used: in chat apps it can be `/` or the app's folder. Supersedes the `-1`, `-2` names for several Practice Exams.
 - **The prompt asks for 3 to 5 Exams read in one step (about 3 each for several, 10 at most), no `sync_subject` or searching unless needed, PDFs only when a question is unreadable, and one check of the numbers.** The check stays: wrong solutions are worse than slow ones. (`src/prompts/practice-exam-text.ts`)
 - **Only HTML opens by itself.** PDF and Markdown are written by the agent, as before.
+
+## 2026-11-28 · Ticket 15 written · `main`
+
+- **The default School and Degree Plan is a soft default: an explicit filter wins for that call, and no match falls back to everything with a note.** The maintainer asked only that they be the default after the first use. A hard filter would hide other Schools' Subjects, which tickets 13 and 14 made findable. (ticket 15)
+- **The first use sets it only when it's unambiguous or the student confirms.** Subjects are shared across Schools and Degree Plans, so a guess could lock in the wrong one. The mechanism (tool, arguments, storage) is left to the thread.
