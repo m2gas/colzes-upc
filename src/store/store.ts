@@ -39,6 +39,21 @@ export interface SubjectSummary {
   match: SubjectMatch;
 }
 
+/**
+ * The student's default School and Degree Plan (ticket 15), exact names as tagged
+ * in UPCommons. `unset`: never stored. `cleared`: the student wants none, so
+ * Colzes doesn't ask for one again. `missing`: stored names the index no longer has.
+ */
+export interface StudentDefault {
+  state: "unset" | "set" | "cleared";
+  school: string | null;
+  degree_plan: string | null;
+  missing: string[];
+}
+
+/** A School / Degree Plan filter: what the student wrote (acronym or name fragment), or one exact name. */
+export type NameFilter = string | { exact: string };
+
 export interface DegreePlanSummary {
   name: string;
   exam_count: number;
@@ -178,6 +193,8 @@ export interface CachedExamContent {
 }
 
 export { STORE_FILE };
+/** Meta key of the student's default. `resetMetadata` must never delete it. */
+const STUDENT_DEFAULT_KEY = "student_default";
 const MAX_SUBJECT_RESULTS = 50;
 const MAX_SEARCH_RESULTS = 50;
 
@@ -362,7 +379,7 @@ export class Store {
    * School / Degree Plan (by acronym or name fragment). Subjects sharing a name
    * under different codes stay separate.
    */
-  findSubjects({ query, school, degreePlan }: { query: string; school?: string; degreePlan?: string }): SubjectSummary[] {
+  findSubjects({ query, school, degreePlan }: { query: string; school?: NameFilter; degreePlan?: NameFilter }): SubjectSummary[] {
     // Prefilter in SQL (Subjects with Exams, School / Degree Plan filters), rank names in JS,
     // and count Exams only for the Subjects that matched.
     const candidates = this.db
@@ -409,7 +426,7 @@ export class Store {
    * Degree Plans with the number of Exams tagged with each. With `school`, only
    * Exams also tagged with a matching School (by acronym or name fragment) count.
    */
-  listDegreePlans({ school }: { school?: string } = {}): DegreePlanSummary[] {
+  listDegreePlans({ school }: { school?: NameFilter } = {}): DegreePlanSummary[] {
     // One row per (Exam, Degree Plan) by the primary key, so COUNT(*) counts distinct Exams.
     // The School filter is resolved to its matching names first, so SQLite never calls back
     // into JS per row, and it gets its own statement: an `? IS NULL OR …` defeats the index.
@@ -437,12 +454,56 @@ export class Store {
    * fragment), or null for no filter. There are only a few hundred, so they
    * are matched in JS once and SQL filters with `IN`.
    */
-  private namesMatching(column: "school" | "degree_plan", filter: string | undefined): string[] | null {
+  private namesMatching(column: "school" | "degree_plan", filter: NameFilter | undefined): string[] | null {
+    if (typeof filter === "object") return [filter.exact];
     const query = blankToNull(filter);
     if (query === null) return null;
+    return this.names(column).filter((name) => matchName(name, query) > NameMatch.None);
+  }
+
+  private names(column: "school" | "degree_plan"): string[] {
     const table = column === "school" ? "exam_schools" : "exam_degree_plans";
-    const names = this.db.prepare(`SELECT DISTINCT ${column} AS v FROM ${table}`).all() as { v: string }[];
-    return names.map((r) => r.v).filter((name) => matchName(name, query) > NameMatch.None);
+    const rows = this.db.prepare(`SELECT DISTINCT ${column} AS v FROM ${table} ORDER BY 1`).all() as { v: string }[];
+    return rows.map((r) => r.v);
+  }
+
+  /** Every School in the index, sorted by name. */
+  listSchools(): string[] {
+    return this.names("school");
+  }
+
+  /** The Schools and Degree Plans a Subject's Exams are tagged with, or undefined if no such Subject. */
+  subjectTags(code: string): { schools: string[]; degree_plans: string[] } | undefined {
+    const subject = this.db.prepare("SELECT code FROM subjects WHERE code = ? COLLATE NOCASE").get(code.trim()) as
+      | { code: string }
+      | undefined;
+    if (!subject) return undefined;
+    const tags = (column: "school" | "degree_plan", table: "exam_schools" | "exam_degree_plans") =>
+      (
+        this.db
+          .prepare(`SELECT DISTINCT t.${column} AS v FROM ${table} t JOIN exams e ON e.id = t.exam_id WHERE e.subject_code = ? ORDER BY 1`)
+          .all(subject.code) as { v: string }[]
+      ).map((r) => r.v);
+    return { schools: tags("school", "exam_schools"), degree_plans: tags("degree_plan", "exam_degree_plans") };
+  }
+
+  /** The student's default, read afresh so servers sharing this data dir agree. */
+  studentDefault(): StudentDefault {
+    const stored = this.getMeta(STUDENT_DEFAULT_KEY);
+    if (stored === undefined) return { state: "unset", school: null, degree_plan: null, missing: [] };
+    const value = JSON.parse(stored) as { school: string; degree_plan: string } | null;
+    if (value === null) return { state: "cleared", school: null, degree_plan: null, missing: [] };
+    const missing = [];
+    if (!this.db.prepare("SELECT 1 FROM exam_schools WHERE school = ? LIMIT 1").get(value.school)) missing.push(value.school);
+    if (!this.db.prepare("SELECT 1 FROM exam_degree_plans WHERE degree_plan = ? LIMIT 1").get(value.degree_plan)) {
+      missing.push(value.degree_plan);
+    }
+    return { state: "set", school: value.school, degree_plan: value.degree_plan, missing };
+  }
+
+  /** Stores the default; null means the student wants none. Not metadata: a seed or schema rebuild keeps it. */
+  setStudentDefault(value: { school: string; degree_plan: string } | null): void {
+    this.setMeta(STUDENT_DEFAULT_KEY, JSON.stringify(value));
   }
 
   /** A Subject's Exams, newest first, filtered by year range, language and kind. Null if no such Subject. */

@@ -1,3 +1,6 @@
+import type { StudentDefault } from "../store/store.js";
+import { applicable, missingNote } from "../student-default.js";
+
 /**
  * The text of the "practice_exam" prompt: what the student's agent reads when
  * the student picks it. Edit the wording here; registration lives in
@@ -18,6 +21,8 @@ export interface PracticeExamChoices {
   format: PracticeExamFormat;
   /** How many distinct Practice Exams to build (1 to MAX_PRACTICE_EXAMS). */
   count: number;
+  /** The student's stored School and Degree Plan, if any. */
+  studentDefault: StudentDefault;
 }
 
 /** More than this and the source Exams run out of material to vary, and the agent's context fills up. */
@@ -62,7 +67,27 @@ function deliveryText(format: PracticeExamFormat, solutions: boolean, count: num
 
 const has = (s: string | undefined): s is string => s !== undefined && s.trim() !== "";
 
-export function practiceExamText({ subject, topics, length, solutions, format, count }: PracticeExamChoices): string {
+/** Which Subject is meant, without asking what the student's default already settles. */
+function resolveText(stored: StudentDefault): string {
+  const { school, degreePlan } = applicable(stored);
+  if (school !== undefined || degreePlan !== undefined) {
+    const mine = [school && `School ${school}`, degreePlan && `Degree Plan ${degreePlan}`].filter(Boolean).join(", ");
+    return (
+      (stored.missing.length ? `${missingNote(stored)} ` : "") +
+      `My default is ${mine}, and find_subjects applies it: don't ask about my School, degree or older plans' codes. ` +
+      "When default.applied is true, use the first result unless another has the same match or it is only a fuzzy guess; when it's false, use an exact code or the only match. Otherwise show me the candidates and ask which one I mean. Don't guess."
+    );
+  }
+  const choose =
+    "If several Subjects match (the same course under different codes in different Degree Plans, or similar names in different Schools), show me the candidates and ask which one I mean, and whether to include older plans' codes too. Don't guess.";
+  if (stored.state === "cleared") return choose;
+  return (
+    (stored.missing.length ? `${missingNote(stored)} ` : "") +
+    `${choose} Colzes doesn't know my School and Degree Plan yet: if the Subject has several of either, ask which are mine in that same question. Then call set_default once (subject_code, plus what I told you), together with list_exams; if I'd rather not say, call it with clear: true.`
+  );
+}
+
+export function practiceExamText({ subject, topics, length, solutions, format, count, studentDefault }: PracticeExamChoices): string {
   const topicsLine = has(topics)
     ? `Topics to cover: ${topics.trim()}.`
     : "Topics to cover: every topic of the Subject, weighted roughly as its past Exams weight them.";
@@ -94,7 +119,7 @@ ${solutionsLine}
 
 How to gather source Exams:
 
-1. Resolve the Subject with find_subjects (it matches a name, an acronym or the official code). If several Subjects match (the same course under different codes in different Degree Plans, or similar names in different Schools), show me the candidates and ask which one I mean, and whether to include older plans' codes too. Don't guess.
+1. Resolve the Subject with find_subjects (it matches a name, an acronym or the official code). ${resolveText(studentDefault)}
 2. List its Exams with list_exams, using the Subject's code. Prefer recent years. Kinds are Final, Partial (often numbered), Resit and Quiz (including what Subjects call a "Control"). About half of all Exams (54%; 77% at ETSEIB) have no kind in their title (it names only the term), so Colzes reads their kind from the downloaded text when it can; kind_source says whether a kind came from the title, the text, or neither ("none", kind "unknown"). To classify more of a Subject's Exams you can download it with sync_subject, but it is slow and one Practice Exam rarely needs it. Check kind_counts: when many are still unknown, list without the kind filter and judge each Exam from its original title, year and content instead of trusting the filter.
 3. Find Exams that cover the topics with search_exams. It searches titles plus only the cached text of Exams already downloaded on this machine, so a miss doesn't mean no Exam covers the topic: read promising Exams with get_exam first, or, if I asked for narrow topics and you still find too little, download the whole Subject with sync_subject (it can take minutes), then search again. Skip searching when I asked for the whole Subject. Search in Catalan, Spanish and English (most UPC Exams are in Catalan or Spanish), with several wordings per topic, e.g. "cinemàtica", "cinemática", "kinematics".
 4. Read the chosen Exams with get_exam: ${several ? "about 3 per Practice Exam, 10 at most" : "3 to 5 is enough"}, all requested together in one step rather than one after another. Read the PDF resource it links only when a question you want to use is unreadable without its formulas, diagrams or circuits, since extracted text can garble them. Restricted Exams need a UPCommons session: if get_exam says one is missing or expired, tell me to run \`colzes login\` in a terminal and then carry on. Open-access Exams never need it. You can check whether I'm logged in with status.

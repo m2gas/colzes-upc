@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DefaultFields, describeDefault } from "../student-default.js";
 import { structured, type RegisterTool } from "./context.js";
 
 const TopUpSchema = z.object({
@@ -40,13 +41,13 @@ export const registerStatus: RegisterTool = (server, { store, session }) => {
       description:
         "How fresh Colzes' Exam index is: how many Exams are indexed and cached, and when Colzes last checked " +
         "UPCommons for new Exams (it does so on every start). Also whether the student is logged in to UPCommons " +
-        "(needed to read restricted Exams) and when the session expires. Call it to warn the student before relying " +
+        "(needed to read restricted Exams) and when the session expires, and the student's default School and Degree Plan. Call it to warn the student before relying " +
         "on recent Exams or before reading restricted ones.",
       inputSchema: {},
       // Grouped by area so later fields (e.g. the student's session) sit alongside `index`.
-      outputSchema: { index: IndexSchema, session: SessionSchema },
+      outputSchema: { index: IndexSchema, session: SessionSchema, default: z.object(DefaultFields) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async () => structured({ index: store.indexStatus(), session: session.status() }),
+    async () => structured({ index: store.indexStatus(), session: session.status(), default: describeDefault(store.studentDefault()) }),
   );
 };

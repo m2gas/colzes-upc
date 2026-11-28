@@ -135,3 +135,6 @@ Extending:
   observe it running.
 - `test/stdio.test.ts` runs the built `dist/cli.js`; `npm test` builds first
   (vitest global setup).
+- The student's default School and Degree Plan (ticket 15, `test/student-default.test.ts`): set it with
+  `set_default`, as an agent would. A rebuild whose index lacks the stored names is two seeds with different
+  scopes on one `dataDir`.
