@@ -201,6 +201,8 @@ Set `COLZES_DATA_DIR` to use another folder. Deleting the folder removes everyth
 
 ## Development
 
+To try every feature by hand, step by step, follow the [user manual](docs/USER-MANUAL.md).
+
 ```sh
 git clone https://github.com/m2gas/upc-mcp-server.git
 cd upc-mcp-server
