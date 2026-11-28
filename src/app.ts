@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
 import { TOOLS } from "./tools/index.js";
+import { PROMPTS } from "./prompts/index.js";
 import type { ToolContext } from "./tools/context.js";
 import type { UpcommonsClient } from "./upcommons/client.js";
 import { VERSION } from "./version.js";
@@ -57,6 +58,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
   );
   const ctx: ToolContext = { store, upcommons: options.upcommons };
   for (const register of TOOLS) register(server, ctx);
+  for (const register of PROMPTS) register(server, ctx);
 
   // Fetch Exams published since the newest one we have. Never awaited here:
   // an unreachable UPCommons must not delay or break startup.

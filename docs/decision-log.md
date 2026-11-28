@@ -91,3 +91,16 @@ Record a decision whenever you chose between real options. That includes interpr
 - **The `auth` category is already classified, though it still answers 404.** Ticket 06 serves it.
 - **No switch to disable the startup top-up was added.** The real server always runs it, and with categories tests don't need to switch it off. `startColzes` still waits for it by default. Tests take a category's count as a baseline after the steps they don't care about.
 - **`stub.requests` stays for checks that apply to every request (such as the user-agent), not for counting.**
+
+## 2026-11 · Ticket 10: practice-exam prompt · `ticket/10-practice-exam-prompt`
+
+- **The prompt is named `practice_exam`, titled "Practice Exam".** Snake case matches the tool names; the spec's "practice exam" is the title the student sees. (`src/prompts/practice-exam.ts`)
+- **Prompts get their own registry, `PROMPTS` in `src/prompts/index.ts`, looped over in `app.ts` after `TOOLS`.** Putting the prompt in `TOOLS` would have worked (same signature) but mislabels it, and tickets 06/08 edit `tools/index.ts` in parallel. `RegisterPrompt` takes the same `ToolContext` so a future prompt can read the store. (`src/prompts/index.ts`, `src/app.ts`)
+- **The wording is a pure function in its own module, `practice-exam-text.ts`, separate from registration.** So it can be edited without touching the MCP wiring.
+- **All four arguments are free-text strings; only `subject` is required.** MCP prompt arguments are strings, so `solutions` is parsed leniently (no/n/false/sense/sin/without… → no) rather than rejected as a non-enum.
+- **Defaults: solutions yes (in a separate section after the questions), topics = the whole Subject weighted like its Exams, length = a typical Final judged from the source Exams.** Rejected defaulting solutions to no: checking answers is the common case, and the solutions are kept apart so the student can attempt first.
+- **The prompt is static text; it doesn't resolve the Subject server-side.** The agent calls `find_subjects` and asks the student when several Subjects match (ADR 0002: the server guides, the agent acts). Argument completion is deferred.
+- **The prompt tells the agent `search_exams` only sees cached text, so to read Exams with `get_exam` first and search again.** Ticket 08's tool description says the same; the tests reference it by name but never call it.
+- **Citations: after each question, the source Exams' title, year and `upcommons_link`, plus a final source list. The agent must say what is missing instead of inventing material presented as real.** (`src/prompts/practice-exam-text.ts`)
+- **The prompt mentions `status` (login check) but not `sync_subject`, which doesn't exist yet (ticket 09).**
+- **The test checks that the tools the prompt names are offered by `listTools`, excluding `search_exams` until 08 merges.** That catches a renamed tool without depending on 08. (`test/practice-exam-prompt.test.ts`)
