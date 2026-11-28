@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ExamReader } from "./exams/reader.js";
 import type { Session } from "./session/session.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
@@ -60,7 +61,12 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
         "Colzes is unofficial and not affiliated with UPC.",
     },
   );
-  const ctx: ToolContext = { store, upcommons: options.upcommons, session: options.session };
+  const ctx: ToolContext = {
+    store,
+    upcommons: options.upcommons,
+    session: options.session,
+    reader: new ExamReader(store, options.upcommons, options.session),
+  };
   for (const register of TOOLS) register(server, ctx);
   for (const register of PROMPTS) register(server, ctx);
 

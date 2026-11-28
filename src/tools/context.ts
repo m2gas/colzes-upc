@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ExamReader } from "../exams/reader.js";
 import type { Session } from "../session/session.js";
 import type { Store } from "../store/store.js";
 import type { UpcommonsClient } from "../upcommons/client.js";
@@ -9,6 +10,11 @@ export interface ToolContext {
   upcommons: UpcommonsClient;
   /** The student's UPCommons session: whether restricted Exams can be read, and why not. */
   session: Session;
+  /**
+   * The one Exam reader every tool shares (get_exam, the PDF resource, sync_subject),
+   * so simultaneous reads of the same Exam share one download.
+   */
+  reader: ExamReader;
 }
 
 /** One tool per file: `export const registerX: RegisterTool = (server, ctx) => server.registerTool(...)`. */

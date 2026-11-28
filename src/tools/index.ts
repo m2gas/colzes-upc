@@ -5,6 +5,7 @@ import { registerListDegreePlans } from "./list-degree-plans.js";
 import { registerListExams } from "./list-exams.js";
 import { registerSearchExams } from "./search-exams.js";
 import { registerStatus } from "./status.js";
+import { registerSyncSubject } from "./sync-subject.js";
 
 /** Every tool the server exposes. New tool: add a file in this folder and one line here. */
 export const TOOLS: RegisterTool[] = [
@@ -13,5 +14,6 @@ export const TOOLS: RegisterTool[] = [
   registerListExams,
   registerSearchExams,
   registerGetExam,
+  registerSyncSubject,
   registerStatus,
 ];

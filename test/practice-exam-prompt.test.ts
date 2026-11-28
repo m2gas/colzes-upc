@@ -55,13 +55,13 @@ describe("practice_exam prompt", () => {
     const offered = new Set(tools.map((t) => t.name));
 
     // Tools that exist today must be named exactly as the server offers them.
-    for (const name of ["find_subjects", "list_exams", "get_exam", "status"]) {
+    for (const name of ["find_subjects", "list_exams", "search_exams", "get_exam", "sync_subject", "status"]) {
       expect(offered).toContain(name);
       expect(text).toContain(name);
     }
-    // search_exams (ticket 08) is referenced, with the caveat that it only searches downloaded text.
-    expect(text).toContain("search_exams");
+    // search_exams only searches downloaded text; sync_subject downloads a whole Subject first.
     expect(text).toMatch(/search_exams[^\n]*cached/);
+    expect(text).toMatch(/search_exams[^\n]*sync_subject/);
     expect(text).toMatch(/kind_counts/);
     expect(text).toMatch(/unknown/);
     expect(text).toMatch(/colzes login/);

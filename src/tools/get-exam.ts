@@ -1,7 +1,7 @@
 import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { ExamReader, ExamReadError } from "../exams/reader.js";
+import { ExamReadError } from "../exams/reader.js";
 import { structured, type RegisterTool } from "./context.js";
 
 const PDF_MIME = "application/pdf";
@@ -12,8 +12,7 @@ const pdfUri = (examId: string) => `colzes://exams/${examId}/pdf`;
  * `get_exam`, plus the Exam PDFs as MCP resources (`colzes://exams/{id}/pdf`).
  * Both read through the same ExamReader, so either one downloads the Exam once.
  */
-export const registerGetExam: RegisterTool = (server, { store, upcommons, session }) => {
-  const reader = new ExamReader(store, upcommons, session);
+export const registerGetExam: RegisterTool = (server, { store, reader }) => {
 
   server.registerTool(
     "get_exam",

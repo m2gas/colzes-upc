@@ -27,7 +27,7 @@ export const registerSearchExams: RegisterTool = (server, { store }) => {
       title: "Search Exams by keyword",
       description:
         "Find Exams covering a topic by keywords, searching Exam titles and the text of Exams already downloaded. " +
-        "Only Exams already downloaded on this machine (read with get_exam, or marked cached) are searched by content; " +
+        "Only Exams already downloaded on this machine (read with get_exam, downloaded with sync_subject, or marked cached) are searched by content; " +
         "every other Exam is matched by its title only. Every word must appear; accents and case are ignored, and a " +
         "trailing * matches a prefix (cinem*). This is plain keyword search with no translation or synonyms: Exams are " +
         "written in Catalan, Spanish and English, so search once per language (e.g. 'cinemàtica', 'cinemática', " +
