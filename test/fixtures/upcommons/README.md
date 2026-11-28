@@ -61,3 +61,8 @@ use `useUpcommonsStub({ exams: [...recordedExams(), ...titleVariantExams()] })`.
 
 All file bodies are synthetic: small PDFs built by `synthetic-pdf.ts` and short
 texts. No real PDF or extracted text is committed.
+
+`withContentForEveryExam(ids, open)` (ticket 09) adds a synthetic ORIGINAL bundle
+(one PDF, no TEXT, text `syntheticExamText(id)`) for each listed Exam without
+recorded content, restricted unless in `open`. `FISICA_I_OPEN` and
+`FISICA_I_RESTRICTED` list the 8 Exams the fixtures file under FÍSICA I - 240016.

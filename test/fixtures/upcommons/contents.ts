@@ -98,3 +98,36 @@ export function recordedContents(): StubContents {
     ],
   };
 }
+
+/** FÍSICA I (240016): every Exam the recorded fixtures file under it. 3 open access, 5 restricted. */
+export const FISICA_I = "240016";
+export const FISICA_I_OPEN = [OPEN_WITH_TEXT, OPEN_WITHOUT_TEXT, "a8c31ce9-b0a8-4199-8fe2-cdca6108acb5"];
+export const FISICA_I_RESTRICTED = [
+  RESTRICTED,
+  "1cc3f069-dc0b-4a03-b102-ae3ce960666d",
+  "7a4ec67d-9cf6-4228-8e31-4e8825871f83",
+  "868230d1-5583-472d-8ae6-0285e4fd2eab",
+  "a6b15356-cc21-483f-a86a-539a0c5d5f3a",
+];
+
+/** The text in the synthetic PDF `withContentForEveryExam` gives an Exam that had no recorded content. */
+export const syntheticExamText = (examId: string) => `Synthetic Exam ${examId}: problema de dinàmica`;
+
+/**
+ * `recordedContents()` plus a synthetic ORIGINAL bundle (one PDF, no TEXT) for
+ * each of `examIds` that has no recorded content, restricted unless listed in `open`.
+ * Lets a test sync a whole Subject without "no PDF" failures.
+ */
+export function withContentForEveryExam(examIds: string[], open: string[] = []): StubContents {
+  const contents = recordedContents();
+  for (const id of examIds) {
+    if (contents[id]) continue;
+    const base = id.slice(0, 8);
+    contents[id] = [
+      bundle(`${base}-0000-4000-8000-0000000000b0`, "ORIGINAL", [
+        pdf(`${base}-0000-4000-8000-0000000000b1`, "examen.pdf", [syntheticExamText(id)], !open.includes(id)),
+      ]),
+    ];
+  }
+  return contents;
+}
