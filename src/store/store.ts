@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -24,6 +24,7 @@ import {
 import { EXAM_KINDS, examHeader, HEADER_PARSER_VERSION, parseExamHeader, type ExamKind } from "../seed/title-parser.js";
 import { examRowsSql, subjectRowSql } from "./rows.js";
 import type { ExamRecord } from "../seed/exam-record.js";
+import { ensureDataDir, ensurePrivateDir, ensurePrivateFile, PDF_DIR, STORE_FILE, tightenDataDirEntries, writePrivateFile } from "../private-files.js";
 
 export interface SubjectSummary {
   code: string;
@@ -171,9 +172,7 @@ export interface CachedExamContent {
   pdf_size: number;
 }
 
-export const STORE_FILE = "colzes.sqlite";
-/** Downloaded PDFs live here, inside the data directory, one `<exam id>.pdf` each. */
-const PDF_DIR = "pdfs";
+export { STORE_FILE };
 const MAX_SUBJECT_RESULTS = 50;
 const MAX_SEARCH_RESULTS = 50;
 
@@ -204,11 +203,14 @@ export class Store {
   ) {}
 
   static open(dataDir: string): Store {
-    mkdirSync(dataDir, { recursive: true });
+    // Everything here is the student's only (ADR 0001); see private-files.ts.
+    ensureDataDir(dataDir);
     const pdfDir = join(dataDir, PDF_DIR);
-    mkdirSync(pdfDir, { recursive: true });
+    ensurePrivateDir(pdfDir);
+    ensurePrivateFile(join(dataDir, STORE_FILE)); // SQLite gives its -wal/-shm the same mode
     const db = new DatabaseSync(join(dataDir, STORE_FILE));
     db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+    tightenDataDirEntries(dataDir);
     db.function("colzes_fold", { deterministic: true }, (text) =>
       typeof text === "string" ? foldForSearch(text) : null,
     );
@@ -461,7 +463,7 @@ export class Store {
   saveExamContent(id: string, content: { pdf: Uint8Array; text: string; textSource: TextSource }): void {
     const file = this.pdfFile(id);
     const partial = `${file}.part`;
-    writeFileSync(partial, content.pdf);
+    writePrivateFile(partial, content.pdf);
     renameSync(partial, file);
     // The text and its search index row land together, so search never misses a cached Exam.
     this.transaction(() => {

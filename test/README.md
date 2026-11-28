@@ -102,6 +102,12 @@ Extending:
   before the feature (text cached, no kinds read from it), to test the offline
   backfill on start. Like `simulateOlderStore`, it's a `support/` helper that
   touches internals.
+- Data dir privacy (ADR 0001): file modes can't be seen through MCP, so
+  `test/data-dir-privacy.test.ts` reads them from disk with the helpers in
+  `support/file-modes.ts`: `useUmask(0o002)` (restored after the test),
+  `modesUnder(dir)` / `sharedEntries(dir)` (walk whatever is there, never
+  following symlinks) and `loosenModes(dir)` (an install an older Colzes left
+  0775/0664). Skipped on Windows, where POSIX modes don't apply.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - Every start runs the incremental top-up (one or more `discover` requests with
   `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and

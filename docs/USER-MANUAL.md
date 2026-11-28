@@ -35,7 +35,7 @@ export COLZES_REPO="$PWD"
 
 ### 1.2 Use a throwaway data dir
 
-Your real data dir holds 102 downloaded Exams and your session. To see what a new student sees, run the manual against a **new folder that doesn't exist yet**. Don't use `mktemp -d`: it creates the folder with mode 0700, which would hide how Colzes creates it (see F18).
+Your real data dir holds 102 downloaded Exams and your session. To see what a new student sees, run the manual against a **new folder that doesn't exist yet**. Don't use `mktemp -d`: it creates the folder with mode 0700, which would hide whether Colzes creates it 0700 itself (see F18).
 
 ```sh
 export COLZES_DATA_DIR="$HOME/colzes-try"
@@ -592,7 +592,10 @@ Run these at the end, on the throwaway dir, after you've logged in at least once
    ls -d /tmp/colzes-login-* ~/snap/*/common/colzes-login-* 2>/dev/null     # nothing
    stat -c '%A %n' "$COLZES_DATA_DIR" "$COLZES_DATA_DIR/pdfs" "$COLZES_DATA_DIR/colzes.sqlite" "$COLZES_DATA_DIR"/pdfs/* | head
    ```
-   `session.json` must be `-rw-------`. The decision log (ticket 06) says the data dir is created 0700. Because the server created this dir first (F1), it's probably `drwxrwxr-x`, with world-readable PDFs. That's a known issue (see below). Record what you see.
+   Expect `drwx------` for the data dir and `pdfs/`, and `-rw-------` for `colzes.sqlite`, every PDF and `session.json`, whatever your umask. The server created this dir first (F1), which is the case known issue 1 was about (fixed). Nothing in the data dir should give access to group or others:
+   ```sh
+   find "$COLZES_DATA_DIR" -perm /077 | head      # nothing
+   ```
 4. **Nothing restricted goes anywhere but UPCommons and your agent.** During a sync or a `get_exam`, list the Colzes server's network connections:
    ```sh
    getent ahosts upcommons.upc.edu | head -2
@@ -603,7 +606,7 @@ Run these at the end, on the throwaway dir, after you've logged in at least once
 
 - [ ] F18a: no token in any output or log.
 - [ ] F18b: `session.json` holds only `token` and `saved_at`, mode 600.
-- [ ] F18c: files only in the data dir, no temp profile left (record the dir and PDF modes).
+- [ ] F18c: files only in the data dir, no temp profile left, dirs `drwx------` and files `-rw-------`.
 - [ ] F18d: network connections only to UPCommons.
 
 ---
@@ -722,9 +725,9 @@ Anything else:
 
 ## Known issues found while writing
 
-Found while checking the docs against the code on `docs/users-manual`. Nothing was changed: these are for a later thread.
+Found while checking the docs against the code on `docs/users-manual`. Nothing was changed there: these are for later threads. Item 1 has since been fixed.
 
-1. **The data dir and downloaded Exams are readable by other local users.** The decision log (2026-11-28 · Ticket 06) says "The data dir is created 0700 if missing", but only `writeSessionToken` creates it with 0700. `Store.open` (`src/store/store.ts`) runs first on a normal install (the MCP client starts the server before any `colzes login`), and calls `mkdirSync(dataDir, { recursive: true })` with the default mode. With umask 0002 that gives `drwxrwxr-x` for the data dir and `pdfs/`, `-rw-rw-r--` for the PDFs, and `-rw-r--r--` for `colzes.sqlite`, which holds the cached text. Seen on a throwaway dir created by the server. The maintainer's real dir is protected only because `colzes login` happened to create it first (`drwx------`). Inside it, `pdfs/` is still `drwxrwxr-x` and the PDFs `-rw-rw-r--`. On a shared machine with a server-created dir, other users could read restricted Exams, against ADR 0001's "cached only on their machine" for that student. `session.json` itself is 0600.
+1. **Fixed (`fix/data-dir-permissions`): the data dir and downloaded Exams were readable by other local users.** Everything Colzes writes under the data dir now goes through `src/private-files.ts` (dirs 0700, files 0600, whatever the umask), and every start tightens an existing install. See the decision log, 2026-11-28 · Fix: data dir permissions. The original report: the decision log (2026-11-28 · Ticket 06) says "The data dir is created 0700 if missing", but only `writeSessionToken` creates it with 0700. `Store.open` (`src/store/store.ts`) runs first on a normal install (the MCP client starts the server before any `colzes login`), and calls `mkdirSync(dataDir, { recursive: true })` with the default mode. With umask 0002 that gives `drwxrwxr-x` for the data dir and `pdfs/`, `-rw-rw-r--` for the PDFs, and `-rw-r--r--` for `colzes.sqlite`, which holds the cached text. Seen on a throwaway dir created by the server. The maintainer's real dir is protected only because `colzes login` happened to create it first (`drwx------`). Inside it, `pdfs/` is still `drwxrwxr-x` and the PDFs `-rw-rw-r--`. On a shared machine with a server-created dir, other users could read restricted Exams, against ADR 0001's "cached only on their machine" for that student. `session.json` itself is 0600.
 2. **Ticket 07's manual check runs against the real data dir and passes Subject codes as numbers.** It does `export COLZES_DATA_DIR="$(mktemp -d)"` and then calls `npx @modelcontextprotocol/inspector --cli node dist/cli.js …`. The Inspector doesn't forward the shell's environment to the server, so those calls (steps 2, 3, 6, 9) used `~/.local/share/colzes`. Checked: an exported `COLZES_DATA_DIR` gave `exams_cached: 102` and `logged_in: true` from the real dir. They need `-e COLZES_DATA_DIR=…`. Its `--tool-arg subject_code=240016` is parsed as a number and rejected (`expected string, received number`). It needs `'subject_code="240016"'`. (`.scratch/colzes-mvp/issues/07-login-logout-browser-flow.md`.) While checking this, one Inspector call started a server on the real data dir. It made the usual start-up top-up request to UPCommons and was stopped mid-top-up, so the real dir's stored `top_up` reads `running` until the next start overwrites it. Nothing else changed there.
 3. **`colzes login` says it's opening a browser before it has found one.** `login()` logs `Opening a browser window at …` before `browser.open()` runs detection, so a bad `COLZES_BROWSER` prints "Opening a browser window…" and then the "wasn't found" error. Cosmetic. (`src/session/login.ts`)
 4. **An unknown `language` value silently matches nothing.** `list_exams` and `search_exams` map a few aliases (`castellà`, `español`, `english`, …) but not, for example, `castellano`, `catalán` or `inglés`. Any other value returns an empty list with no hint, while the description says only `"cat", "spa" or "eng"`. An error or a note listing the accepted codes would help the agent. (`LANGUAGE_ALIASES` in `src/tools/list-exams.ts`)
