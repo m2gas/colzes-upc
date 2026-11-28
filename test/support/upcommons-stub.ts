@@ -42,7 +42,7 @@ export interface UpcommonsStub {
  * - `discover`: Exam metadata searches (`discover/search/objects`), made by the
  *   seed builder and by the server's start-up top-up.
  * - `content`: an Exam's bundles, file listings and file downloads (`core/...`).
- * - `auth`: login, session renewal and CSRF (`authn/...`, `security/...`).
+ * - `auth`: session renewal, status and logout, and CSRF (`authn/...`, `security/...`).
  * - `unknown`: anything the stub has no route for (answered 404).
  */
 export type TrafficCategory = "discover" | "content" | "auth" | "unknown";
@@ -171,6 +171,12 @@ class StubAuth {
     this.tokens.clear();
   }
 
+  /** The request's bearer token stops working (`authn/logout`). */
+  revoke(req: IncomingMessage): void {
+    const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
+    if (token) this.tokens.delete(token);
+  }
+
   /** True when the request carries a live session token. */
   authenticated(req: IncomingMessage): boolean {
     const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
@@ -226,6 +232,8 @@ const ROUTES: Route[] = [
   },
   { pattern: /^security\/csrf$/, category: "auth", handle: (_, __, d, send) => csrf(d.auth, send) },
   { pattern: /^authn\/login$/, category: "auth", method: "POST", handle: (_, url, d, send) => renewLogin(url, d, send) },
+  { pattern: /^authn\/status$/, category: "auth", handle: (_, __, d, send) => authnStatus(d, send) },
+  { pattern: /^authn\/logout$/, category: "auth", method: "POST", handle: (_, url, d, send) => logout(url, d, send) },
   { pattern: /^(authn|security)\//, category: "auth" },
 ];
 
@@ -282,6 +290,19 @@ function renewLogin(url: URL, { auth, req }: StubData, send: Send): void {
   if (!auth.validCsrf(req)) return send(403, dspaceError(403, url.pathname, "Invalid CSRF token"));
   if (!auth.authenticated(req)) return send(401, dspaceError(401, url.pathname, "Authentication is required"));
   send(200, Buffer.alloc(0), { Authorization: `Bearer ${auth.issue()}`, "DSPACE-XSRF-TOKEN": auth.newCsrfToken() });
+}
+
+/** `GET /authn/status`: whether the request's bearer token is a live session (200 either way, like DSpace). */
+function authnStatus({ auth, req }: StubData, send: Send): void {
+  send(200, { okay: true, authenticated: auth.authenticated(req), type: "status" });
+}
+
+/** `POST /authn/logout` with the bearer token and CSRF: the token stops working. 204, like DSpace. */
+function logout(url: URL, { auth, req }: StubData, send: Send): void {
+  if (!auth.validCsrf(req)) return send(403, dspaceError(403, url.pathname, "Invalid CSRF token"));
+  if (!auth.authenticated(req)) return send(401, dspaceError(401, url.pathname, "Authentication is required"));
+  auth.revoke(req);
+  send(204, Buffer.alloc(0));
 }
 
 /** Shapes below follow the responses recorded from UPCommons (DSpace 8.2), minus `_links`. */
