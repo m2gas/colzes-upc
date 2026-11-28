@@ -11,10 +11,8 @@ import type { DSpaceBitstream, DSpaceBundle, DSpaceItem, ExamSearchPage } from "
 export interface UpcommonsClient {
   /** One page of Exams (items with `f.type=Examen`) inside a community or collection, optionally matching a query. */
   searchExams(params: SearchExamsParams): Promise<ExamSearchPage>;
-  /** An item's bundles: ORIGINAL (the PDF), TEXT (UPCommons' extracted text), THUMBNAIL, LICENSE… */
-  listBundles(itemId: string): Promise<DSpaceBundle[]>;
-  /** The files in one bundle. */
-  listBitstreams(bundleId: string): Promise<DSpaceBitstream[]>;
+  /** An item's files per bundle: ORIGINAL (the PDF), TEXT (UPCommons' extracted text), THUMBNAIL, LICENSE… One request. */
+  listFiles(itemId: string): Promise<ExamFiles>;
   /**
    * A file's content. Restricted content without a session fails with an
    * `UpcommonsError` whose status is 401 (or 403).
@@ -56,6 +54,9 @@ export interface BitstreamContent {
   /** As UPCommons sent it, e.g. `application/pdf;charset=UTF-8`. */
   contentType: string | null;
 }
+
+/** An Exam's files by bundle name. */
+export type ExamFiles = Map<string, DSpaceBitstream[]>;
 
 export interface SearchExamsParams {
   /** Community or collection UUID to search within. */
@@ -124,14 +125,12 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
       return { items, page: result.page };
     },
 
-    async listBundles(itemId) {
-      const body = (await http.getJson(`core/items/${encodeURIComponent(itemId)}/bundles`)) as Embedded<"bundles", DSpaceBundle>;
-      return embedded(body, "bundles");
-    },
-
-    async listBitstreams(bundleId) {
-      const body = (await http.getJson(`core/bundles/${encodeURIComponent(bundleId)}/bitstreams`)) as Embedded<"bitstreams", DSpaceBitstream>;
-      return embedded(body, "bitstreams");
+    async listFiles(itemId) {
+      // Embedding the files saves one request per bundle.
+      const body = (await http.getJson(`core/items/${encodeURIComponent(itemId)}/bundles`, { embed: "bitstreams" })) as Embedded<"bundles", DSpaceBundle>;
+      const files: ExamFiles = new Map();
+      for (const bundle of embedded(body, "bundles")) files.set(bundle.name, embedded(bundle._embedded?.bitstreams ?? {}, "bitstreams"));
+      return files;
     },
 
     downloadBitstream(bitstreamId) {

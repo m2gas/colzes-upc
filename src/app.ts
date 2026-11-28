@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ExamReader } from "./exams/reader.js";
 import { LiveLookup, type LiveLookupOptions } from "./live-lookup.js";
+import { openWithSystem, type OpenFile } from "./open-file.js";
+import { defaultPracticeExamDir } from "./paths.js";
 import type { Session } from "./session/session.js";
 import { readSeedHeader, sameScopes } from "./seed/seed-file.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
@@ -26,6 +28,8 @@ export interface ColzesOptions {
   topUpPageSize?: number;
   /** find_subjects' live lookup: timeout, cooldown, page size (tests shorten them). */
   liveLookup?: LiveLookupOptions;
+  /** save_practice_exam's default folder and file opener (tests replace both). */
+  practiceExams?: { defaultDir?: string; open?: OpenFile };
 }
 
 export interface Colzes {
@@ -89,6 +93,10 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
     session: options.session,
     reader: new ExamReader(store, options.upcommons, options.session),
     liveLookup: new LiveLookup(store, options.upcommons, { ...options.liveLookup, signal: stopping.signal }),
+    practiceExams: {
+      defaultDir: options.practiceExams?.defaultDir ?? defaultPracticeExamDir(),
+      open: options.practiceExams?.open ?? openWithSystem,
+    },
   };
   for (const register of TOOLS) register(server, ctx);
   for (const register of PROMPTS) register(server, ctx);

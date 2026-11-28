@@ -120,7 +120,8 @@ These are the tools Colzes gives your agent. You don't call them yourself; just 
 | `list_exams` | Lists a Subject's Exams with year, kind, Partial number, language, whether solutions are included, access (open or restricted), whether it's downloaded, and a UPCommons link. You can filter by years, kind and language. |
 | `search_exams` | Keyword search over Exam titles and the text of the Exams you've downloaded. The agent searches in Catalan, Spanish and English. |
 | `get_exam` | Reads an Exam: downloads it the first time, then serves it from your computer. Returns the text and a link to the original PDF. |
-| `sync_subject` | Downloads every Exam of one Subject, so you can study offline and search all of it. |
+| `sync_subject` | Downloads every Exam of one Subject, so you can search all of it offline. PDFs are fetched when you open them. |
+| `save_practice_exam` | Lays out a Practice Exam your agent composed as an HTML page, saves it and opens it in your browser. It never overwrites a file. |
 | `status` | Whether you're logged in and until when, how fresh the index is, and how many Exams are indexed and downloaded. |
 
 ### Subjects missing from the index
@@ -188,11 +189,11 @@ Colzes also offers a **Practice Exam** prompt (`practice_exam`). In clients that
 - **subject** (required): name, acronym or code;
 - **topics**: what to focus on. The default is the whole Subject, weighted like its Exams;
 - **length**: for example "3 problems" or "like a Final". The default is a typical Final;
-- **count**: how many Practice Exams, 1 to 5. The default is 1. With more, each is its own numbered file (`practice-exam-<code>-<date>-1.html`, `-2`, …), no question repeats across them, and their difficulty stays comparable;
+- **count**: how many Practice Exams, 1 to 5. The default is 1. With more, each is its own numbered file (`practice-exam-<code>-<date>.html`, `-2`, `-3`, …), no question repeats across them, and their difficulty stays comparable;
 - **solutions**: yes or no. The default is yes, in a separate section after the questions;
-- **format**: the file you get. The default is `html`: one page that opens in your browser with a double click, with formulas typeset (KaTeX, so it needs an internet connection), solutions folded away until you open them, and a print layout for Print → Save as PDF. `pdf` asks your agent to typeset it with LaTeX, if a TeX engine such as `tectonic` is installed, and falls back to HTML if not. `markdown` gives a `.md` file.
+- **format**: the file you get. The default is `html`: one page that Colzes saves and opens in your browser, with formulas typeset (KaTeX, so it needs an internet connection), solutions folded away until you open them, and a print layout for Print → Save as PDF. `pdf` asks your agent to typeset it with LaTeX, if a TeX engine such as `tectonic` is installed, and falls back to HTML if not. `markdown` gives a `.md` file.
 
-The prompt guides your agent through finding the Subject, picking and reading Exams, and composing the Practice Exam. Each question cites the Exams it was based on (title, year and UPCommons link). Your agent writes the Practice Exam itself: Colzes needs no AI API key and never generates or grades anything.
+The prompt guides your agent through finding the Subject, picking and reading Exams, and composing the Practice Exam. Each question cites the Exams it was based on (title, year and UPCommons link). Your agent writes the Practice Exam itself: Colzes needs no AI API key, only lays out what the agent wrote, and never generates or grades anything. The file goes in your agent's current folder, or in `~/Colzes` if it names none. Set `COLZES_NO_OPEN=1` to save without opening.
 
 ## Privacy, data and licences
 

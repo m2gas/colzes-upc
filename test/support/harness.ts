@@ -7,6 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createColzes } from "../../src/app.js";
+import type { OpenFile } from "../../src/open-file.js";
 import type { LiveLookupOptions } from "../../src/live-lookup.js";
 import type { HarvestScope } from "../../src/config.js";
 import { buildSeed, type BuildSeedResult } from "../../src/seed/build.js";
@@ -128,6 +129,8 @@ export async function startColzes(options: {
   renewBeforeMs?: number;
   /** find_subjects' live lookup settings (timeout, cooldown, page size); default: production's. */
   liveLookup?: LiveLookupOptions;
+  /** Stands in for the system's file opener. Default: refuses, so no test ever opens a browser. */
+  openFile?: OpenFile;
 }): Promise<ColzesTestClient> {
   const dataDir = options.dataDir ?? useTempDir("colzes-data-");
   const logs: string[] = [];
@@ -141,6 +144,7 @@ export async function startColzes(options: {
     session,
     topUpPageSize: options.topUpPageSize,
     liveLookup: options.liveLookup,
+    practiceExams: { defaultDir: useTempDir("colzes-practice-"), open: options.openFile ?? (async () => false) },
     log,
   });
   if (options.waitForTopUp ?? true) await colzes.topUp;

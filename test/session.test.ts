@@ -32,7 +32,8 @@ describe("restricted Exams with a stored session", () => {
     const exam = await colzes.callTool("get_exam", { exam_id: RESTRICTED });
     expect(exam.text).toBe("Restricted Exam text");
     expect(exam.text_source).toBe("upcommons");
-    expect(downloads(stub).map(bearerOf)).toEqual([token, token]);
+    await colzes.client.readResource({ uri: exam.pdf_resource_uri });
+    expect(downloads(stub).map(bearerOf)).toEqual([token, token]); // the text, then the PDF
   });
 
   it("reports the session in status: logged in, and when it expires", async () => {
@@ -146,7 +147,7 @@ describe("session renewal", () => {
 
     await colzes.callTool("get_exam", { exam_id: RESTRICTED });
     const used = downloads(stub).map(bearerOf);
-    expect(used).toHaveLength(2);
+    expect(used).toHaveLength(1);
     expect(used.every((t) => t && t !== old)).toBe(true);
   });
 

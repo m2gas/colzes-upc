@@ -1,5 +1,5 @@
 import type { CachedExamContent, ExamRef, Store } from "../store/store.js";
-import { UpcommonsError, type UpcommonsClient } from "../upcommons/client.js";
+import { UpcommonsError, type ExamFiles, type UpcommonsClient } from "../upcommons/client.js";
 import type { DSpaceBitstream } from "../upcommons/types.js";
 import { extractPdfText } from "./pdf-text.js";
 
@@ -33,6 +33,7 @@ export interface ExamContent extends CachedExamContent {
  */
 export class ExamReader {
   private readonly inFlight = new Map<string, Promise<ExamContent>>();
+  private readonly pdfInFlight = new Map<string, Promise<Uint8Array>>();
 
   constructor(
     private readonly store: Store,
@@ -58,50 +59,69 @@ export class ExamReader {
     return pending;
   }
 
-  /** The Exam's PDF, downloading and caching it on first read. */
+  /** The Exam's PDF, downloading and keeping it the first time it is asked for. */
   async readPdf(examId: string): Promise<{ exam: ExamRef; pdf: Uint8Array }> {
     const { exam } = await this.read(examId);
-    const pdf = this.store.readExamPdf(exam.id) ?? (await this.redownload(exam));
-    return { exam, pdf };
+    const kept = this.store.readExamPdf(exam.id);
+    if (kept) return { exam, pdf: kept };
+
+    let pending = this.pdfInFlight.get(exam.id);
+    if (!pending) {
+      pending = this.downloadPdf(exam).finally(() => this.pdfInFlight.delete(exam.id));
+      this.pdfInFlight.set(exam.id, pending);
+    }
+    return { exam, pdf: await pending };
   }
 
-  private async redownload(exam: ExamRef): Promise<Uint8Array> {
-    // The text row exists but the file was deleted by hand: fetch it again.
-    await this.download(exam);
-    const pdf = this.store.readExamPdf(exam.id);
-    if (!pdf) throw new ExamReadError(`Could not store the PDF of Exam "${exam.title}".`, "upcommons");
-    return pdf;
-  }
-
+  /**
+   * Text first: with a TEXT bundle that is two requests and no PDF, which is
+   * most of an Exam's bytes. The PDF is fetched when there's no text without
+   * it, or later by `readPdf`.
+   */
   private async download(exam: ExamRef): Promise<ExamContent> {
     try {
-      const bundles = await this.upcommons.listBundles(exam.id);
-      const original = bundles.find((b) => b.name === "ORIGINAL");
-      const pdfFile = original ? pickPdf(await this.upcommons.listBitstreams(original.uuid)) : undefined;
-      if (!pdfFile) {
-        throw new ExamReadError(`UPCommons has no PDF for Exam "${exam.title}". See ${exam.uri}`, "no_pdf");
-      }
-      const { bytes: pdf } = await this.upcommons.downloadBitstream(pdfFile.uuid);
-
-      const textBundle = bundles.find((b) => b.name === "TEXT");
-      let text = textBundle ? await this.upcommonsText(textBundle.uuid, pdfFile.name) : "";
+      const files = await this.upcommons.listFiles(exam.id);
+      const pdfFile = this.pdfOf(files, exam);
+      let text = await this.upcommonsText(files, pdfFile.name);
       let textSource: CachedExamContent["text_source"] = "upcommons";
-      if (!text.trim()) {
-        text = await extractPdfText(pdf);
-        textSource = "extracted";
+      let pdfSize = pdfFile.sizeBytes;
+      if (!text.trim() || pdfSize === undefined) {
+        const { bytes: pdf } = await this.upcommons.downloadBitstream(pdfFile.uuid);
+        this.store.saveExamPdf(exam.id, pdf);
+        pdfSize = pdf.byteLength;
+        if (!text.trim()) {
+          text = await extractPdfText(pdf);
+          textSource = "extracted";
+        }
       }
-
-      this.store.saveExamContent(exam.id, { pdf, text, textSource });
-      return { exam, text, text_source: textSource, pdf_size: pdf.byteLength };
+      this.store.saveExamContent(exam.id, { text, textSource, pdfSize });
+      return { exam, text, text_source: textSource, pdf_size: pdfSize };
     } catch (err) {
       throw toReadError(err, exam, this.login);
     }
   }
 
+  private async downloadPdf(exam: ExamRef): Promise<Uint8Array> {
+    try {
+      const pdfFile = this.pdfOf(await this.upcommons.listFiles(exam.id), exam);
+      const { bytes } = await this.upcommons.downloadBitstream(pdfFile.uuid);
+      this.store.saveExamPdf(exam.id, bytes);
+      return bytes;
+    } catch (err) {
+      throw toReadError(err, exam, this.login);
+    }
+  }
+
+  private pdfOf(files: ExamFiles, exam: ExamRef): DSpaceBitstream {
+    const file = pickPdf(files.get("ORIGINAL") ?? []);
+    if (!file) throw new ExamReadError(`UPCommons has no PDF for Exam "${exam.title}". See ${exam.uri}`, "no_pdf");
+    return file;
+  }
+
   /** UPCommons' extracted text for the PDF: `<pdf name>.txt` in the TEXT bundle. */
-  private async upcommonsText(bundleId: string, pdfName: string): Promise<string> {
-    const files = await this.upcommons.listBitstreams(bundleId);
-    const file = files.find((f) => f.name === `${pdfName}.txt`) ?? (files.length === 1 ? files[0] : undefined);
+  private async upcommonsText(files: ExamFiles, pdfName: string): Promise<string> {
+    const texts = files.get("TEXT") ?? [];
+    const file = texts.find((f) => f.name === `${pdfName}.txt`) ?? (texts.length === 1 ? texts[0] : undefined);
     if (!file) return "";
     const { bytes } = await this.upcommons.downloadBitstream(file.uuid);
     return new TextDecoder("utf-8").decode(bytes);

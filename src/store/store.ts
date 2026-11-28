@@ -511,6 +511,14 @@ export class Store {
     return row ? { ...row } : undefined;
   }
 
+  /** What a citation of the Exam shows, or undefined if no Exam has that id. */
+  getExamCitation(id: string): { title: string; year: number | null; uri: string } | undefined {
+    const row = this.db.prepare("SELECT title, year, uri FROM exams WHERE id = ?").get(id) as
+      | { title: string; year: number | null; uri: string }
+      | undefined;
+    return row ? { title: row.title, year: row.year === null ? null : Number(row.year), uri: row.uri } : undefined;
+  }
+
   /** The Exam's kind as list_exams reports it, or undefined if no Exam has that id. */
   getExamKind(id: string): ExamKindInfo | undefined {
     const row = this.db.prepare(`SELECT ${MERGED_KIND_COLUMNS} FROM exams e ${TEXT_KIND_JOIN} WHERE e.id = ?`).get(id) as
@@ -533,12 +541,16 @@ export class Store {
     return row ? { text: row.text, text_source: row.text_source, pdf_size: Number(row.pdf_size) } : undefined;
   }
 
-  /** Keeps a downloaded Exam: the PDF as a file, the text in the database (written last, so it marks completion). */
-  saveExamContent(id: string, content: { pdf: Uint8Array; text: string; textSource: TextSource }): void {
+  /** Keeps a downloaded Exam's PDF, as a file. */
+  saveExamPdf(id: string, pdf: Uint8Array): void {
     const file = this.pdfFile(id);
     const partial = `${file}.part`;
-    writePrivateFile(partial, content.pdf);
+    writePrivateFile(partial, pdf);
     renameSync(partial, file);
+  }
+
+  /** Keeps a downloaded Exam's text. Its PDF is kept separately, only once someone reads it (`saveExamPdf`). */
+  saveExamContent(id: string, content: { text: string; textSource: TextSource; pdfSize: number }): void {
     // The text and its search index row land together, so search never misses a cached Exam.
     this.transaction(() => {
       this.db
@@ -547,15 +559,14 @@ export class Store {
            ON CONFLICT(exam_id) DO UPDATE SET text = excluded.text, text_source = excluded.text_source,
              pdf_size = excluded.pdf_size, cached_at = excluded.cached_at`,
         )
-        .run(id, content.text, content.textSource, content.pdf.byteLength, new Date().toISOString());
+        .run(id, content.text, content.textSource, content.pdfSize, new Date().toISOString());
       this.indexExamForSearch(id);
       this.readKindsFromCachedText(id);
     });
   }
 
-  /** The cached PDF's bytes, or undefined if the Exam hasn't been downloaded. */
+  /** The cached PDF's bytes, or undefined if it hasn't been downloaded. */
   readExamPdf(id: string): Uint8Array | undefined {
-    if (!this.getExamContent(id)) return undefined;
     try {
       return readFileSync(this.pdfFile(id));
     } catch {
