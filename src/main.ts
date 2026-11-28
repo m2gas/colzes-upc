@@ -6,6 +6,7 @@ import { createColzes } from "./app.js";
 import { DEFAULT_SCOPE_PATH, DEFAULT_SEED_PATH, loadHarvestScope } from "./config.js";
 import { defaultDataDir } from "./paths.js";
 import { buildSeed } from "./seed/build.js";
+import { reparseSeedFile } from "./seed/reparse.js";
 import { login, loginPageFor, logout } from "./session/login.js";
 import { localLoginBrowser } from "./session/browser/index.js";
 import { Session } from "./session/session.js";
@@ -21,6 +22,9 @@ const USAGE = `Usage:
   colzes logout          End the UPCommons session and delete the stored token.
   colzes build-seed [--config <scope.json>] [--out <seed.sql>]
                          Maintainer: harvest Exam metadata from UPCommons into a SQL seed.
+  colzes reparse-seed [--seed <seed.sql>] [--out <seed.sql>]
+                         Maintainer: recompute every Exam's kind in a seed from its titles, with
+                         this version's title parser. Offline; rewrites the seed in place by default.
   colzes kind-report [--headers] [--json]
                          Maintainer: how the Exams downloaded on this machine got their kind
                          (title, downloaded text, or none). Reads only the local data folder;
@@ -41,6 +45,7 @@ export async function main(argv: string[]): Promise<void> {
     if (command === "build-seed") return await buildSeedCommand(rest);
     if (command === "login") return await loginCommand();
     if (command === "logout") return await logoutCommand();
+    if (command === "reparse-seed") return reparseSeedCommand(rest);
     if (command === "kind-report") return kindReportCommand(rest);
     if (command === "help" || command === "--help" || command === "-h") {
       process.stdout.write(USAGE + "\n");
@@ -88,6 +93,15 @@ async function buildSeedCommand(args: string[]): Promise<void> {
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, sql);
   log(`Wrote ${out}: ${JSON.stringify(summary)}`);
+}
+
+/** Offline: re-parses the titles already in a seed. No UPCommons requests. */
+function reparseSeedCommand(args: string[]): void {
+  const { values } = parseArgs({ args, options: { seed: { type: "string" }, out: { type: "string" } } });
+  const seed = values.seed ? resolve(values.seed) : DEFAULT_SEED_PATH;
+  const out = values.out ? resolve(values.out) : seed;
+  const { exams, changed } = reparseSeedFile(seed, out);
+  log(`Wrote ${out}: re-parsed ${exams} Exam titles, ${changed} changed.`);
 }
 
 async function loginCommand(): Promise<void> {

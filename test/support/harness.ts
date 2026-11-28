@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -10,6 +10,8 @@ import { createColzes } from "../../src/app.js";
 import type { LiveLookupOptions } from "../../src/live-lookup.js";
 import type { HarvestScope } from "../../src/config.js";
 import { buildSeed, type BuildSeedResult } from "../../src/seed/build.js";
+import { reparseSeedFile as reparseSeed, type ReparseResult } from "../../src/seed/reparse.js";
+import { HEADER_PARSER_VERSION } from "../../src/seed/title-parser.js";
 import {
   login,
   loginPageFor,
@@ -65,6 +67,29 @@ export async function buildSeedFrom(
   const seedPath = join(useTempDir("colzes-seed-"), "seed.sql");
   writeFileSync(seedPath, result.sql);
   return { ...result, seedPath };
+}
+
+/** Runs the maintainer's `colzes reparse-seed` on a seed file, in place. Offline. */
+export function reparseSeedFile(seedPath: string): ReparseResult {
+  return reparseSeed(seedPath, seedPath);
+}
+
+/**
+ * A copy of a seed as the release before "Recuperació" was a Resit wrote it: no
+ * `-- title-parser:` header, and the Exams whose titles say "recuperació" and now
+ * parse as a Resit stored as `unknown`. Rewrites the seed's text, so it lives here
+ * rather than in a test. Returns the copy's path.
+ */
+export function simulateSeedFromOlderTitleParser(seedPath: string): string {
+  const lines = readFileSync(seedPath, "utf8").split("\n");
+  const older = lines
+    .filter((line) => !line.startsWith("-- title-parser:"))
+    .map((line) =>
+      /recupera/i.test(line) ? line.replace(/^(\('[^']*','[^']*','[^']*','(?:[^']|'')*',)'resit',NULL,/, "$1'unknown',NULL,") : line,
+    );
+  const path = join(useTempDir("colzes-seed-"), "older-seed.sql");
+  writeFileSync(path, older.join("\n"));
+  return path;
 }
 
 export interface ColzesTestClient {
@@ -175,6 +200,20 @@ export function simulateStoreBeforeTextKinds(dataDir: string): void {
   const db = new DatabaseSync(join(dataDir, STORE_FILE));
   try {
     db.exec(`DROP TABLE IF EXISTS ${TEXT_KINDS_TABLE}`);
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Makes the kinds read from cached texts in `dataDir` look like an older header
+ * parser's (`unknown`, previous `parser_version`), so the next start re-reads
+ * them. Touches store internals like `simulateOlderStore`; call it between runs.
+ */
+export function simulateTextKindsFromOlderHeaderParser(dataDir: string): void {
+  const db = new DatabaseSync(join(dataDir, STORE_FILE));
+  try {
+    db.prepare(`UPDATE ${TEXT_KINDS_TABLE} SET kind = 'unknown', sequence = NULL, parser_version = ?`).run(HEADER_PARSER_VERSION - 1);
   } finally {
     db.close();
   }

@@ -30,26 +30,82 @@ const ORDINAL = Object.keys(ORDINALS).join("|");
 /** "Midterm" appears in English headers ("Midterm exam"); no seed title uses it. */
 const PARTIAL_WORDS = "parcial|partial|midterm";
 
+/**
+ * "Recuperació" / "Recuperación": a retake. Standalone ("Examen de recuperació",
+ * "Examen final de recuperació") it's a Resit. A retake of a Partial or Control
+ * ("Recuperació 1r parcial", "Recuperació control") keeps that kind, because it
+ * covers that material: the Quiz and Partial rules run first and catch it. A
+ * retake of anything else (RETAKE_QUALIFIERS) is unknown.
+ */
+const RETAKE_WORDS = "recuperacio(?:n|ns|nes)?(?!\\p{L})";
+/** "Recuperació de la Informació" is a Subject (FIB, EPSEVG), never a retake. */
+const NOT_A_RETAKE = /(?<![\p{L}\d])recuperacion? de la informacion?(?!\p{L})/gu;
+/**
+ * What a retake can be of besides a Partial or Control: topics ("tema 4",
+ * "temes 1,2 i 3"), the lab, practicals, a part ("Part 1", "primera parte"), an
+ * "EVAL". None names a kind, so such a retake stays unknown.
+ */
+const RETAKE_QUALIFIERS = "tema|temes|temas|parte?s?(?!\\p{L})|laborat|lab(?!\\p{L})|practi|eval";
+const MONTHS =
+  "gener|febrer|marc|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre" +
+  "|enero|febrero|marzo|mayo|junio|julio|agosto|septiembre|setiembre|noviembre|diciembre" +
+  "|january|february|march|april|may|june|july|august|september|october|november|december";
+/**
+ * Words that may follow a standalone "recuperació" without qualifying it: the
+ * plan semester, the course year, a date, "final", solutions.
+ */
+const RETAKE_NOISE = new RegExp(
+  `(?<![\\p{L}\\d])(?:${[
+    "curs\\s*\\d{4}\\s*[-/]\\s*\\d{2,4}",
+    "\\d{4}\\s*[-/]\\s*\\d{2,4}",
+    "(?:19|20)\\d{2}",
+    "(?:\\d{1,2}\\s*\\p{L}{0,2}\\.?\\s*)?(?:quadrim|quatrim|cuatrim|semestre)\\p{L}*\\.?",
+    "q[1-4]",
+    `\\d{1,2}(?: de)? (?:${MONTHS})(?: de)?`,
+    "\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}",
+    "primavera|tardor|curs|de|del|final|examen|exam|prova|i|y|amb|con|enunciats?|solucio\\p{L}*|resolucio\\p{L}*",
+  ].join("|")})(?![\\p{L}\\d])`,
+  "gu",
+);
+
 export function parseTitle(title: string): ParsedTitle {
-  const text = fold(withoutSubjectName(title));
+  const text = fold(withoutSubjectName(title)).replace(NOT_A_RETAKE, " ");
   const includesSolutions = has(text, "solucio|solucion|solution") && !has(text, "sense solu|sin solu|without solu");
 
   // A bundle of several Exams ("Recull d'exàmens 2007-2013") has no single kind.
   if (has(text, "recull")) return { kind: "unknown", sequence: null, includesSolutions };
 
-  // Order matters: "Examen final de reavaluació" is a Resit, "Examen parcial_Quiz" a Quiz.
+  // Order matters: "Examen final de reavaluació" is a Resit, "Examen parcial_Quiz" a Quiz,
+  // "Recuperació 1r parcial" a Partial, "Examen final de recuperació" a Resit.
   if (has(text, "reava|reevalua|resit")) return { kind: "resit", sequence: null, includesSolutions };
   if (has(text, "quiz|control")) return { kind: "quiz", sequence: numberOf(text, "quiz|control"), includesSolutions };
   if (has(text, PARTIAL_WORDS)) return { kind: "partial", sequence: numberOf(text, PARTIAL_WORDS), includesSolutions };
+  if (has(text, RETAKE_WORDS)) return { kind: standaloneRetake(text) ? "resit" : "unknown", sequence: null, includesSolutions };
   if (has(text, "final(?!\\p{L})")) return { kind: "final", sequence: null, includesSolutions };
   return { kind: "unknown", sequence: null, includesSolutions };
 }
 
 /**
+ * True if the text's "recuperació" retakes the whole Subject: nothing after it
+ * but RETAKE_NOISE, and no RETAKE_QUALIFIERS anywhere. "Recuperación 2",
+ * "Recuperació PA" or "Recuperació COM-GCED" may name what is retaken, so they
+ * are not standalone: a wrong kind is worse than unknown.
+ */
+function standaloneRetake(text: string): boolean {
+  if (has(text, RETAKE_QUALIFIERS)) return false;
+  const at = text.search(new RegExp(`(?<![\\p{L}\\d])${RETAKE_WORDS}`, "u"));
+  const rest = text.slice(at).replace(new RegExp(`^${RETAKE_WORDS}`, "u"), "");
+  return rest.replace(RETAKE_NOISE, " ").replace(/[\s\p{P}\p{S}]/gu, "") === "";
+}
+
+/** Bump when parseTitle's rules change; the seed records it (`-- title-parser:`), and a store rebuilt from a seed with another version. */
+export const TITLE_PARSER_VERSION = 2;
+
+/**
  * Bump when parseExamHeader's rules change: the store then re-reads the kind of
  * every downloaded Exam from its cached text, offline.
  */
-export const HEADER_PARSER_VERSION = 1;
+export const HEADER_PARSER_VERSION = 2;
 
 /** The header is at most this many non-empty lines and characters from the start of the text. */
 const HEADER_MAX_LINES = 8;
@@ -74,6 +130,10 @@ const BODY_START = new RegExp(
  */
 const HEADER_MARKERS = new RegExp(
   [
+    // A line that says "recuperació" is classified whole, so its qualifier comes with it
+    // ("Examen de recuperació del 2n parcial", "Recuperació de laboratori"). First, so it
+    // wins over the other markers on that line.
+    `[^\\n]*(?<![\\p{L}\\d])${RETAKE_WORDS}[^\\n]*`,
     // Resit: these words never describe a problem.
     "(?:reava|reevalua|resit)\\p{L}*",
     // "Examen final", "Prova parcial 2", "Examen de control", "Final exam", "Midterm".
@@ -109,6 +169,8 @@ const HEADER_SOLUTIONS = new RegExp(
  * Digital" is no Quiz), and only explicit markers count ("Examen final",
  * "Reavaluació", "2n Control", "Parcial 1", "Midterm exam"). A header that
  * names no kind, or several (other than "final de reavaluació", a Resit), is
+ * `unknown`. A line with "recuperació" is classified whole, by parseTitle's
+ * retake rules; a retake of something that isn't a kind makes the header
  * `unknown`. Pure.
  */
 export function parseExamHeader(text: string, subjectName?: string | null): ParsedTitle {
@@ -119,7 +181,11 @@ export function parseExamHeader(text: string, subjectName?: string | null): Pars
   const unknown: ParsedTitle = { kind: "unknown", sequence: null, includesSolutions };
   if (has(header, "recull")) return unknown;
 
-  const found = [...header.matchAll(HEADER_MARKERS)].map((m) => parseTitle(m[0]));
+  const markers = [...header.matchAll(HEADER_MARKERS)].map((m) => m[0]);
+  // A retake of something that isn't a kind ("Recuperació de laboratori") makes the
+  // header's other markers ("Examen final") unreliable.
+  if (markers.some((m) => has(m.replace(NOT_A_RETAKE, " "), RETAKE_WORDS) && parseTitle(m).kind === "unknown")) return unknown;
+  const found = markers.map((m) => parseTitle(m));
   let kinds = new Set(found.map((f) => f.kind).filter((k) => k !== "unknown"));
   if (kinds.has("resit")) kinds.delete("final"); // "Examen final de reavaluació" is a Resit
   if (kinds.size !== 1) return unknown;

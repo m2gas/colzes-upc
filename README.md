@@ -14,7 +14,7 @@ It runs on your own computer. Your agent (Claude Code, Claude Desktop, Cursor or
 
 It covers every UPC School: 40,904 Exams across 3,459 Subjects, 303 Degree Plans and 22 Schools. The largest are Terrassa (ESEIAAT, 10,312 Exams), FIB (8,982), ETSEIB (7,500), FME (4,918), Vilanova (EPSEVG, 3,850), ETSETB (3,242), EPSEB (2,173), EEBE (1,109) and Manresa (1,026). An Exam can be tagged with several Schools.
 
-Upgrading from the first, ETSEIB-only release? The first start after the update rebuilds the index for every School. That takes a few seconds, once, and keeps the Exams you've already downloaded.
+Upgrading from the first, ETSEIB-only release? The first start after the update rebuilds the index for every School. That takes a few seconds, once, and keeps the Exams you've already downloaded. The same happens once after an update that reads titles differently (for example, "Recuperació" as a Resit).
 
 > [!IMPORTANT]
 > **Colzes is unofficial and is not affiliated with, endorsed by, or run by the Universitat Politècnica de Catalunya (UPC).** It is a student project. See [Privacy, data and licences](#privacy-data-and-licences).
@@ -138,11 +138,11 @@ Each Exam's kind (Final, Partial, Resit or Quiz) comes from its title, or from i
 
 ## How Exam kinds are classified
 
-Knowing which Exams are Finals and which are Partials matters when your agent builds a Practice Exam "like a Final". UPCommons doesn't store the kind as data. It's only in the title, and many titles don't say it: 22,223 of the 40,904 Exams (**54.3%**; 76.9% of those tagged ETSEIB) have titles like "QUÍMICA II (2n quadrimestre)" or "FÍSICA (Examen 1r quadrim.)", which give only the term.
+Knowing which Exams are Finals and which are Partials matters when your agent builds a Practice Exam "like a Final". UPCommons doesn't store the kind as data. It's only in the title, and many titles don't say it: 22,176 of the 40,904 Exams (**54.2%**; 76.9% of those tagged ETSEIB) have titles like "QUÍMICA II (2n quadrimestre)" or "FÍSICA (Examen 1r quadrim.)", which give only the term.
 
 Colzes classifies each Exam in three steps:
 
-1. **The title.** When the seed is built, the title is parsed for explicit words: "Examen final", "Parcial 2", "3r Parcial", "Reavaluació", "Control", "Quiz", "solucions". This gives 18,681 Exams a kind: 9,957 Partials, 7,375 Finals, 934 Quizzes and 415 Resits.
+1. **The title.** When the seed is built, the title is parsed for explicit words: "Examen final", "Parcial 2", "3r Parcial", "Reavaluació", "Recuperació", "Control", "Quiz", "solucions". This gives 18,728 Exams a kind: 9,957 Partials, 7,367 Finals, 934 Quizzes and 470 Resits. A standalone "Examen de recuperació" (or "examen final de recuperació") is a Resit. A "recuperació" of a Partial or Control ("Recuperació 1r parcial", "Recuperació control") is that Partial or Quiz, because it covers that material. A "recuperació" of anything else ("tema 4", "laboratori", "Part 1", "Recuperación 2") stays `unknown`. "RECUPERACIÓ DE LA INFORMACIÓ" is a Subject, not a retake.
 2. **The downloaded text.** When an Exam is downloaded (by `get_exam` or `sync_subject`) and its title names no kind, Colzes reads the header of its text with the same rules. The header is the first few lines, up to the first problem. Many Exams open with a line like "FÍSICA 1, 16 de gener de 2025 … EXAMEN FINAL". The title always wins when it names a kind. Exams you downloaded before this feature are classified once when the server starts, from the text already on your computer, with no requests to UPCommons.
 3. **Your agent's judgement.** Whatever is still `unknown` is left to the agent, which can read the title, the date and the Exam itself. `list_exams` always reports `kind_counts`, so a "Final" filter never silently hides the unknowns.
 
@@ -154,6 +154,7 @@ The text step is deliberately conservative, because a wrong kind is worse than `
 - It ignores the Subject's own name, so "Examen de Control Digital" is not a Quiz.
 - It counts only explicit markers: "Examen final", "Examen parcial", "Reavaluació", "2n Control", "Parcial 1", "Midterm exam". A bare "Final" or "Control" doesn't count.
 - A header that names two kinds ("1r Parcial i 2n Control") stays `unknown`. The one exception is "examen final de reavaluació", which is a Resit, as in titles.
+- A header line with "Recuperació" is read whole, with the title rules: "Examen de recuperació del 2n parcial" is Partial 2. A "recuperació" of something that isn't a kind ("Recuperació de laboratori") makes the whole header `unknown`.
 
 **It's deterministic, and there's no AI on the server.** Classification is a few pure rules in [`src/seed/title-parser.ts`](src/seed/title-parser.ts). The same text always gives the same kind, it runs offline in microseconds, and it needs no API key. Judging the cases the rules can't settle is left to your agent, which is already a language model. This is the same split as for Practice Exams ([ADR 0002](docs/adr/0002-agent-composes-practice-exams.md)): the server finds and serves, and the agent thinks.
 
@@ -161,8 +162,8 @@ The text step is deliberately conservative, because a wrong kind is worse than `
 
 | | Exams | Unknown kind |
 | --- | --- | --- |
-| Title only (the seed, every School) | 40,904 | 22,223 (54.3%) |
-| Title only, Exams tagged ETSEIB | 7,500 | 5,770 (76.9%) |
+| Title only (the seed, every School) | 40,904 | 22,176 (54.2%) |
+| Title only, Exams tagged ETSEIB | 7,500 | 5,769 (76.9%) |
 | CONTROL DE PROCESSOS (240EI011), title only → after download | 57 | 33 (57.9%) → 11 (19.3%) |
 | TERMOTÈCNIA (240171), title only → after download | 45 | 33 (73.3%) → 14 (31.1%) |
 | Both Subjects, title only → after download | 102 | 66 (64.7%) → 25 (24.5%) |
@@ -178,7 +179,7 @@ Measured for the text step, without logging in:
 - **Titles that do name a kind** (the accuracy check): 31 of 36 headers agree with the title, 4 say nothing, and 1 disagrees, in which case the title wins. No contradiction was ever turned into a wrong kind.
 - **All of ETSEIB after downloading only these two Subjects:** `unknown` goes from 5,778 to 5,737. Every Subject that students sync gets classified the same way, offline, with no LLM.
 
-How many of the 22,223 unknowns this fixes depends on each Subject's headers. Old scanned Exams have no text and stay `unknown`. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
+How many of the 22,176 unknowns this fixes depends on each Subject's headers. Old scanned Exams have no text and stay `unknown`. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
 
 ## The Practice Exam prompt
 
@@ -240,6 +241,14 @@ npm run build-seed
 ```
 
 This takes about 30 minutes for every School (410 pages of 100 Exams, oldest upload first, throttled to one request at a time). It downloads metadata only, never PDFs. `config/scope.json` names UPCommons' Exàmens community itself, so a new School's Exams are included on the next rebuild with no config change. The rows are grouped into multi-row `INSERT`s, one row per line, so a rebuild's diff still shows each Exam that changed. If a release's seed covers different scopes from a student's index, the first start rebuilds the index from it and keeps their downloaded Exams.
+
+After changing the title rules in `src/seed/title-parser.ts`, bump `TITLE_PARSER_VERSION` and recompute the kinds in the shipped seed from the titles already in it, offline:
+
+```sh
+node dist/cli.js reparse-seed            # rewrites seed/seed.sql; --seed and --out pick other files
+```
+
+It makes no requests and changes only the parsed columns (kind, number, solutions) and the seed's `-- title-parser:` line. A student's index loaded from a seed with another `-- title-parser:` version is rebuilt from the new seed once, on the next start, keeping their downloaded Exams and the kinds read from them. (Bump `HEADER_PARSER_VERSION` too when header rules change: cached texts are then re-read offline.)
 
 ### Measuring kind classification (maintainers)
 

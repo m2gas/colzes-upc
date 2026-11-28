@@ -25,7 +25,7 @@ A mid-term Exam covering part of the Subject, often numbered (Partial 1, Partial
 _Avoid_: Midterm, parcial
 
 **Resit**:
-A second-chance Exam for students who failed the Subject.
+A second-chance Exam for students who failed the Subject. Some Subjects call it "Recuperació". A "recuperació" of a Partial or Control counts as that Partial or Quiz, not a Resit.
 _Avoid_: Reavaluació, retake, makeup
 
 **Quiz**:
