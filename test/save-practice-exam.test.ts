@@ -51,6 +51,8 @@ describe("save_practice_exam", () => {
     expect(html).toMatch(/katex@\d+\.\d+\.\d+\/dist\/katex\.min\.js/);
     expect(html).toMatch(/left:"\\\\\[",right:"\\\\\]",display:true/); // reaches the browser as "\\["
     expect(html).toContain("@media print");
+    expect(html).toContain("color-scheme:light dark");
+    expect(html).toContain("prefers-color-scheme:dark");
     expect(html).toContain("beforeprint");
     expect(stub.requestsOf("content")).toHaveLength(content);
   });
