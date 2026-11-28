@@ -427,8 +427,8 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 - calls `find_subjects`, then `list_exams` (looking at `kind_counts` and `kind_source`), then `search_exams` in Catalan, Spanish and English, then `get_exam` on several Exams (maybe the PDF for diagrams);
 - writes **new** questions in the style and level of the source Exams, not a copy of one Exam;
 - after **every** question, cites the source Exam(s) by title, year and `upcommons_link` (`https://hdl.handle.net/2117/…`), and ends with a list of all source Exams;
-- puts the solutions in a separate section after all the questions;
-- calls `save_practice_exam`, which writes **one HTML file**, `practice-exam-240171-<today>.html` (`-2` if that exists), in the session's folder, and **opens it in your browser by itself**; the agent tells you its full path. Formulas are typeset (KaTeX; needs a connection), citations are links, and each solution is folded in a `<details>` block until you click it. Print → Save as PDF shows the solutions and source list on new pages, with solutions unfolded;
+- keeps the solutions apart from the questions;
+- calls `save_practice_exam`, which writes **one HTML file**, `practice-exam-240171-<today>.html` (`-2` if that exists), in the session's folder, and **opens it in your browser by itself**; the agent tells you its full path. Formulas are typeset (KaTeX; needs a connection), and citations are links. The page shows one question at a time, with its solution folded under it, a timer that counts up from when you click Start, a Done box per question, and ←/→ to move. It follows your system's light or dark mode. Reloading keeps the time and the Done boxes; time with the page closed isn't counted. Print → Save as PDF has every question first, then the solutions, unfolded, from a new page, and the source list;
 - answers in the language you wrote in;
 - if it couldn't read enough (not logged in, nothing cached), says what's missing instead of inventing material presented as coming from real Exams.
 
@@ -437,7 +437,7 @@ Try it once **logged out** too. The agent should tell you to run `colzes login` 
 - [ ] F12a: prompt found and filled in Claude Code (and/or Desktop).
 - [ ] F12b: the Practice Exam cites title, year and link per question, plus a source list.
 - [ ] F12c: logged out, the agent asks for `colzes login` instead of inventing material.
-- [ ] F12d: the default gives one `.html` file that opens in your browser by itself, with typeset formulas, folded solutions and a clean Print → Save as PDF.
+- [ ] F12d: the default gives one `.html` file that opens in your browser by itself, with typeset formulas (root signs included), one question at a time, a working timer, folded solutions and a clean Print → Save as PDF.
 - [ ] F12g: note the time from sending the prompt to the page opening (before this change: 3.5 to 5 minutes).
 - [ ] F12e: with `format` `pdf`, the agent checks for `tectonic`, `latexmk` or `pdflatex`. If it finds one, you get a `.pdf` next to its `.tex`. If not (`command -v tectonic pdflatex latexmk` prints nothing), you get the HTML file and the agent says why. Note which happened.
 - [ ] F12f: with `count` `3`, you get three numbered files (`….html`, `…-2.html`, `…-3.html`), each opened, no question appears in two of them, and they draw on different source Exams where the Subject has enough.

@@ -201,8 +201,8 @@ Colzes also offers a **Practice Exam** prompt (`practice_exam`). In clients that
 - **topics**: what to focus on. The default is the whole Subject, weighted like its Exams;
 - **length**: for example "3 problems" or "like a Final". The default is a typical Final;
 - **count**: how many Practice Exams, 1 to 5. The default is 1. With more, each is its own numbered file (`practice-exam-<code>-<date>.html`, `-2`, `-3`, …), no question repeats across them, and their difficulty stays comparable;
-- **solutions**: yes or no. The default is yes, in a separate section after the questions;
-- **format**: the file you get. The default is `html`: one page that Colzes saves and opens in your browser, with formulas typeset (KaTeX, so it needs an internet connection), solutions folded away until you open them, and a print layout for Print → Save as PDF. `pdf` asks your agent to typeset it with LaTeX, if a TeX engine such as `tectonic` is installed, and falls back to HTML if not. `markdown` gives a `.md` file.
+- **solutions**: yes or no. The default is yes, kept apart from the questions;
+- **format**: the file you get. The default is `html`: one page that Colzes saves and opens in your browser, with formulas typeset (KaTeX, so it needs an internet connection), one question at a time, a timer, solutions folded away until you open them, and a print layout for Print → Save as PDF (all the questions, then the solutions). `pdf` asks your agent to typeset it with LaTeX, if a TeX engine such as `tectonic` is installed, and falls back to HTML if not. `markdown` gives a `.md` file.
 
 The prompt guides your agent through finding the Subject, picking and reading Exams, and composing the Practice Exam. Each question cites the Exams it was based on (title, year and UPCommons link). Your agent writes the Practice Exam itself: Colzes needs no AI API key, only lays out what the agent wrote, and never generates or grades anything. The file goes in your agent's current folder, or in `~/Colzes` if it names none. Set `COLZES_NO_OPEN=1` to save without opening.
 

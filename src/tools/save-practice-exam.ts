@@ -33,7 +33,7 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
                     "(write \\lt for <). Diagrams as inline <svg>. No <script>, <style>, forms or external images.",
                 ),
               marks: z.string().optional().describe('Marks, e.g. "2.5 points".'),
-              solution_html: z.string().optional().describe("Worked solution, same rules; shown collapsed after all the questions."),
+              solution_html: z.string().optional().describe("Worked solution, same rules; shown collapsed."),
               source_exam_ids: z.array(z.string()).min(1).describe("Ids of the Exams this question is based on."),
             }),
           )
