@@ -116,6 +116,12 @@ Extending:
   makes UPCommons slow, and `startColzes({ liveLookup: { timeoutMs, cooldownMs, pageSize } })`
   shortens the lookup's limits. To check what's in the index without triggering
   a lookup, use `list_exams` (an unknown code is an error) or `status`.
+- Title parser changes ("Recuperació" as a Resit, `test/recuperacio.test.ts`): `reparseSeedFile(seedPath)`
+  runs `colzes reparse-seed` on a seed in place. `simulateSeedFromOlderTitleParser(seedPath)` returns a
+  copy of a seed as the previous release wrote it (no `-- title-parser:` line, its "recuperació" Resits
+  stored as `unknown`), to test that an install rebuilds from a re-parsed seed once.
+  `simulateTextKindsFromOlderHeaderParser(dataDir)` marks cached texts' kinds as read by the previous
+  `HEADER_PARSER_VERSION`. Both are `support/` helpers that touch internals (the seed's text, the store).
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - Every School (ticket 13): the shipped scope is the Exàmens community, `SCOPES.EXAMS`. The fixture
   loaders add it to every recorded Exam's `scopes`, so the stub serves all of them for it, as

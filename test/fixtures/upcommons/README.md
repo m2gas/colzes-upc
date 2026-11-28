@@ -98,3 +98,16 @@ community-wide search finds them. They are 3 × `ALGORÍSMIA I PROGRAMACIÓ 1 -
 UPCommons returns for the phrase "programació i" but which doesn't match
 "programació 1" under the local tiers (its "I" is "and"). Not served unless a
 test asks: `useUpcommonsStub({ exams: [...recordedExams(), ...outsideSeedExams()] })`.
+
+`recuperacio-titles.json` ("Recuperació" as a Resit): 20 real Exams whose titles
+say "recuperació" / "recuperación", from FIB, EPSEVG, ETSEIB, Nàutica, EPSEM, FME,
+Camins, EPSEB and Òptica, picked to cover each wording: standalone (`Examen Recuperació`,
+`(Recuperació)`, `Examen final de recuperación`, `C2 - PROVA FINAL - Recuperació
+(Q1) …`), retakes of a Partial or Control (`Recuperacio 1r parcial`, `Examen
+recuperació parcials 1 i 2 …`, `Recuperació control`), retakes of something else
+(`tema 4`, `temes 1,2 i 3`, `de Laboratori`, `Part 1`, `Recuperación 2`) and the
+Subject `RECUPERACIÓ DE LA INFORMACIÓ`. Like `similar-names.json`, they were
+**not fetched again**: each item was rebuilt from its rows in the committed
+`seed/seed.sql`, with the same field rules. Their `scopes` hold only the Exàmens
+community, so only an all-Schools seed harvests them. Opt in with
+`useUpcommonsStub({ exams: [...recordedExams(), ...recuperacioExams()] })`.

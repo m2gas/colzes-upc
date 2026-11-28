@@ -1,6 +1,7 @@
 import { examRowsSql, subjectRowSql } from "../store/rows.js";
 import { SEED_FORMAT } from "../store/schema.js";
 import type { ExamRecord } from "./exam-record.js";
+import { TITLE_PARSER_VERSION } from "./title-parser.js";
 
 /**
  * Renders the seed: a reviewable SQL text file, one row per line, sorted so
@@ -29,6 +30,8 @@ export function renderSeed(records: ExamRecord[], meta: { label: string; scopeId
     `-- scope: ${meta.label.replace(/\s+/g, " ")}`,
     // The top-up (ticket 04) keeps the store fresh within exactly these scopes.
     `-- scope-ids: ${meta.scopeIds.join(",")}`,
+    // Which title parser wrote the kinds: a store loaded from another version rebuilds from this seed.
+    `-- title-parser: ${TITLE_PARSER_VERSION}`,
     `-- exams: ${sorted.length}`,
     `-- subjects: ${subjects.length}`,
     ...batchInserts([...subjects.map(subjectRowSql), ...sorted.flatMap(examRowsSql)]),

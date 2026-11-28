@@ -1,0 +1,2623 @@
+[
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "09164797-a883-4800-baa0-aea206a0fdb7",
+   "uuid": "09164797-a883-4800-baa0-aea206a0fdb7",
+   "name": "Examen Recuperació",
+   "handle": "2117/408385",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ALGORÍSMIA I PROGRAMACIÓ 1 - 270204",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN CIÈNCIA I ENGINYERIA DE DADES (Pla 2017)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Informàtica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-05-22T15:34:25Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2023-06-29",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/408385",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen Recuperació",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T23:07:07.829+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "4efba239-df10-48e0-ab9d-9f2e704ccbb2",
+   "uuid": "4efba239-df10-48e0-ab9d-9f2e704ccbb2",
+   "name": "Exàmen sistemes de representació (Recuperació)",
+   "handle": "2117/474008",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "SISTEMES DE REPRESENTACIÓ - 26160",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "ARQUITECTURA TÈCNICA (Pla 2002)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Edificació de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2026-09-18T10:32:26Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2007-06-08",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/474008",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Exàmen sistemes de representació (Recuperació)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-09-18T10:35:05.205+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "8bec598b-df4a-4659-b099-79038202f1aa",
+   "uuid": "8bec598b-df4a-4659-b099-79038202f1aa",
+   "name": "FONAMENTS MATEMÀTICS (Examen de recuperació, 2n quadrimestre)",
+   "handle": "2117/461882",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "FONAMENTS MATEMÀTICS - 270400",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN INTEL·LIGÈNCIA ARTIFICIAL (Pla 2021)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Informàtica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2026-05-13T10:43:51Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2025-07-04",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/461882",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "FONAMENTS MATEMÀTICS (Examen de recuperació, 2n quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-05-24T02:30:17.282+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "d01b1e07-68f0-4900-aad3-eacaf030ea03",
+   "uuid": "d01b1e07-68f0-4900-aad3-eacaf030ea03",
+   "name": "Òptica visual (Examen 2n quadrimestre, recuperació)",
+   "handle": "2117/353750",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ÒPTICA VISUAL - 370507",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ÒPTICA I OPTOMETRIA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Òptica i Optometria de Terrassa",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2021-10-15T17:05:32Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2021-06-21",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/353750",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Òptica visual (Examen 2n quadrimestre, recuperació)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T23:27:09.481+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "1874460b-c411-470e-9576-7b189e9a4305",
+   "uuid": "1874460b-c411-470e-9576-7b189e9a4305",
+   "name": "Examen recuperación",
+   "handle": "2117/369776",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "TURBOMÀQUINES MARINES I GENERADORS DE VAPOR - 280654",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA MARINA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN TECNOLOGIES MARINES (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat de Nàutica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-07-07T10:32:13Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2022-06-27",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/369776",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen recuperación",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T23:40:30.410+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "8008e1f5-959c-4233-80d0-ef50483c9365",
+   "uuid": "8008e1f5-959c-4233-80d0-ef50483c9365",
+   "name": "Examen final de recuperación",
+   "handle": "2117/350973",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "TURBOMÀQUINES MARINES I GENERADORS DE VAPOR - 280654",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA MARINA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN TECNOLOGIES MARINES/GRAU EN ENGINYERIA EN SISTEMES I TECNOLOGIA NAVAL (Pla 2016)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN TECNOLOGIES MARINES (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat de Nàutica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2021-09-09T11:39:43Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2021-06-28",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/350973",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen final de recuperación",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T23:40:33.207+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "db61c8b4-0749-4336-91d2-d38bd046a6d9",
+   "uuid": "db61c8b4-0749-4336-91d2-d38bd046a6d9",
+   "name": "C2 - PROVA FINAL - Recuperació (Q1) [Curs 2019-2020]",
+   "handle": "2117/177130",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "RESISTÈNCIA DELS MATERIALS II - 340051",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA DE DISSENY INDUSTRIAL I DESENVOLUPAMENT DEL PRODUCTE (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA MECÀNICA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA ELÈCTRICA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA ELECTRÒNICA INDUSTRIAL I AUTOMÀTICA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2020-02-07T11:07:04Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2020-01-24",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/177130",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "C2 - PROVA FINAL - Recuperació (Q1) [Curs 2019-2020]",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:15:28.981+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "973c50d9-cd80-495d-93c1-7fcc0e29d6b6",
+   "uuid": "973c50d9-cd80-495d-93c1-7fcc0e29d6b6",
+   "name": "SEGURETAT EN SISTEMES INFORMÀTICS (Recuperació control)",
+   "handle": "2117/148146",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "SEGURETAT EN SISTEMES INFORMÀTICS - 28073",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN TECNOLOGIES DE LA INFORMACIÓ (Pla 2006)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "ENGINYERIA INFORMÀTICA (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE SISTEMES (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN TECNOLOGIES DE LA INFORMACIÓ (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE GESTIÓ (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 4
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI ERASMUS MUNDUS EN COMPUTACIÓ DISTRIBUÏDA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 5
+     },
+     {
+      "value": "DOCTORAT EN ARQUITECTURA DE COMPUTADORS (Pla 2007)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 6
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE GESTIÓ (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 7
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN ARQUITECTURA DE COMPUTADORS, XARXES I SISTEMES (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 8
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN ARQUITECTURA DE COMPUTADORS, XARXES I SISTEMES (Pla 2006)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 9
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE SISTEMES (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 10
+     },
+     {
+      "value": "ENGINYERIA INFORMÀTICA (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 11
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Informàtica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2012-05-03T09:55:21Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2011-06-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/148146",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "SEGURETAT EN SISTEMES INFORMÀTICS (Recuperació control)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:58:20.418+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "24172a3e-82d9-4900-94ee-d331f7831933",
+   "uuid": "24172a3e-82d9-4900-94ee-d331f7831933",
+   "name": "ANALISI I DISSENY D'ALGORITMES (Recuperacio 1r parcial)",
+   "handle": "2117/141889",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ANÀLISI I DISSENY D'ALGORISMES - 28021",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE SISTEMES (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN COMPUTACIÓ (Pla 2006)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE GESTIÓ (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE SISTEMES (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     },
+     {
+      "value": "ENGINYERIA INFORMÀTICA (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 4
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN COMPUTACIÓ (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 5
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Informàtica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2012-05-03T10:16:25Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2007-06-25",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/141889",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ANALISI I DISSENY D'ALGORITMES (Recuperacio 1r parcial)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T23:02:03.274+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "56290a84-b773-4c9b-a481-038df435a950",
+   "uuid": "56290a84-b773-4c9b-a481-038df435a950",
+   "name": "ECONOMIA I EMPRESA (Examen recuperació parcial 1r quadrimestre)",
+   "handle": "2117/381572",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ECONOMIA I EMPRESA - 240041",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA D'AUTOMOCIÓ (Pla 2017)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 4
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 5
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Manresa",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2023-02-01T09:16:58Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2023-01-10",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/381572",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ECONOMIA I EMPRESA (Examen recuperació parcial 1r quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:06:28.841+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "a9724736-fb61-4111-b0a8-bb7431b1e2d9",
+   "uuid": "a9724736-fb61-4111-b0a8-bb7431b1e2d9",
+   "name": "ELECTRÒNICA (Examen recuperació parcials 1 i 2 1r quadrimestre)",
+   "handle": "2117/363641",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ELECTRÒNICA - 240072",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-08T18:58:13Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2020-01-16",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/363641",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ELECTRÒNICA (Examen recuperació parcials 1 i 2 1r quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:41:51.878+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "75f35ad8-818c-4a7d-b2ef-10bf39b7db09",
+   "uuid": "75f35ad8-818c-4a7d-b2ef-10bf39b7db09",
+   "name": "ECONOMÍA & EMPRESA (Examen recuperación del parcial 2n quadrimestre)",
+   "handle": "2117/411812",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ECONOMIA I EMPRESA - 240041",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA D'AUTOMOCIÓ (Pla 2017)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     },
+     {
+      "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 4
+     },
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 5
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Manresa",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2024-07-17T07:42:31Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2024-06-21",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/411812",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "ECONOMÍA & EMPRESA (Examen recuperación del parcial 2n quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:06:33.218+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "aae6554b-1d12-4baf-a3c1-8d7ad9d97848",
+   "uuid": "aae6554b-1d12-4baf-a3c1-8d7ad9d97848",
+   "name": "MFLU. Recuperació primer control parcial (Curs 2018-19)",
+   "handle": "2117/163921",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "MECÀNICA DE FLUIDS - 340039",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA MECÀNICA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA ELÈCTRICA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA ELECTRÒNICA INDUSTRIAL I AUTOMÀTICA (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2019-01-21T13:12:12Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2019-01-09",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/163921",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "MFLU. Recuperació primer control parcial (Curs 2018-19)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:19:17.531+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "27e78f75-6716-4551-b328-9432b764ebf7",
+   "uuid": "27e78f75-6716-4551-b328-9432b764ebf7",
+   "name": "MECÀNICA DE FLUIDS (Examen de recuperació tema 4 2n quadrimestre)",
+   "handle": "2117/364197",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "MECÀNICA DE FLUIDS - 240061",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA CIVIL (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Camins, Canals i Ports de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-15T18:46:05Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2020-05-15",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/364197",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "MECÀNICA DE FLUIDS (Examen de recuperació tema 4 2n quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:10:40.652+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "f72c1325-6efe-4a96-9fa4-6c1a612763b4",
+   "uuid": "f72c1325-6efe-4a96-9fa4-6c1a612763b4",
+   "name": "MECÀNICA DE FLUIDS (Examen de recuperació temes 1,2 i 3 1r quadrimestre)",
+   "handle": "2117/364196",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "MECÀNICA DE FLUIDS - 240061",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "GRAU EN ENGINYERIA QUÍMICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "GRAU EN ENGINYERIA CIVIL (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria de Camins, Canals i Ports de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2022-03-15T18:46:03Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2020-01-10",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/364196",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "MECÀNICA DE FLUIDS (Examen de recuperació temes 1,2 i 3 1r quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:11:02.145+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "72d2d235-a183-4481-87bc-75ea25ffcfdf",
+   "uuid": "72d2d235-a183-4481-87bc-75ea25ffcfdf",
+   "name": "Examen de Recuperació de Laboratori",
+   "handle": "2117/446339",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "ALGORÍSMIA I PROGRAMACIÓ 2 - 270208",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN CIÈNCIA I ENGINYERIA DE DADES (Pla 2017)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Informàtica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2025-11-14T12:21:34Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2025-07-07",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/446339",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Examen de Recuperació de Laboratori",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T23:07:58.311+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "43dcf859-6613-4200-8c7a-d2f18e617f8d",
+   "uuid": "43dcf859-6613-4200-8c7a-d2f18e617f8d",
+   "name": "SODX - Examen Final: Recuperació Part 1(Curs 2016-2017)",
+   "handle": "2117/160419",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "SISTEMES OPERATIUS DISTRIBUÏTS I EN XARXA - 340383",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2018)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2017-01-31T10:44:20Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2017-01-25",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/160419",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "SODX - Examen Final: Recuperació Part 1(Curs 2016-2017)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:22:11.704+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "4557d06f-3ab2-4e1b-a756-c77e4a6d512f",
+   "uuid": "4557d06f-3ab2-4e1b-a756-c77e4a6d512f",
+   "name": "Recuperación 2",
+   "handle": "2117/480920",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "EXPRESSIÓ GRÀFICA - 14540",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "ENGINYERIA TÈCNICA INDUSTRIAL, ESPECIALITAT EN ELECTRICITAT (Pla 1995)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2026-11-16T09:05:25Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "1993-05-27",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/480920",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "Recuperación 2",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-11-16T09:10:01.036+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "81f6c677-31b4-4051-bc14-fbb18a4cada8",
+   "uuid": "81f6c677-31b4-4051-bc14-fbb18a4cada8",
+   "name": "RECUPERACIÓ DE LA INFORMACIÓ. Control 1 (Curs 2013-2014)",
+   "handle": "2117/160810",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "RECUPERACIÓ DE LA INFORMACIÓ - 340455",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2018)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2017-02-15T13:17:55Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2013-11-07",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/160810",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "cat",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "RECUPERACIÓ DE LA INFORMACIÓ. Control 1 (Curs 2013-2014)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T21:22:28.940+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ },
+ {
+  "scopes": [
+   "760da645-0fb8-4837-b010-47aff4d724ca"
+  ],
+  "item": {
+   "id": "7046ff0c-e825-414f-9364-2bd04f65f074",
+   "uuid": "7046ff0c-e825-414f-9364-2bd04f65f074",
+   "name": "RECUPERACIÓ DE LA INFORMACIÓ (Examen 1r quadrimestre)",
+   "handle": "2117/145411",
+   "metadata": {
+    "dc.audience.course": [
+     {
+      "value": "RECUPERACIÓ DE LA INFORMACIÓ - 28071",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.audience.degree": [
+     {
+      "value": "MÀSTER UNIVERSITARI EN TECNOLOGIES DE LA INFORMACIÓ (Pla 2006)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     },
+     {
+      "value": "DOCTORAT EN INTEL·LIGÈNCIA ARTIFICIAL (Pla 2007)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 1
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN INTEL·LIGÈNCIA ARTIFICIAL (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 2
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN INTEL·LIGÈNCIA ARTIFICIAL (Pla 2006)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 3
+     },
+     {
+      "value": "DOCTORAT EN COMPUTACIÓ (Pla 2007)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 4
+     },
+     {
+      "value": "ENGINYERIA INFORMÀTICA (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 5
+     },
+     {
+      "value": "ENGINYERIA INFORMÀTICA (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 6
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE SISTEMES (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 7
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN TECNOLOGIES DE LA INFORMACIÓ (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 8
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN COMPUTACIÓ (Pla 2006)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 9
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE GESTIÓ (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 10
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE GESTIÓ (Pla 2003)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 11
+     },
+     {
+      "value": "ENGINYERIA TÈCNICA D'INFORMÀTICA DE SISTEMES (Pla 1991)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 12
+     },
+     {
+      "value": "MÀSTER UNIVERSITARI EN COMPUTACIÓ (Pla 2009)",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 13
+     }
+    ],
+    "dc.audience.mediator": [
+     {
+      "value": "Facultat d'Informàtica de Barcelona",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.accessioned": [
+     {
+      "value": "2012-05-03T10:32:20Z",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.date.issued": [
+     {
+      "value": "2005-01-27",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.identifier.uri": [
+     {
+      "value": "https://hdl.handle.net/2117/145411",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.language.iso": [
+     {
+      "value": "spa",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.rights.access": [
+     {
+      "value": "Restricted access to the UPC academic community",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.title": [
+     {
+      "value": "RECUPERACIÓ DE LA INFORMACIÓ (Examen 1r quadrimestre)",
+      "language": "ca",
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ],
+    "dc.type": [
+     {
+      "value": "Exam",
+      "language": null,
+      "authority": null,
+      "confidence": -1,
+      "place": 0
+     }
+    ]
+   },
+   "inArchive": true,
+   "discoverable": true,
+   "withdrawn": false,
+   "lastModified": "2026-03-27T22:56:19.250+00:00",
+   "entityType": "Publication",
+   "type": "item"
+  }
+ }
+]

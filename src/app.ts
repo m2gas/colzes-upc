@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ExamReader } from "./exams/reader.js";
 import { LiveLookup, type LiveLookupOptions } from "./live-lookup.js";
 import type { Session } from "./session/session.js";
-import { readSeedScopeIds, sameScopes } from "./seed/seed-file.js";
+import { readSeedHeader, sameScopes } from "./seed/seed-file.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
 import { TOOLS } from "./tools/index.js";
@@ -59,13 +59,18 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
     }
   } else if (existsSync(options.seedPath)) {
     // A new release whose seed covers other scopes (e.g. every School instead of
-    // ETSEIB only): rebuild the metadata from it, keeping downloaded Exams.
-    const seedScopes = readSeedScopeIds(options.seedPath);
-    const storeScopes = store.topUpWatermark().scopeIds;
-    if (!sameScopes(seedScopes, storeScopes)) {
-      log(`The seed covers other UPCommons scopes than this index; rebuilding it from ${options.seedPath} (a few seconds)…`);
+    // ETSEIB only), or whose kinds a newer title parser wrote (e.g. "Recuperació"
+    // as a Resit): rebuild the metadata from it, keeping downloaded Exams.
+    const seed = readSeedHeader(options.seedPath);
+    const reason = !sameScopes(seed.scopeIds, store.topUpWatermark().scopeIds)
+      ? "covers other UPCommons scopes than this index"
+      : seed.titleParserVersion !== store.seedTitleParserVersion()
+        ? "parses Exam titles differently from this index"
+        : null;
+    if (reason) {
+      log(`The seed ${reason}; rebuilding it from ${options.seedPath} (a few seconds)…`);
       store.replaceSeed(readFileSync(options.seedPath, "utf8"));
-      log(`The seed's scope changed; rebuilt the index from ${options.seedPath} (downloaded Exams kept)`);
+      log(`The seed ${reason}; rebuilt the index from ${options.seedPath} (downloaded Exams kept)`);
     }
   }
 

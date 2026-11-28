@@ -60,3 +60,12 @@ function load(file: string): StubExam[] {
 export function outsideSeedExams(): StubExam[] {
   return JSON.parse(readFileSync(new URL("./outside-seed.json", import.meta.url), "utf8")) as StubExam[];
 }
+
+/**
+ * Real Exams whose titles say "Recuperació" / "Recuperación", from every School,
+ * rebuilt from the committed seed (see README.md). Their `scopes` hold only the
+ * Exàmens community, so only an all-Schools seed harvests them. Not served unless a test asks.
+ */
+export function recuperacioExams(): StubExam[] {
+  return load("./recuperacio-titles.json");
+}

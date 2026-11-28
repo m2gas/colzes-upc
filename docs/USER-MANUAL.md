@@ -497,8 +497,8 @@ COLZES_DATA_DIR="$HOME/.local/share/colzes" node dist/cli.js kind-report
 ```
 
 ```
-Indexed Exams: 40904. Kind from the title: 18681; from downloaded text: 41; unknown: 22182 (54.2%).
-Title names no kind: 22223 (54.3%).
+Indexed Exams: 40904. Kind from the title: 18728; from downloaded text: 41; unknown: 22135 (54.1%).
+Title names no kind: 22176 (54.2%).
 
 Downloaded Exams: 102.
   Title names no kind: 66. Classified from the text: 41 (62.1%) = final 22, partial 15, resit 4, quiz 0; still unknown: 25.
@@ -547,7 +547,17 @@ npx -y @modelcontextprotocol/inspector --cli -e COLZES_DATA_DIR="$HOME/colzes-se
 rm -rf "$HOME/colzes-seed-try"
 ```
 
+Re-parsing the shipped seed's titles (offline, a few seconds, no UPCommons requests) to a scratch file:
+
+```sh
+node dist/cli.js reparse-seed --out /tmp/colzes-reparsed.sql
+cmp seed/seed.sql /tmp/colzes-reparsed.sql && rm /tmp/colzes-reparsed.sql
+```
+
+**Expected:** `[colzes] Wrote /tmp/colzes-reparsed.sql: re-parsed 40904 Exam titles, 0 changed.` and `cmp` prints nothing: the committed seed already holds this parser's kinds (`-- title-parser: 2`).
+
 - [ ] F16: skipped, or tiny-scope build OK and `seed/seed.sql` untouched.
+- [ ] F16b: `reparse-seed` reports 0 changed and an identical file.
 
 ### F17. Offline behaviour
 

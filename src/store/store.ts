@@ -27,6 +27,7 @@ import { EXAM_KINDS, examHeader, HEADER_PARSER_VERSION, parseExamHeader, type Ex
 import { examRowsSql, subjectRowSql } from "./rows.js";
 import { rankSubjects, type SubjectMatch } from "./subject-match.js";
 import type { ExamRecord } from "../seed/exam-record.js";
+import { parseTitleParserVersion } from "../seed/seed-file.js";
 import { ensureDataDir, ensurePrivateDir, ensurePrivateFile, PDF_DIR, STORE_FILE, tightenDataDirEntries, writePrivateFile } from "../private-files.js";
 
 export interface SubjectSummary {
@@ -269,6 +270,7 @@ export class Store {
       throw new Error(`Unsupported seed format ${format ?? "(missing)"}; expected ${SEED_FORMAT}`);
     }
     const scopeIds = sql.match(/^-- scope-ids: (.*)$/m)?.[1] ?? "";
+    const titleParserVersion = parseTitleParserVersion(sql.slice(0, 64 * 1024));
     this.db.exec(sql);
     this.rebuildSearchIndex();
     // Cached Exams back in the metadata after a rebuild: their Subject names are known again.
@@ -277,6 +279,12 @@ export class Store {
     this.db.exec("DELETE FROM live_exams WHERE exam_id IN (SELECT id FROM exams)");
     this.setMeta("seed_loaded_at", new Date().toISOString());
     this.setMeta("scope_ids", scopeIds);
+    this.setMeta("title_parser_version", String(titleParserVersion));
+  }
+
+  /** The title parser that wrote the loaded seed's kinds; 1 for stores loaded before seeds recorded it. */
+  seedTitleParserVersion(): number {
+    return Number(this.getMeta("title_parser_version") ?? 1);
   }
 
   topUpWatermark(): TopUpWatermark {
@@ -822,7 +830,7 @@ export class Store {
     this.db.exec(METADATA_TABLES);
     // The search index is derived from the dropped tables: empty it until the seed reloads.
     this.rebuildSearchIndex();
-    this.db.exec("DELETE FROM meta WHERE key IN ('seed_loaded_at', 'scope_ids', 'last_sync_at', 'top_up')");
+    this.db.exec("DELETE FROM meta WHERE key IN ('seed_loaded_at', 'scope_ids', 'title_parser_version', 'last_sync_at', 'top_up')");
   }
 
   private getMeta(key: string): string | undefined {
