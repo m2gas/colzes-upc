@@ -10,3 +10,70 @@
 - [ ] Only the UPCommons token is stored; no password, no SSO cookies.
 - [ ] `colzes logout` logs out at UPCommons and deletes the token.
 - [ ] Verified manually with a real UPC account (needs the maintainer's login and 2FA).
+
+## Comments
+
+Built on `ticket/07-login`. Everything except the real browser is covered by `test/login.test.ts` (fake browser + UPCommons stub). The last box needs the maintainer's UPC account and two-factor.
+
+**What was built**
+
+- `colzes login` (`src/session/login.ts`, `src/session/playwright-browser.ts`): opens a fresh browser (temporary profile, deleted on close) at `https://upcommons.upc.edu/login`, polls the UPCommons origin's `dsAuthInfo` cookie / local / session storage once a second for its `accessToken`, checks it with `GET authn/status`, stores it with ticket 06's `writeSessionToken`, and closes the browser. It gives up after 10 minutes, or as soon as the student closes the window.
+- `colzes logout`: `POST authn/logout` with the bearer token and CSRF, then `deleteSessionToken`. The token is deleted even if UPCommons can't be reached (the command then says so and exits 1).
+- Browser: `playwright-core` (no bundled browser). It tries `COLZES_BROWSER` (an executable path), then the installed Chrome, then Edge, then a Chromium from `npx playwright install chromium`.
+
+**Manual check (maintainer)**
+
+Use a throwaway data dir so your normal one is untouched. From the repo root on this branch:
+
+1. Build and prepare:
+   ```sh
+   npm ci && npm run build
+   export COLZES_DATA_DIR="$(mktemp -d)"
+   ls "$COLZES_DATA_DIR"                       # empty
+   ls -d /tmp/playwright* /tmp/colzes-login-* 2>/dev/null   # note what is there (probably nothing)
+   ```
+   If the package has no `seed/` yet (ticket 11), build one: `node dist/cli.js build-seed --out "$COLZES_DATA_DIR/../colzes-seed.sql"` and `export COLZES_SEED_PATH="$COLZES_DATA_DIR/../colzes-seed.sql"`.
+2. Check status before login:
+   ```sh
+   npx @modelcontextprotocol/inspector --cli node dist/cli.js --method tools/call --tool-name status
+   ```
+   Expect `session.logged_in: false` and a message telling you to run `colzes login`.
+3. Pick a restricted Exam, e.g. from FÍSICA I:
+   ```sh
+   npx @modelcontextprotocol/inspector --cli node dist/cli.js --method tools/call --tool-name list_exams --tool-arg subject_code=240016
+   ```
+   Copy the `id` of an Exam with `"access": "restricted"` (call it `EXAM_ID`). `get_exam` on it should now fail with "restricted to the UPC community … colzes login":
+   ```sh
+   npx @modelcontextprotocol/inspector --cli node dist/cli.js --method tools/call --tool-name get_exam --tool-arg exam_id=EXAM_ID
+   ```
+4. Log in: `node dist/cli.js login`.
+   - A Chrome (or Edge) window opens at UPCommons' login page. If no browser is found, the error says what to install; `COLZES_BROWSER=/path/to/chromium node dist/cli.js login` also works.
+   - The window is a clean profile: you are not signed in to anything, and it has no bookmarks or extensions.
+   - Choose the UPC sign-in, sign in at `login.upc.edu` with your password and two-factor. Colzes types nothing into that form.
+   - Once UPCommons shows you signed in, the window closes by itself within a couple of seconds, and the terminal prints `Logged in to UPCommons. The session is valid until <time>…`. **Check that no token (a long `eyJ…` string) appears anywhere in the terminal output.**
+5. Check what was stored:
+   ```sh
+   ls -l "$COLZES_DATA_DIR"                    # session.json, -rw------- (plus store files if step 2 ran)
+   node -e 'console.log(Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1]))))' "$COLZES_DATA_DIR/session.json"
+                                               # [ 'token', 'saved_at' ] and nothing else
+   ls -d /tmp/playwright* /tmp/colzes-login-* 2>/dev/null   # nothing new: the temporary profile is gone
+   ```
+6. Use the session:
+   - `status` (command from step 2): `session.logged_in: true`, `expires_at` about 30 minutes from now.
+   - `get_exam` with `EXAM_ID` (command from step 3): returns the Exam's text.
+7. Keep a copy of the token file to prove the logout really ends the session at UPCommons: `cp "$COLZES_DATA_DIR/session.json" /tmp/colzes-old-session.json`.
+8. Log out: `node dist/cli.js logout`. Expect `Logged out of UPCommons and deleted the stored session.` and exit code 0 (`echo $?`). `ls "$COLZES_DATA_DIR"` shows no `session.json`. `status` shows `logged_in: false`.
+9. Restore the old token and check UPCommons refuses it:
+   ```sh
+   cp /tmp/colzes-old-session.json "$COLZES_DATA_DIR/session.json" && chmod 600 "$COLZES_DATA_DIR/session.json"
+   ```
+   Run `get_exam` with `EXAM_ID` again. It must fail ("no longer accepts the stored session"). If it still returns text, DSpace's logout didn't invalidate the token: report it here. Then clean up: `node dist/cli.js logout; rm -rf "$COLZES_DATA_DIR" /tmp/colzes-old-session.json`.
+10. Optional: run `node dist/cli.js login` and close the window without signing in. The terminal should say the window was closed before the login finished, with exit code 1.
+
+If a step fails, note the step and the terminal output here (minus any token), and set Status back to `needs-info`. If everything passes, tick the last box and set Status to `done`.
+
+**Already checked without UPC:** the real Playwright window against a local page that writes `dsAuthInfo` the way DSpace Angular does, with a Chromium from `npx playwright install chromium` (no Chrome or Edge on the build machine, so the fallback chain ran too). The token was captured from the cookie and from localStorage, closing the tab ended the login with the "window was closed" error, a bad `COLZES_BROWSER` gave a clear error, and after each run (Ctrl-C included) no temp directory or browser process was left. Not checked: launching the real Chrome / Edge channels.
+
+**Things only the real check can confirm** (taken from the spike, never exercised end to end): that `/login` is the right entry page, that the `dsAuthInfo` `accessToken` works as a bearer token, that `authn/status` reports it as authenticated, and that `authn/logout` with CSRF answers 2xx and invalidates the token.
+
+**For ticket 11 (README):** document `colzes login` / `colzes logout`, that a Chrome or Edge install is needed (or `COLZES_BROWSER`, or `npx playwright install chromium`), and that the password goes only to `login.upc.edu`.

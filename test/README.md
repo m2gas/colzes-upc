@@ -35,7 +35,7 @@ paths):
 | ---------- | ------------------------------------------------------------------ |
 | `discover` | Exam metadata searches: the seed builder and the start-up top-up   |
 | `content`  | An Exam's bundles, file listings and downloads (PDF, TEXT)         |
-| `auth`     | Session renewal and CSRF (`authn/login`, `security/csrf`)          |
+| `auth`     | Session renewal, status, logout and CSRF (`authn/…`, `security/csrf`) |
 | `unknown`  | Paths the stub has no route for (answered 404)                     |
 
 ```ts
@@ -82,6 +82,16 @@ Extending:
   margin; `colzes.logs` holds the server's log lines (to check the token is never
   logged). Wait for background renewal with `vi.waitFor`, asserting on `status`
   or on `stub.requestsOf("auth")`.
+- `colzes login` / `colzes logout` (`test/login.test.ts`): the browser is the
+  one thing besides UPCommons that tests can't use for real, so `login()` takes
+  a `LoginBrowser` and tests pass `fakeLoginBrowser(states)`, a scripted window
+  that shows one page state per poll (`signedInState(token)` = the
+  `dsAuthInfo` cookie the UPCommons web app writes; `null` = the student closed
+  the window). `runLogin({ stub, browser })` and `runLogout(stub, dataDir)` run
+  the commands against the stub; check their effect through `startColzes` on the
+  same `dataDir`. The real Playwright window (`src/session/playwright-browser.ts`)
+  is checked by hand (ticket 07). "Only the token is stored" reads the data
+  dir's files, the same exception ticket 06 made for the file mode.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - Every start runs the incremental top-up (one or more `discover` requests with
   `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and

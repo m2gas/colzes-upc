@@ -26,6 +26,18 @@ export interface UpcommonsClient {
    * status 401 when UPCommons no longer accepts `token`.
    */
   renewSession(token: string): Promise<string>;
+  /**
+   * Whether UPCommons accepts `token` as a live session (DSpace: GET
+   * `authn/status` with the bearer token). `colzes login` checks a captured
+   * token with it before storing it.
+   */
+  sessionStatus(token: string): Promise<{ authenticated: boolean }>;
+  /**
+   * Ends the session at UPCommons (DSpace: POST `authn/logout` with the bearer
+   * token and a CSRF token), so `token` stops working. Fails with status 401
+   * when UPCommons already doesn't accept it.
+   */
+  logout(token: string): Promise<void>;
 }
 
 /**
@@ -118,28 +130,12 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
     },
 
     async renewSession(token) {
-      // DSpace refuses state-changing requests without the CSRF token from
-      // `security/csrf`, sent back both as a header and as its cookie.
-      const csrf = await http.send("security/csrf", {
-        accept: "application/json",
-        anonymous: true,
-        read: async (res) => {
-          await res.body?.cancel();
-          const value = res.headers.get(CSRF_RESPONSE_HEADER);
-          const cookie = res.headers
-            .getSetCookie()
-            .map((c) => c.split(";")[0]!.trim())
-            .filter(Boolean)
-            .join("; ");
-          if (!value) throw new UpcommonsError("UPCommons sent no CSRF token");
-          return { value, cookie };
-        },
-      });
+      const csrf = await fetchCsrf(http);
       return http.send("authn/login", {
         method: "POST",
         accept: "application/json",
         anonymous: true,
-        headers: { Authorization: `Bearer ${token}`, "X-XSRF-TOKEN": csrf.value, ...(csrf.cookie ? { Cookie: csrf.cookie } : {}) },
+        headers: { Authorization: `Bearer ${token}`, ...csrfHeaders(csrf) },
         read: async (res) => {
           await res.body?.cancel();
           const fresh = res.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
@@ -148,7 +144,65 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
         },
       });
     },
+
+    async sessionStatus(token) {
+      try {
+        return await http.send("authn/status", {
+          accept: "application/json",
+          anonymous: true,
+          headers: { Authorization: `Bearer ${token}` },
+          read: async (res) => ({ authenticated: ((await res.json()) as { authenticated?: unknown }).authenticated === true }),
+        });
+      } catch (err) {
+        // DSpace may answer an unusable token with 401 rather than `authenticated: false`.
+        if (err instanceof UpcommonsError && err.status === 401) return { authenticated: false };
+        throw err;
+      }
+    },
+
+    async logout(token) {
+      const csrf = await fetchCsrf(http);
+      await http.send("authn/logout", {
+        method: "POST",
+        accept: "application/json",
+        anonymous: true,
+        headers: { Authorization: `Bearer ${token}`, ...csrfHeaders(csrf) },
+        read: async (res) => void (await res.body?.cancel()),
+      });
+    },
   };
+}
+
+interface Csrf {
+  value: string;
+  cookie: string;
+}
+
+/**
+ * DSpace refuses state-changing requests without the CSRF token from
+ * `security/csrf`, sent back both as a header and as its cookie. Fetched fresh
+ * for every such request (renewal, logout): they are rare.
+ */
+function fetchCsrf(http: PoliteHttp): Promise<Csrf> {
+  return http.send("security/csrf", {
+    accept: "application/json",
+    anonymous: true,
+    read: async (res) => {
+      await res.body?.cancel();
+      const value = res.headers.get(CSRF_RESPONSE_HEADER);
+      const cookie = res.headers
+        .getSetCookie()
+        .map((c) => c.split(";")[0]!.trim())
+        .filter(Boolean)
+        .join("; ");
+      if (!value) throw new UpcommonsError("UPCommons sent no CSRF token");
+      return { value, cookie };
+    },
+  });
+}
+
+function csrfHeaders(csrf: Csrf): Record<string, string> {
+  return { "X-XSRF-TOKEN": csrf.value, ...(csrf.cookie ? { Cookie: csrf.cookie } : {}) };
 }
 
 const CSRF_RESPONSE_HEADER = "DSPACE-XSRF-TOKEN";

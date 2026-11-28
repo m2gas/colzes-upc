@@ -9,6 +9,15 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createColzes } from "../../src/app.js";
 import type { HarvestScope } from "../../src/config.js";
 import { buildSeed, type BuildSeedResult } from "../../src/seed/build.js";
+import {
+  login,
+  loginPageFor,
+  logout,
+  type LoginBrowser,
+  type LoginResult,
+  type LogoutResult,
+  type PageAuthState,
+} from "../../src/session/login.js";
 import { Session } from "../../src/session/session.js";
 import { writeSessionToken } from "../../src/session/token-file.js";
 import { SCHEMA_VERSION } from "../../src/store/schema.js";
@@ -150,4 +159,73 @@ export function simulateOlderStore(dataDir: string): void {
   } finally {
     db.close();
   }
+}
+
+/**
+ * `colzes login` with a scripted browser instead of Playwright. The window
+ * shows `states` one per poll (the last one repeats); `null` means the student
+ * closed it. Build a signed-in state with `signedInState(token)`.
+ */
+export interface FakeLoginBrowser extends LoginBrowser {
+  /** URLs the CLI opened, in order. */
+  opened: string[];
+  /** Whether the CLI closed the browser. */
+  closed: boolean;
+}
+
+export function fakeLoginBrowser(states: (PageAuthState | null)[]): FakeLoginBrowser {
+  const fake: FakeLoginBrowser = {
+    opened: [],
+    closed: false,
+    async open(url) {
+      fake.opened.push(url);
+      let next = 0;
+      return {
+        async readAuthState() {
+          const state = states[Math.min(next++, states.length - 1)];
+          return state === undefined ? { cookies: [], storage: [] } : state;
+        },
+        async close() {
+          fake.closed = true;
+        },
+      };
+    },
+  };
+  return fake;
+}
+
+/** What the UPCommons web app holds after a sign-in: its `dsAuthInfo` cookie, URL-encoded JSON like DSpace Angular writes it. */
+export function signedInState(token: string, extra: Partial<PageAuthState> = {}): PageAuthState {
+  const authInfo = encodeURIComponent(JSON.stringify({ accessToken: token, expires: Date.now() + 30 * 60_000 }));
+  return {
+    cookies: [...(extra.cookies ?? []), { name: "dsAuthInfo", value: authInfo }],
+    storage: extra.storage ?? [],
+  };
+}
+
+/** Runs `colzes login` against the stub with a fake browser. Resolves to its result, or rejects like the CLI would. */
+export function runLogin(options: {
+  stub: UpcommonsStub;
+  browser: LoginBrowser;
+  dataDir?: string;
+  timeoutMs?: number;
+}): { dataDir: string; logs: string[]; result: Promise<LoginResult> } {
+  const dataDir = options.dataDir ?? useTempDir("colzes-data-");
+  const logs: string[] = [];
+  const result = login({
+    dataDir,
+    upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, baseUrl: options.stub.apiUrl }),
+    browser: options.browser,
+    loginUrl: loginPageFor(options.stub.apiUrl),
+    pollMs: 5,
+    timeoutMs: options.timeoutMs ?? 5000,
+    log: (line) => void logs.push(line),
+  });
+  result.catch(() => {}); // the caller awaits it; don't report it as unhandled meanwhile
+  return { dataDir, logs, result };
+}
+
+/** Runs `colzes logout` against the stub for the session stored in `dataDir`. */
+export function runLogout(stub: UpcommonsStub, dataDir: string): Promise<LogoutResult> {
+  return logout({ dataDir, upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, baseUrl: stub.apiUrl }) });
 }

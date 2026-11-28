@@ -200,12 +200,16 @@ export class Session implements SessionAuth {
 
 /** A token's state from its JWT `exp` claim. The signature isn't ours to check; UPCommons does. */
 function classify(token: string): State {
-  const expiresAt = jwtExpiry(token);
+  const expiresAt = tokenExpiry(token);
   if (expiresAt === undefined) return { kind: "unreadable", token };
   return { kind: expiresAt > Date.now() ? "active" : "expired", token, expiresAt };
 }
 
-function jwtExpiry(token: string): number | undefined {
+/**
+ * When a UPCommons token expires (ms since epoch), from its JWT `exp` claim;
+ * undefined when it has none readable. `colzes login` and `logout` use it too.
+ */
+export function tokenExpiry(token: string): number | undefined {
   const payload = token.split(".")[1];
   if (!payload) return undefined;
   try {
