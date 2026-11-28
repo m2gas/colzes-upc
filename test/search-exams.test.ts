@@ -1,9 +1,13 @@
-import { DatabaseSync } from "node:sqlite";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OPEN_WITH_TEXT, OPEN_WITHOUT_TEXT } from "./fixtures/upcommons/contents.js";
 import { recordedExams, type StubExam } from "./fixtures/upcommons/index.js";
-import { buildSeedFrom, startColzes, useUpcommonsStub, type ColzesTestClient } from "./support/harness.js";
+import {
+  buildSeedFrom,
+  simulateOlderStore,
+  startColzes,
+  useUpcommonsStub,
+  type ColzesTestClient,
+} from "./support/harness.js";
 import type { TrafficCategory, UpcommonsStub } from "./support/upcommons-stub.js";
 
 interface Hit {
@@ -224,11 +228,8 @@ describe("search_exams stays in step with the index", () => {
     const { stub, colzes, seedPath } = await colzesWithEtseibSeed();
     await colzes.callTool("get_exam", { exam_id: OPEN_WITHOUT_TEXT });
     await colzes.close();
-    // Simulate a store written by an older Colzes: a different schema version makes the
-    // next start drop and rebuild the metadata tables from the seed.
-    const db = new DatabaseSync(join(colzes.dataDir, "colzes.sqlite"));
-    db.exec("PRAGMA user_version = 1");
-    db.close();
+    // The student upgrades Colzes: the next start rebuilds the metadata tables from the seed.
+    simulateOlderStore(colzes.dataDir);
 
     const later = await startColzes({ stub, seedPath, dataDir: colzes.dataDir });
     expect(ids(await search(later, { query: "cinematica" }))).toEqual([OPEN_WITHOUT_TEXT]);

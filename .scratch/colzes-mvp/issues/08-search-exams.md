@@ -21,4 +21,4 @@ Done on `ticket/08-search-exams`. Notes for later tickets:
 - Result: `list_exams`' fields + `subject` (nullable), `snippet` (original wording, matches in `**bold**`, from the text when it matched, else the title), `matched_in`; plus `total_matches` and `kind_counts` (as in list_exams). Capped at 50.
 - `ExamSchema`, `KindSchema` and `LANGUAGE_ALIASES` are now exported from `src/tools/list-exams.ts` and reused.
 - Practice-exam prompt (10): the tool description already tells the agent to search once per language and that only downloaded Exams are searched by content; the prompt can suggest `sync_subject`/`get_exam` before content search.
-- One test (`test/search-exams.test.ts`, "rebuilds the index from the seed") sets `PRAGMA user_version` in the store file to simulate an older Colzes: the only way to trigger a metadata rebuild from outside. It sets up state only; assertions stay on tool results.
+- To test an upgrade (metadata rebuilt from the seed), call `simulateOlderStore(dataDir)` from `test/support/harness.ts` between runs. It is the one place tests touch store internals; test files never open SQLite.
