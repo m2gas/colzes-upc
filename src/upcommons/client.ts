@@ -20,6 +20,23 @@ export interface UpcommonsClient {
    * `UpcommonsError` whose status is 401 (or 403).
    */
   downloadBitstream(bitstreamId: string): Promise<BitstreamContent>;
+  /**
+   * Exchanges a live session token for a fresh 30-minute one (DSpace: POST
+   * `authn/login` with the current bearer token and a CSRF token). Fails with
+   * status 401 when UPCommons no longer accepts `token`.
+   */
+  renewSession(token: string): Promise<string>;
+}
+
+/**
+ * Where the client gets the student's session token (`Session` implements it).
+ * The token is sent as `Authorization: Bearer` on every request while usable.
+ */
+export interface SessionAuth {
+  /** The token to send now, or undefined for anonymous requests. */
+  bearer(): string | undefined;
+  /** UPCommons answered 401 to a request that carried `token`. */
+  rejected(token: string): void;
 }
 
 export interface BitstreamContent {
@@ -53,6 +70,8 @@ export interface HttpUpcommonsClientOptions {
   /** First backoff delay; doubles on each retry (capped at 30 s). Default 1000 ms. */
   backoffBaseMs?: number;
   userAgent?: string;
+  /** The student's session; omitted = every request is anonymous. */
+  session?: SessionAuth;
 }
 
 export class UpcommonsError extends Error {
@@ -97,8 +116,42 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
     downloadBitstream(bitstreamId) {
       return http.getBytes(`core/bitstreams/${encodeURIComponent(bitstreamId)}/content`);
     },
+
+    async renewSession(token) {
+      // DSpace refuses state-changing requests without the CSRF token from
+      // `security/csrf`, sent back both as a header and as its cookie.
+      const csrf = await http.send("security/csrf", {
+        accept: "application/json",
+        anonymous: true,
+        read: async (res) => {
+          await res.body?.cancel();
+          const value = res.headers.get(CSRF_RESPONSE_HEADER);
+          const cookie = res.headers
+            .getSetCookie()
+            .map((c) => c.split(";")[0]!.trim())
+            .filter(Boolean)
+            .join("; ");
+          if (!value) throw new UpcommonsError("UPCommons sent no CSRF token");
+          return { value, cookie };
+        },
+      });
+      return http.send("authn/login", {
+        method: "POST",
+        accept: "application/json",
+        anonymous: true,
+        headers: { Authorization: `Bearer ${token}`, "X-XSRF-TOKEN": csrf.value, ...(csrf.cookie ? { Cookie: csrf.cookie } : {}) },
+        read: async (res) => {
+          await res.body?.cancel();
+          const fresh = res.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
+          if (!fresh) throw new UpcommonsError("UPCommons renewed the session but sent no token");
+          return fresh;
+        },
+      });
+    },
   };
 }
+
+const CSRF_RESPONSE_HEADER = "DSPACE-XSRF-TOKEN";
 
 type Embedded<K extends string, T> = { _embedded?: { [key in K]?: T[] } };
 
@@ -121,7 +174,17 @@ const MAX_BACKOFF_MS = 30_000;
 
 type AttemptOutcome<T> =
   | { ok: true; body: T }
-  | { ok: false; retryable: boolean; retryAfterMs?: number; error: UpcommonsError };
+  | { ok: false; retryable: boolean; retryAfterMs?: number; error: UpcommonsError; sentToken?: string };
+
+interface RequestSpec<T> {
+  method?: "GET" | "POST";
+  query?: Record<string, string>;
+  accept: string;
+  headers?: Record<string, string>;
+  /** Don't add the session's token (requests that set their own, like renewal). */
+  anonymous?: boolean;
+  read: (res: Response) => Promise<T>;
+}
 
 /** Throttled, retrying HTTP with a descriptive user-agent. Requests are serialised, one in flight at a time. */
 class PoliteHttp {
@@ -130,6 +193,7 @@ class PoliteHttp {
   private readonly maxRetries: number;
   private readonly backoffBaseMs: number;
   private readonly userAgent: string;
+  private readonly session: SessionAuth | undefined;
   private lastFinish = -Infinity;
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -139,34 +203,44 @@ class PoliteHttp {
     this.maxRetries = o.maxRetries ?? 4;
     this.backoffBaseMs = o.backoffBaseMs ?? 1000;
     this.userAgent = o.userAgent ?? USER_AGENT;
+    this.session = o.session;
   }
 
   getJson(path: string, query: Record<string, string> = {}): Promise<unknown> {
-    return this.request(path, query, "application/json", (res) => res.json());
+    return this.send(path, { query, accept: "application/json", read: (res) => res.json() });
   }
 
   getBytes(path: string): Promise<BitstreamContent> {
-    return this.request(path, {}, "*/*", async (res) => ({
-      bytes: new Uint8Array(await res.arrayBuffer()),
-      contentType: res.headers.get("content-type"),
-    }));
+    return this.send(path, {
+      accept: "*/*",
+      read: async (res) => ({ bytes: new Uint8Array(await res.arrayBuffer()), contentType: res.headers.get("content-type") }),
+    });
   }
 
-  private request<T>(path: string, query: Record<string, string>, accept: string, read: (res: Response) => Promise<T>): Promise<T> {
+  send<T>(path: string, spec: RequestSpec<T>): Promise<T> {
     const url = new URL(path, this.baseUrl);
-    for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
-    const run = () => this.fetchWithRetry(url, accept, read);
+    for (const [k, v] of Object.entries(spec.query ?? {})) url.searchParams.set(k, v);
+    const run = () => this.fetchWithRetry(url, spec);
     const result = this.queue.then(run, run);
     this.queue = result.catch(() => undefined);
     return result;
   }
 
-  private async fetchWithRetry<T>(url: URL, accept: string, read: (res: Response) => Promise<T>): Promise<T> {
+  private async fetchWithRetry<T>(url: URL, spec: RequestSpec<T>): Promise<T> {
+    let reasked = false;
     for (let attempt = 0; ; attempt++) {
       await this.waitForSlot();
-      const outcome = await this.attempt(url, accept, read);
+      const outcome = await this.attempt(url, spec);
       this.lastFinish = performance.now();
       if (outcome.ok) return outcome.body;
+      if (outcome.error.status === 401 && outcome.sentToken && !reasked) {
+        // UPCommons no longer accepts the session. Drop it and ask once more
+        // without it: open-access content and metadata don't need one.
+        this.session?.rejected(outcome.sentToken);
+        reasked = true;
+        attempt--;
+        continue;
+      }
       if (!outcome.retryable || attempt >= this.maxRetries) throw outcome.error;
       const backoff = Math.min(this.backoffBaseMs * 2 ** attempt, MAX_BACKOFF_MS);
       await sleep(Math.max(backoff, outcome.retryAfterMs ?? 0));
@@ -174,19 +248,22 @@ class PoliteHttp {
   }
 
   /**
-   * One HTTP attempt. The single place requests are made: a session (ticket 06)
-   * adds its auth header here, so every call, content downloads included, uses it.
+   * One HTTP attempt. The single place requests are made, and where the
+   * session's token is added, so every call (content downloads included) uses it.
    */
-  private async attempt<T>(url: URL, accept: string, read: (res: Response) => Promise<T>): Promise<AttemptOutcome<T>> {
+  private async attempt<T>(url: URL, spec: RequestSpec<T>): Promise<AttemptOutcome<T>> {
+    const sentToken = spec.anonymous ? undefined : this.session?.bearer();
+    const headers: Record<string, string> = { "User-Agent": this.userAgent, Accept: spec.accept, ...spec.headers };
+    if (sentToken) headers.Authorization = `Bearer ${sentToken}`;
     let res: Response;
     try {
-      res = await fetch(url, { headers: { "User-Agent": this.userAgent, Accept: accept } });
+      res = await fetch(url, { method: spec.method ?? "GET", headers });
     } catch (err) {
       return { ok: false, retryable: true, error: new UpcommonsError(`Could not reach UPCommons: ${String(err)}`) };
     }
     if (res.ok) {
       try {
-        return { ok: true, body: await read(res) };
+        return { ok: true, body: await spec.read(res) };
       } catch (err) {
         return { ok: false, retryable: true, error: new UpcommonsError(`Broken response from UPCommons: ${String(err)}`) };
       }
@@ -197,6 +274,7 @@ class PoliteHttp {
       retryable: res.status === 429 || res.status >= 500,
       retryAfterMs: parseRetryAfter(res.headers.get("retry-after")),
       error: new UpcommonsError(`UPCommons answered ${res.status} for ${url.pathname}`, res.status),
+      sentToken,
     };
   }
 

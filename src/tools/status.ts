@@ -23,19 +23,30 @@ const IndexSchema = z.object({
   top_up: TopUpSchema.nullable().describe("The most recent check for new Exams (runs on every start)."),
 });
 
-export const registerStatus: RegisterTool = (server, { store }) => {
+const SessionSchema = z.object({
+  logged_in: z.boolean().describe("Whether restricted Exams can be read now. Open-access Exams, search and listing never need it."),
+  expires_at: z
+    .string()
+    .nullable()
+    .describe("When the session expires (or expired). Colzes renews it automatically while running; null when there is none."),
+  message: z.string().nullable().describe("When not logged in: why, and what the student should do (run `colzes login`)."),
+});
+
+export const registerStatus: RegisterTool = (server, { store, session }) => {
   server.registerTool(
     "status",
     {
       title: "Colzes status",
       description:
         "How fresh Colzes' Exam index is: how many Exams are indexed and cached, and when Colzes last checked " +
-        "UPCommons for new Exams (it does so on every start). Call it to warn the student before relying on recent Exams.",
+        "UPCommons for new Exams (it does so on every start). Also whether the student is logged in to UPCommons " +
+        "(needed to read restricted Exams) and when the session expires. Call it to warn the student before relying " +
+        "on recent Exams or before reading restricted ones.",
       inputSchema: {},
       // Grouped by area so later fields (e.g. the student's session) sit alongside `index`.
-      outputSchema: { index: IndexSchema },
+      outputSchema: { index: IndexSchema, session: SessionSchema },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async () => structured({ index: store.indexStatus() }),
+    async () => structured({ index: store.indexStatus(), session: session.status() }),
   );
 };

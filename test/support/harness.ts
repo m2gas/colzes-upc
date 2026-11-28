@@ -8,6 +8,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createColzes } from "../../src/app.js";
 import type { HarvestScope } from "../../src/config.js";
 import { buildSeed, type BuildSeedResult } from "../../src/seed/build.js";
+import { Session } from "../../src/session/session.js";
+import { writeSessionToken } from "../../src/session/token-file.js";
 import { createHttpUpcommonsClient, type HttpUpcommonsClientOptions } from "../../src/upcommons/client.js";
 import { SCOPES } from "../fixtures/upcommons/index.js";
 import { startUpcommonsStub, type UpcommonsStub, type UpcommonsStubOptions } from "./upcommons-stub.js";
@@ -55,6 +57,8 @@ export async function buildSeedFrom(
 export interface ColzesTestClient {
   client: Client;
   dataDir: string;
+  /** Every line the server logged (stderr in production). */
+  logs: string[];
   /** Calls a tool and returns its structuredContent; throws if the tool reported an error. */
   callTool<T = any>(name: string, args?: Record<string, unknown>): Promise<T>;
   /** Calls a tool and returns the raw MCP result (for asserting on errors). */
@@ -76,13 +80,27 @@ export async function startColzes(options: {
    */
   waitForTopUp?: boolean;
   topUpPageSize?: number;
+  /**
+   * A UPCommons session token (from `stub.issueToken()`) stored in the data dir
+   * before start, as `colzes login` (ticket 07) leaves it. Omitted = keep whatever
+   * the data dir holds (nothing, for a fresh one).
+   */
+  sessionToken?: string;
+  /** How long before expiry the server renews the session (default: production's). */
+  renewBeforeMs?: number;
 }): Promise<ColzesTestClient> {
   const dataDir = options.dataDir ?? useTempDir("colzes-data-");
+  const logs: string[] = [];
+  const log = (line: string) => void logs.push(line);
+  if (options.sessionToken) writeSessionToken(dataDir, options.sessionToken);
+  const session = Session.open(dataDir, { renewBeforeMs: options.renewBeforeMs, log });
   const colzes = await createColzes({
     dataDir,
     seedPath: options.seedPath ?? join(dataDir, "no-seed.sql"),
-    upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, ...options.client, baseUrl: options.stub.apiUrl }),
+    upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, ...options.client, baseUrl: options.stub.apiUrl, session }),
+    session,
     topUpPageSize: options.topUpPageSize,
+    log,
   });
   if (options.waitForTopUp ?? true) await colzes.topUp;
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -105,6 +123,7 @@ export async function startColzes(options: {
   return {
     client,
     dataDir,
+    logs,
     callToolRaw,
     async callTool(name, args) {
       const result = await callToolRaw(name, args);

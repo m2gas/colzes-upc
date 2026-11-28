@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { recordedContents, type StubBundle, type StubContents, type StubFile } from "../fixtures/upcommons/contents.js";
@@ -26,6 +26,13 @@ export interface UpcommonsStub {
   addExams(exams: StubExam[]): void;
   /** The next `count` requests fail with `status` (and optional Retry-After seconds). */
   failNext(count: number, status: number, retryAfterSeconds?: number): void;
+  /**
+   * A UPCommons session token (a DSpace JWT) as a browser login would produce,
+   * valid for `lifetimeMs` (default 30 minutes, like UPCommons). Negative = already expired.
+   */
+  issueToken(lifetimeMs?: number): string;
+  /** UPCommons forgets every session (as after a logout elsewhere): their tokens stop working. */
+  revokeSessions(): void;
   close(): Promise<void>;
 }
 
@@ -35,8 +42,7 @@ export interface UpcommonsStub {
  * - `discover`: Exam metadata searches (`discover/search/objects`), made by the
  *   seed builder and by the server's start-up top-up.
  * - `content`: an Exam's bundles, file listings and file downloads (`core/...`).
- * - `auth`: login, session status and CSRF (`authn/...`, `security/...`).
- *   Classified already, served once restricted reads need a session.
+ * - `auth`: login, session renewal and CSRF (`authn/...`, `security/...`).
  * - `unknown`: anything the stub has no route for (answered 404).
  */
 export type TrafficCategory = "discover" | "content" | "auth" | "unknown";
@@ -62,12 +68,16 @@ export interface UpcommonsStubOptions {
 }
 
 const API_PREFIX = "/server/api/";
+/** UPCommons session tokens last 30 minutes, fresh ones included (verified in the design spike). */
+export const TOKEN_LIFETIME_MS = 30 * 60_000;
+const CSRF_COOKIE = "DSPACE-XSRF-COOKIE";
 
 export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Promise<UpcommonsStub> {
   const exams: StubExam[] = [...(options.exams ?? recordedExams())];
   const contents: StubContents = options.contents ?? recordedContents();
   const requests: RecordedRequest[] = [];
   const failures: { status: number; retryAfterSeconds?: number }[] = [];
+  const auth = new StubAuth();
 
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://stub");
@@ -98,9 +108,9 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
       const headers: Record<string, string> = failure.retryAfterSeconds !== undefined ? { "Retry-After": String(failure.retryAfterSeconds) } : {};
       return send(failure.status, dspaceError(failure.status, url.pathname), headers);
     }
-    if (record.method !== "GET") return send(405, dspaceError(405, url.pathname));
     if (!match?.route.handle) return send(404, dspaceError(404, url.pathname));
-    match.route.handle(match.params, url, { exams, contents }, send);
+    if (record.method !== (match.route.method ?? "GET")) return send(405, dspaceError(405, url.pathname));
+    match.route.handle(match.params, url, { exams, contents, auth, req }, send);
   });
 
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -115,6 +125,8 @@ export async function startUpcommonsStub(options: UpcommonsStubOptions = {}): Pr
     failNext(count, status, retryAfterSeconds) {
       for (let i = 0; i < count; i++) failures.push({ status, retryAfterSeconds });
     },
+    issueToken: (lifetimeMs) => auth.issue(lifetimeMs),
+    revokeSessions: () => auth.revokeAll(),
     close: () =>
       new Promise<void>((resolve, reject) => {
         server.closeAllConnections();
@@ -129,6 +141,58 @@ type Send = (status: number, body: unknown, headers?: Record<string, string>) =>
 interface StubData {
   exams: StubExam[];
   contents: StubContents;
+  auth: StubAuth;
+  req: IncomingMessage;
+}
+
+/**
+ * UPCommons' sessions: DSpace JWTs sent as `Authorization: Bearer`, with an
+ * `exp` claim, renewed by POSTing to `authn/login` with the current token and
+ * a CSRF token (header `X-XSRF-TOKEN` plus the `DSPACE-XSRF-COOKIE` cookie).
+ */
+class StubAuth {
+  /** Live session tokens and when they expire (ms since epoch). */
+  private readonly tokens = new Map<string, number>();
+  private readonly csrfTokens = new Set<string>();
+
+  issue(lifetimeMs = TOKEN_LIFETIME_MS): string {
+    const expiresAt = Date.now() + lifetimeMs;
+    const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const token = [
+      part({ alg: "HS256" }),
+      part({ eid: randomUUID(), sg: [], authenticationMethod: "oidc", exp: Math.floor(expiresAt / 1000) }),
+      randomBytes(16).toString("base64url"),
+    ].join(".");
+    this.tokens.set(token, expiresAt);
+    return token;
+  }
+
+  revokeAll(): void {
+    this.tokens.clear();
+  }
+
+  /** True when the request carries a live session token. */
+  authenticated(req: IncomingMessage): boolean {
+    const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
+    const expiresAt = token ? this.tokens.get(token) : undefined;
+    return expiresAt !== undefined && expiresAt > Date.now();
+  }
+
+  newCsrfToken(): string {
+    const token = randomUUID();
+    this.csrfTokens.add(token);
+    return token;
+  }
+
+  /** The request's `X-XSRF-TOKEN` header matches its CSRF cookie and was issued by us. */
+  validCsrf(req: IncomingMessage): boolean {
+    const header = req.headers["x-xsrf-token"];
+    const cookie = (req.headers.cookie ?? "")
+      .split(/;\s*/)
+      .find((c) => c.startsWith(`${CSRF_COOKIE}=`))
+      ?.slice(CSRF_COOKIE.length + 1);
+    return typeof header === "string" && header === cookie && this.csrfTokens.has(header);
+  }
 }
 
 /**
@@ -138,6 +202,8 @@ interface StubData {
 interface Route {
   pattern: RegExp;
   category: Exclude<TrafficCategory, "unknown">;
+  /** Default GET; other methods answer 405. */
+  method?: "GET" | "POST";
   handle?: (params: string[], url: URL, data: StubData, send: Send) => void;
 }
 
@@ -156,8 +222,10 @@ const ROUTES: Route[] = [
   {
     pattern: /^core\/bitstreams\/([^/]+)\/content$/,
     category: "content",
-    handle: ([id], url, d, send) => bitstreamContent(id!, url, d.contents, send),
+    handle: ([id], url, d, send) => bitstreamContent(id!, url, d, send),
   },
+  { pattern: /^security\/csrf$/, category: "auth", handle: (_, __, d, send) => csrf(d.auth, send) },
+  { pattern: /^authn\/login$/, category: "auth", method: "POST", handle: (_, url, d, send) => renewLogin(url, d, send) },
   { pattern: /^(authn|security)\//, category: "auth" },
 ];
 
@@ -183,15 +251,37 @@ function bundleBitstreams(bundleId: string, url: URL, contents: StubContents, se
   send(200, embeddedPage("bitstreams", bundle.files.map((f, i) => bitstreamJson(f, bundle, i))));
 }
 
-/** `GET /core/bitstreams/{uuid}/content`: the file itself; 401 for restricted content (no session yet). */
-function bitstreamContent(fileId: string, url: URL, contents: StubContents, send: Send): void {
+/** `GET /core/bitstreams/{uuid}/content`: the file itself; restricted content answers 401 without a live session. */
+function bitstreamContent(fileId: string, url: URL, { contents, auth, req }: StubData, send: Send): void {
   const file = Object.values(contents).flat().flatMap((b) => b.files).find((f) => f.uuid === fileId);
   if (!file) return send(404, dspaceError(404, url.pathname));
-  if (file.restricted) return send(401, dspaceError(401, url.pathname, "Authentication is required"));
+  if (file.restricted && !auth.authenticated(req)) {
+    return send(401, dspaceError(401, url.pathname, "Authentication is required"));
+  }
   send(200, file.body, {
     "Content-Type": file.contentType,
     "Content-Disposition": `inline;filename="${file.name}"`,
   });
+}
+
+/** `GET /security/csrf`: 204 with a fresh CSRF token in a header and a cookie, like DSpace 8. */
+function csrf(auth: StubAuth, send: Send): void {
+  const token = auth.newCsrfToken();
+  send(204, Buffer.alloc(0), {
+    "DSPACE-XSRF-TOKEN": token,
+    "Set-Cookie": `${CSRF_COOKIE}=${token}; Path=/server; SameSite=None; Secure; HttpOnly`,
+  });
+}
+
+/**
+ * `POST /authn/login` with the current bearer token and CSRF: renews the
+ * session, answering with a fresh token in the `Authorization` header.
+ * Password login is not served (UPC accounts can't use it anyway).
+ */
+function renewLogin(url: URL, { auth, req }: StubData, send: Send): void {
+  if (!auth.validCsrf(req)) return send(403, dspaceError(403, url.pathname, "Invalid CSRF token"));
+  if (!auth.authenticated(req)) return send(401, dspaceError(401, url.pathname, "Authentication is required"));
+  send(200, Buffer.alloc(0), { Authorization: `Bearer ${auth.issue()}`, "DSPACE-XSRF-TOKEN": auth.newCsrfToken() });
 }
 
 /** Shapes below follow the responses recorded from UPCommons (DSpace 8.2), minus `_links`. */
