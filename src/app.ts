@@ -4,6 +4,7 @@ import type { Session } from "./session/session.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
 import { TOOLS } from "./tools/index.js";
+import { PROMPTS } from "./prompts/index.js";
 import type { ToolContext } from "./tools/context.js";
 import type { UpcommonsClient } from "./upcommons/client.js";
 import { VERSION } from "./version.js";
@@ -61,6 +62,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
   );
   const ctx: ToolContext = { store, upcommons: options.upcommons, session: options.session };
   for (const register of TOOLS) register(server, ctx);
+  for (const register of PROMPTS) register(server, ctx);
 
   // Renew the session before it expires, for as long as we run.
   options.session.keepAlive((token) => options.upcommons.renewSession(token));
