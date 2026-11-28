@@ -1,6 +1,7 @@
-import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
+import { ensureDataDir, SESSION_FILE, writePrivateFile } from "../private-files.js";
 
 /**
  * Where the student's UPCommons session token lives: `session.json` in the
@@ -11,7 +12,7 @@ import { randomBytes } from "node:crypto";
  * The file holds only the UPCommons token: never a password, never UPC SSO
  * cookies (ADR 0001). Nothing in Colzes may log or return its contents.
  */
-export const SESSION_FILE = "session.json";
+export { SESSION_FILE };
 
 export function sessionFilePath(dataDir: string): string {
   return join(dataDir, SESSION_FILE);
@@ -28,12 +29,11 @@ export interface StoredSession {
  * Returns the new file's mtime.
  */
 export function writeSessionToken(dataDir: string, token: string): number {
-  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  ensureDataDir(dataDir);
   const path = sessionFilePath(dataDir);
   const tmp = `${path}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   try {
-    writeFileSync(tmp, JSON.stringify({ token, saved_at: new Date().toISOString() }) + "\n", { mode: 0o600, flag: "wx" });
-    chmodSync(tmp, 0o600); // the umask can't widen it, but be explicit
+    writePrivateFile(tmp, JSON.stringify({ token, saved_at: new Date().toISOString() }) + "\n", "wx");
     renameSync(tmp, path);
   } catch (err) {
     rmSync(tmp, { force: true });
