@@ -175,11 +175,11 @@ Measured for the text step, without logging in:
 
 **Measured on real restricted Exams (2026-11-28).** The maintainer logged in, ran `sync_subject` on two Subjects (102 Exams, all downloaded, none failed), then ran `colzes kind-report`. Only counts were read: no Exam text left the machine.
 
-- **Titles with no kind: 41 of 66 classified from the text (62.1%):** 22 Finals, 15 Partials and 4 Resits. The other 25 stay `unknown`, because their header names no kind or they are scans with no text.
-- **Titles that do name a kind** (the accuracy check): 31 of 36 headers agree with the title, 4 say nothing, and 1 disagrees, in which case the title wins. No contradiction was ever turned into a wrong kind.
+- **Titles with no kind: 41 of 66 classified from the text (62.1%):** 22 Finals, 15 Partials and 4 Resits. The other 25 stay `unknown`. We haven't looked into why each one does. These 41 kinds haven't been checked by hand against their headers.
+- **Titles that do name a kind** (an indirect check): for 36 Exams, 31 headers agree with the title, 4 say nothing, and 1 disagrees. When they disagree the title wins, but nobody has checked which of the two was right. This is a small sample from two Subjects, and it compares headers with titles, so it doesn't measure the accuracy of the 41 above.
 - **All of ETSEIB after downloading only these two Subjects:** `unknown` goes from 5,778 to 5,737. Every Subject that students sync gets classified the same way, offline, with no LLM.
 
-How many of the 22,176 unknowns this fixes depends on each Subject's headers. Old scanned Exams have no text and stay `unknown`. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
+How many of the 22,176 unknowns this fixes depends on each Subject's headers. An Exam whose PDF has no extractable text (for example a scan) stays `unknown` unless its title names a kind. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
 
 ## The Practice Exam prompt
 
