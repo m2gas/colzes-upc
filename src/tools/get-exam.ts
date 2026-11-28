@@ -12,8 +12,8 @@ const pdfUri = (examId: string) => `colzes://exams/${examId}/pdf`;
  * `get_exam`, plus the Exam PDFs as MCP resources (`colzes://exams/{id}/pdf`).
  * Both read through the same ExamReader, so either one downloads the Exam once.
  */
-export const registerGetExam: RegisterTool = (server, { store, upcommons }) => {
-  const reader = new ExamReader(store, upcommons);
+export const registerGetExam: RegisterTool = (server, { store, upcommons, session }) => {
+  const reader = new ExamReader(store, upcommons, session);
 
   server.registerTool(
     "get_exam",
@@ -24,7 +24,8 @@ export const registerGetExam: RegisterTool = (server, { store, upcommons }) => {
         "UPCommons and keeps it on this machine; later reads are instant. The text is UPCommons' own extraction when " +
         "available, otherwise Colzes extracts it from the PDF; either way formulas, diagrams and circuits may be lost " +
         "or garbled, so read the PDF resource (pdf_resource_uri) when the layout matters. " +
-        "Restricted Exams need a UPCommons session; open-access ones never do.",
+        "Restricted Exams need the student's UPCommons session (see status); open-access ones never do. " +
+        "If the read fails for lack of a session, tell the student to run `colzes login`.",
       inputSchema: {
         exam_id: z.string().trim().min(1).describe("The Exam's id, e.g. 8998dcf7-4bbb-4ef7-8545-002647f931ed."),
       },

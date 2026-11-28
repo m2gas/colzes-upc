@@ -3,6 +3,11 @@ import { UpcommonsError, type UpcommonsClient } from "../upcommons/client.js";
 import type { DSpaceBitstream } from "../upcommons/types.js";
 import { extractPdfText } from "./pdf-text.js";
 
+/** Explains why UPCommons refused a restricted read and how to fix it (`Session.loginInstruction`). */
+export interface LoginAdvice {
+  loginInstruction(): string;
+}
+
 /** A read that can't succeed, with a message written for the agent. */
 export class ExamReadError extends Error {
   constructor(
@@ -32,6 +37,7 @@ export class ExamReader {
   constructor(
     private readonly store: Store,
     private readonly upcommons: UpcommonsClient,
+    private readonly login: LoginAdvice,
   ) {}
 
   /** The Exam's text, downloading and caching it on first read. */
@@ -88,7 +94,7 @@ export class ExamReader {
       this.store.saveExamContent(exam.id, { pdf, text, textSource });
       return { exam, text, text_source: textSource, pdf_size: pdf.byteLength };
     } catch (err) {
-      throw toReadError(err, exam);
+      throw toReadError(err, exam, this.login);
     }
   }
 
@@ -107,12 +113,12 @@ function pickPdf(files: DSpaceBitstream[]): DSpaceBitstream | undefined {
   return files.find((f) => /\.pdf$/i.test(f.name)) ?? files[0];
 }
 
-function toReadError(err: unknown, exam: ExamRef): Error {
+function toReadError(err: unknown, exam: ExamRef, login: LoginAdvice): Error {
   if (err instanceof ExamReadError) return err;
   if (err instanceof UpcommonsError && (err.status === 401 || err.status === 403)) {
     return new ExamReadError(
-      `Exam "${exam.title}" is restricted to the UPC community, and UPCommons refused to send it without a session. ` +
-        `Open-access Exams can be read without one. See ${exam.uri}`,
+      `Exam "${exam.title}" is restricted to the UPC community and needs the student's UPCommons session. ` +
+        `${login.loginInstruction()} Searching, listing and open-access Exams work without a session. See ${exam.uri}`,
       "needs_session",
     );
   }

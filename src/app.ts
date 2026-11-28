@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Session } from "./session/session.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
 import { TOOLS } from "./tools/index.js";
@@ -12,7 +13,10 @@ export interface ColzesOptions {
   dataDir: string;
   /** Seed loaded into the store on first run. Missing file = start empty. */
   seedPath: string;
+  /** Must be the client's `session` too, so requests carry the token this keeps alive. */
   upcommons: UpcommonsClient;
+  /** The student's UPCommons session (possibly none); renewed while the server runs. */
+  session: Session;
   log?: (line: string) => void;
   /** Page size for the start-up top-up (tests use small pages to exercise paging). */
   topUpPageSize?: number;
@@ -55,8 +59,11 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
         "Colzes is unofficial and not affiliated with UPC.",
     },
   );
-  const ctx: ToolContext = { store, upcommons: options.upcommons };
+  const ctx: ToolContext = { store, upcommons: options.upcommons, session: options.session };
   for (const register of TOOLS) register(server, ctx);
+
+  // Renew the session before it expires, for as long as we run.
+  options.session.keepAlive((token) => options.upcommons.renewSession(token));
 
   // Fetch Exams published since the newest one we have. Never awaited here:
   // an unreachable UPCommons must not delay or break startup.
@@ -72,6 +79,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
     topUp: topUpRun,
     async close() {
       stopping.abort();
+      options.session.stop();
       await server.close();
       store.close();
     },

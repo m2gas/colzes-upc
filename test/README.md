@@ -21,7 +21,7 @@ const { subjects } = await colzes.callTool("find_subjects", { query: "física" }
 
 **Assert on the category you mean, never on the total request count.** Every
 start of the server runs the incremental top-up, which talks to UPCommons on its
-own, and later tickets add more background traffic (session renewal). A test
+own, and a stored session is renewed in the background (`auth`). A test
 that counts all requests breaks whenever unrelated traffic is added.
 
 The stub tags each recorded request with a `category`, decided by the route it
@@ -32,7 +32,7 @@ paths):
 | ---------- | ------------------------------------------------------------------ |
 | `discover` | Exam metadata searches: the seed builder and the start-up top-up   |
 | `content`  | An Exam's bundles, file listings and downloads (PDF, TEXT)         |
-| `auth`     | Login, session status, CSRF (`authn/…`, `security/…`)              |
+| `auth`     | Session renewal and CSRF (`authn/login`, `security/csrf`)          |
 | `unknown`  | Paths the stub has no route for (answered 404)                     |
 
 ```ts
@@ -71,6 +71,14 @@ Extending:
   PDFs are synthetic (`syntheticPdf(lines)`), so a test knows the exact text our
   extraction should find. Pass `useUpcommonsStub({ contents })` to vary it (e.g.
   drop the TEXT bundle); restricted files answer 401.
+- A student who ran `colzes login`: `startColzes({ stub, sessionToken: stub.issueToken() })`
+  stores a token in the data dir before start. `issueToken(lifetimeMs)` makes a
+  DSpace-style JWT valid for 30 minutes by default (negative = already expired);
+  restricted files answer 401 unless a live token is sent. `stub.revokeSessions()`
+  makes UPCommons forget every token. `renewBeforeMs` shortens the renewal
+  margin; `colzes.logs` holds the server's log lines (to check the token is never
+  logged). Wait for background renewal with `vi.waitFor`, asserting on `status`
+  or on `stub.requestsOf("auth")`.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - Every start runs the incremental top-up (one or more `discover` requests with
   `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and

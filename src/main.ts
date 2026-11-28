@@ -6,6 +6,7 @@ import { createColzes } from "./app.js";
 import { DEFAULT_SCOPE_PATH, DEFAULT_SEED_PATH, loadHarvestScope } from "./config.js";
 import { defaultDataDir } from "./paths.js";
 import { buildSeed } from "./seed/build.js";
+import { Session } from "./session/session.js";
 import { createHttpUpcommonsClient, DEFAULT_UPCOMMONS_API } from "./upcommons/client.js";
 
 const log = (line: string) => process.stderr.write(`[colzes] ${line}\n`);
@@ -37,15 +38,18 @@ export async function main(argv: string[]): Promise<void> {
   }
 }
 
-function upcommons() {
-  return createHttpUpcommonsClient({ baseUrl: process.env.COLZES_UPCOMMONS_URL || DEFAULT_UPCOMMONS_API });
+function upcommons(session?: Session) {
+  return createHttpUpcommonsClient({ baseUrl: process.env.COLZES_UPCOMMONS_URL || DEFAULT_UPCOMMONS_API, session });
 }
 
 async function serve(): Promise<void> {
+  const dataDir = defaultDataDir();
+  const session = Session.open(dataDir, { log });
   const colzes = await createColzes({
-    dataDir: defaultDataDir(),
+    dataDir,
     seedPath: process.env.COLZES_SEED_PATH || DEFAULT_SEED_PATH,
-    upcommons: upcommons(),
+    upcommons: upcommons(session),
+    session,
     log,
   });
   const transport = new StdioServerTransport();
