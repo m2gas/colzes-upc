@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { onTestFinished } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -10,6 +11,8 @@ import type { HarvestScope } from "../../src/config.js";
 import { buildSeed, type BuildSeedResult } from "../../src/seed/build.js";
 import { Session } from "../../src/session/session.js";
 import { writeSessionToken } from "../../src/session/token-file.js";
+import { SCHEMA_VERSION } from "../../src/store/schema.js";
+import { STORE_FILE } from "../../src/store/store.js";
 import { createHttpUpcommonsClient, type HttpUpcommonsClientOptions } from "../../src/upcommons/client.js";
 import { SCOPES } from "../fixtures/upcommons/index.js";
 import { startUpcommonsStub, type UpcommonsStub, type UpcommonsStubOptions } from "./upcommons-stub.js";
@@ -132,4 +135,19 @@ export async function startColzes(options: {
     },
     close,
   };
+}
+
+/**
+ * Marks the store in `dataDir` as written by an older Colzes (an earlier schema
+ * version), so the next start rebuilds the metadata tables from the seed, as
+ * after an upgrade. The only helper that touches the store's internals: call it
+ * between runs, never while a Colzes on that `dataDir` is open.
+ */
+export function simulateOlderStore(dataDir: string): void {
+  const db = new DatabaseSync(join(dataDir, STORE_FILE));
+  try {
+    db.exec(`PRAGMA user_version = ${SCHEMA_VERSION - 1}`);
+  } finally {
+    db.close();
+  }
 }

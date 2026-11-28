@@ -5,6 +5,9 @@ One seam, one fake (see the spec's Testing Decisions):
 - **Seam: the MCP boundary.** Start the real server with `startColzes()` and call
   tools through the in-memory MCP client. Assert on tool results only, never on
   internal functions, the SQL schema or files.
+  Exception: helpers in `support/` may touch internals to set up a state the
+  MCP boundary can't reach, such as an upgrade (`simulateOlderStore`). Test
+  files never do.
 - **Fake: UPCommons.** `useUpcommonsStub()` serves recorded real metadata from
   `fixtures/upcommons/` and records every request, tagged with a traffic
   category, so tests can assert on traffic ("the second read fetched no

@@ -76,3 +76,22 @@ CREATE TABLE IF NOT EXISTS exam_contents (
   cached_at TEXT NOT NULL
 );
 `;
+
+/**
+ * Full-text index of Exam titles and cached text (ticket 08), FTS5. Not a
+ * metadata table either: it is derived from `exams` and `exam_contents`, and the
+ * store rebuilds it whenever those change wholesale (seed load, metadata
+ * rebuild) and updates one row when an Exam is added or downloaded. Both
+ * columns hold text already folded by foldForSearch, so the tokenizer does no
+ * folding of its own. Bump SEARCH_INDEX_VERSION when this definition (or the
+ * folding) changes: the store then recreates and refills it on open.
+ */
+export const SEARCH_INDEX_VERSION = 1;
+export const SEARCH_INDEX = `
+CREATE VIRTUAL TABLE exam_search USING fts5(
+  exam_id UNINDEXED,
+  title,
+  text,
+  tokenize = 'unicode61 remove_diacritics 0'
+);
+`;

@@ -51,3 +51,117 @@ export function matchName(name: string, query: string): NameMatch {
   if (compact.length >= 2 && acronymOf(name) === compact) return NameMatch.Acronym;
   return foldForSearch(name).includes(q) ? NameMatch.Fragment : NameMatch.None;
 }
+
+/** One word of a search query, folded and split the way the full-text index splits text. */
+export interface SearchWord {
+  /** Folded tokens of the word: "d'incerteses" → ["d", "incerteses"]. Matched as a phrase. */
+  tokens: string[];
+  /** The word ended in "*": its last token matches as a prefix. */
+  prefix: boolean;
+}
+
+const TOKEN = /[\p{L}\p{N}]+/gu;
+
+/**
+ * Splits a plain keyword query into words. Everything that isn't a letter or a
+ * digit separates tokens, so no character can act as FTS5 syntax; a trailing
+ * "*" asks for prefix matching. Words with no letters or digits are dropped.
+ */
+export function searchWords(query: string): SearchWord[] {
+  return query
+    .split(/\s+/)
+    .map((raw) => ({ tokens: foldForSearch(raw).match(TOKEN) ?? [], prefix: /[\p{L}\p{N}]\*+$/u.test(raw) }))
+    .filter((w) => w.tokens.length > 0);
+}
+
+/** The FTS5 MATCH expression for some words: every word must appear (each as a quoted phrase). */
+export function ftsMatchExpression(words: SearchWord[]): string {
+  return words.map((w) => `"${w.tokens.join(" ")}"${w.prefix ? "*" : ""}`).join(" ");
+}
+
+/**
+ * Folds text with foldForSearch one character at a time, remembering where
+ * each folded character came from, so matches in folded text map back to the
+ * original wording. Whitespace is kept (as single spaces) so words stay apart.
+ */
+function foldWithOffsets(text: string): { folded: string; origin: number[] } {
+  let folded = "";
+  const origin: number[] = [];
+  let i = 0;
+  for (const ch of text) {
+    const f = /\s/u.test(ch) ? " " : foldForSearch(ch);
+    for (let k = 0; k < f.length; k++) origin.push(i);
+    folded += f;
+    i += ch.length;
+  }
+  origin.push(text.length);
+  return { folded, origin };
+}
+
+/** Spans of the original text (start, end, which word) whose tokens match one of the words. */
+function matchSpans(text: string, words: SearchWord[]): { start: number; end: number; word: number }[] {
+  const { folded, origin } = foldWithOffsets(text);
+  const tokens = [...folded.matchAll(TOKEN)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
+  const spans: { start: number; end: number; word: number }[] = [];
+  for (let t = 0; t < tokens.length; t++) {
+    words.forEach((w, word) => {
+      const n = w.tokens.length;
+      if (t + n > tokens.length) return;
+      const hit = w.tokens.every((q, k) =>
+        k === n - 1 && w.prefix ? tokens[t + k]!.text.startsWith(q) : tokens[t + k]!.text === q,
+      );
+      if (hit) spans.push({ start: origin[tokens[t]!.start]!, end: origin[tokens[t + n - 1]!.end]!, word });
+    });
+  }
+  return spans.sort((a, b) => a.start - b.start || b.end - a.end);
+}
+
+/** True when the text contains at least one of the words (accent- and case-insensitive). */
+export function containsAnyWord(text: string, words: SearchWord[]): boolean {
+  return matchSpans(text, words).length > 0;
+}
+
+const SNIPPET_CHARS = 200;
+const SNIPPET_LEAD = 60;
+
+/**
+ * A short excerpt of `text` in its original wording around the matches, with
+ * every matched word in **bold**. Picks the stretch holding the most distinct
+ * query words. Returns the start of the text when nothing matches.
+ */
+export function snippetOf(text: string, words: SearchWord[]): string {
+  const spans = matchSpans(text, words);
+  let from = 0;
+  if (spans.length > 0) {
+    let best = -1;
+    for (const s of spans) {
+      const inWindow = new Set(spans.filter((o) => o.start >= s.start && o.end <= s.start + SNIPPET_CHARS - SNIPPET_LEAD).map((o) => o.word));
+      if (inWindow.size > best) {
+        best = inWindow.size;
+        from = s.start;
+      }
+    }
+    from = Math.max(0, from - SNIPPET_LEAD);
+  }
+  // Snap to word boundaries.
+  if (from > 0) {
+    const space = text.slice(from).search(/\s/);
+    if (space >= 0 && space < SNIPPET_LEAD) from += space + 1;
+  }
+  let to = Math.min(text.length, from + SNIPPET_CHARS);
+  if (to < text.length) {
+    const lastSpace = text.slice(from, to).search(/\s\S*$/);
+    if (lastSpace > SNIPPET_CHARS / 2) to = from + lastSpace;
+  }
+
+  let out = "";
+  let at = from;
+  for (const s of spans) {
+    if (s.start < at || s.end > to) continue;
+    out += text.slice(at, s.start) + "**" + text.slice(s.start, s.end) + "**";
+    at = s.end;
+  }
+  out += text.slice(at, to);
+  out = out.replace(/\s+/g, " ").trim();
+  return `${from > 0 ? "…" : ""}${out}${to < text.length ? "…" : ""}`;
+}
