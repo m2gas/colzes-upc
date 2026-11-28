@@ -21,7 +21,7 @@ The first release covers ETSEIB: 7,698 Exams across 629 Subjects and 79 Degree P
 
 - **Node.js 22.13 or newer** (`node --version`). Colzes uses Node's built-in SQLite.
 - A **UPC account**, to read Exams. Almost every Exam (7,694 of 7,698 at ETSEIB) is restricted to the UPC community. Searching and listing work without one.
-- **Google Chrome or Microsoft Edge**, for the `colzes login` window.
+- **Google Chrome, Brave or Firefox**, for the `colzes login` window.
 
 ## Install
 
@@ -95,7 +95,9 @@ A browser window opens at UPCommons. Sign in there with your usual UPC account, 
 - The UPC single sign-on cookies aren't kept, so the stored token can't open your UPC email or intranet.
 - The token lasts 30 minutes, and Colzes renews it while the server is running. After a longer break, your agent will tell you to run `npx colzes login` again.
 - A server that is already running picks up a new login or logout without a restart.
-- By default Colzes uses Google Chrome, then Microsoft Edge. To use another Chromium-based browser, set `COLZES_BROWSER` to its executable path.
+- The window opens in **Google Chrome, Brave or Firefox**, whichever you have. If your default browser is one of them, Colzes uses it; otherwise it tries Chrome, then Brave, then Firefox (and Microsoft Edge or Chromium if you have neither). Snap and flatpak installs on Linux work too.
+- It's a separate, empty browser profile, not your everyday one: you won't be signed in to anything there, and your own profile, cookies and open windows aren't touched. You can keep your browser open while you log in.
+- To pick the browser yourself, set `COLZES_BROWSER` to `chrome`, `brave` or `firefox`, or to a browser's executable path (for example `COLZES_BROWSER=firefox npx colzes login`). A path to any other Chromium-based browser works too.
 
 To end the session and delete the token from your computer:
 

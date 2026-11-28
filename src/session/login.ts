@@ -12,7 +12,7 @@ import { deleteSessionToken, readSessionToken, writeSessionToken } from "./token
  * token file; SSO cookies and the browser profile are never kept.
  *
  * The browser sits behind `LoginBrowser`, so everything here is tested with a
- * fake window; `playwright-browser.ts` is the real one.
+ * fake window; `browser/index.ts` is the real one.
  */
 
 /** Opens a fresh, temporary browser for one login. */

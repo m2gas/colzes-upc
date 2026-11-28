@@ -89,8 +89,12 @@ Extending:
   `dsAuthInfo` cookie the UPCommons web app writes; `null` = the student closed
   the window). `runLogin({ stub, browser })` and `runLogout(stub, dataDir)` run
   the commands against the stub; check their effect through `startColzes` on the
-  same `dataDir`. The real Playwright window (`src/session/playwright-browser.ts`)
-  is checked by hand (ticket 07). "Only the token is stored" reads the data
+  same `dataDir`. The real browser drivers (`src/session/browser/`) are
+  checked by hand (ticket 07). Which browser to open is a pure function of a
+  `DetectSystem` and is tested directly with a fake filesystem/env
+  (`test/browser-detection.test.ts`), the one test file that calls an internal
+  function: the choice depends on the machine, not on anything the MCP boundary
+  shows. It never launches a browser. "Only the token is stored" reads the data
   dir's files, the same exception ticket 06 made for the file mode.
 - Exam kinds read from downloaded text (ticket 12): `withExamTexts({ [examId]: lines })`
   in `contents.ts` gives Exams a synthetic PDF with exactly those header lines.
