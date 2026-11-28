@@ -10,6 +10,7 @@ import {
   SEARCH_INDEX,
   SEARCH_INDEX_VERSION,
   SEED_FORMAT,
+  TEXT_KINDS,
 } from "./schema.js";
 import {
   containsAnyWord,
@@ -20,7 +21,7 @@ import {
   snippetOf,
   type SearchWord,
 } from "./search-text.js";
-import { EXAM_KINDS, type ExamKind } from "../seed/title-parser.js";
+import { EXAM_KINDS, examHeader, HEADER_PARSER_VERSION, parseExamHeader, type ExamKind } from "../seed/title-parser.js";
 import { examRowsSql, subjectRowSql } from "./rows.js";
 import type { ExamRecord } from "../seed/exam-record.js";
 
@@ -37,17 +38,57 @@ export interface DegreePlanSummary {
   exam_count: number;
 }
 
-export interface ExamSummary {
-  id: string;
-  title: string;
-  year: number | null;
+/**
+ * Where an Exam's kind came from: its title, the header of its downloaded text
+ * (only when the title names no kind), or neither (`none`: kind `unknown`).
+ */
+export const KIND_SOURCES = ["title", "text", "none"] as const;
+export type KindSource = (typeof KIND_SOURCES)[number];
+
+/** An Exam's kind as the tools report it: the title's, else what its downloaded text says. */
+export interface ExamKindInfo {
   kind: ExamKind;
   sequence: number | null;
   includes_solutions: boolean;
+  kind_source: KindSource;
+}
+
+export interface ExamSummary extends ExamKindInfo {
+  id: string;
+  title: string;
+  year: number | null;
   languages: string[];
   access: "open" | "restricted";
   url: string;
   cached: boolean;
+}
+
+/** What `colzes kind-report` prints: how downloaded Exams' kinds were found. */
+export interface KindReport {
+  exams_indexed: number;
+  /** Every indexed Exam by where its kind comes from now. */
+  kind_sources: Record<KindSource, number>;
+  /** Indexed Exams whose title names no kind. */
+  title_unknown: number;
+  cached: {
+    exams: number;
+    title_unknown: number;
+    /** Of those, classified from the text, per kind. */
+    classified_from_text: Record<Exclude<ExamKind, "unknown">, number>;
+    still_unknown: number;
+    /** Cached Exams whose title names a kind: does the text say the same? */
+    title_known: { agrees: number; disagrees: number; text_silent: number };
+  };
+  /** Every cached Exam, for checking by hand. */
+  exams: {
+    id: string;
+    title: string;
+    title_kind: ExamKind;
+    text_kind: ExamKind;
+    text_sequence: number | null;
+    kind_source: KindSource;
+    header: string;
+  }[];
 }
 
 export interface ExamFilters {
@@ -137,6 +178,21 @@ const MAX_SUBJECT_RESULTS = 50;
 const MAX_SEARCH_RESULTS = 50;
 
 /**
+ * The merged kind columns for an Exam `e` joined to its text-derived kind `t`
+ * (TEXT_KIND_JOIN): the title's kind, sequence and solutions when the title
+ * names a kind, else the text's. Every query that reports or filters by kind
+ * uses this, so list_exams, search_exams, get_exam and kind_counts agree.
+ */
+const MERGED_KIND_COLUMNS = `
+  CASE WHEN e.kind <> 'unknown' THEN e.kind ELSE COALESCE(t.kind, 'unknown') END AS kind,
+  CASE WHEN e.kind <> 'unknown' THEN e.sequence ELSE t.sequence END AS sequence,
+  (e.includes_solutions OR (e.kind = 'unknown' AND COALESCE(t.includes_solutions, 0))) AS includes_solutions,
+  CASE WHEN e.kind <> 'unknown' THEN 'title'
+       WHEN COALESCE(t.kind, 'unknown') <> 'unknown' THEN 'text'
+       ELSE 'none' END AS kind_source`;
+const TEXT_KIND_JOIN = "LEFT JOIN exam_text_kinds t ON t.exam_id = e.id";
+
+/**
  * The local store: SQLite in the per-user data directory. Owns the schema; the
  * rest of Colzes only sees the methods below. Add a method per question a tool
  * needs answered, returning plain tool-shaped data.
@@ -162,9 +218,12 @@ export class Store {
     );
     db.exec(META_TABLE);
     db.exec(CONTENT_TABLES);
+    db.exec(TEXT_KINDS);
     const store = new Store(db, pdfDir);
     store.migrate();
     store.ensureSearchIndex();
+    // Backfill: downloaded Exams whose text hasn't been read for a kind (by this parser version). Offline.
+    store.transaction(() => store.readKindsFromCachedText());
     return store;
   }
 
@@ -187,6 +246,8 @@ export class Store {
     this.transaction(() => {
       this.db.exec(sql);
       this.rebuildSearchIndex();
+      // Cached Exams back in the metadata after a rebuild: their Subject names are known again.
+      this.readKindsFromCachedText();
       this.setMeta("seed_loaded_at", new Date().toISOString());
       this.setMeta("scope_ids", scopeIds);
     });
@@ -212,6 +273,7 @@ export class Store {
         this.indexExamForSearch(r.id);
         added++;
       }
+      if (added) this.readKindsFromCachedText();
     });
     return added;
   }
@@ -316,9 +378,9 @@ export class Store {
 
     const rows = this.db
       .prepare(
-        `SELECT e.id, e.title, e.year, e.kind, e.sequence, e.includes_solutions, e.access, e.uri,
+        `SELECT e.id, e.title, e.year, e.access, e.uri, ${MERGED_KIND_COLUMNS},
                 EXISTS (SELECT 1 FROM exam_contents c WHERE c.exam_id = e.id) AS cached
-           FROM exams e
+           FROM exams e ${TEXT_KIND_JOIN}
           WHERE e.subject_code = :code
             AND (:year_from IS NULL OR e.year >= :year_from)
             AND (:year_to IS NULL OR e.year <= :year_to)
@@ -338,6 +400,7 @@ export class Store {
       kind: ExamKind;
       sequence: number | null;
       includes_solutions: number;
+      kind_source: KindSource;
       access: "open" | "restricted";
       uri: string;
       cached: number;
@@ -360,6 +423,7 @@ export class Store {
         access: r.access,
         url: r.uri,
         cached: Boolean(r.cached),
+        kind_source: r.kind_source,
       }));
 
     return { subject, exams, kind_counts };
@@ -369,6 +433,20 @@ export class Store {
   getExam(id: string): ExamRef | undefined {
     const row = this.db.prepare("SELECT id, title, uri, access FROM exams WHERE id = ?").get(id) as ExamRef | undefined;
     return row ? { ...row } : undefined;
+  }
+
+  /** The Exam's kind as list_exams reports it, or undefined if no Exam has that id. */
+  getExamKind(id: string): ExamKindInfo | undefined {
+    const row = this.db.prepare(`SELECT ${MERGED_KIND_COLUMNS} FROM exams e ${TEXT_KIND_JOIN} WHERE e.id = ?`).get(id) as
+      | { kind: ExamKind; sequence: number | null; includes_solutions: number; kind_source: KindSource }
+      | undefined;
+    if (!row) return undefined;
+    return {
+      kind: row.kind,
+      sequence: row.sequence === null ? null : Number(row.sequence),
+      includes_solutions: Boolean(row.includes_solutions),
+      kind_source: row.kind_source,
+    };
   }
 
   /** The Exam's downloaded text, if it has been read before. */
@@ -395,6 +473,7 @@ export class Store {
         )
         .run(id, content.text, content.textSource, content.pdf.byteLength, new Date().toISOString());
       this.indexExamForSearch(id);
+      this.readKindsFromCachedText(id);
     });
   }
 
@@ -436,11 +515,12 @@ export class Store {
 
     const rows = this.db
       .prepare(
-        `SELECT e.id, e.title, e.year, e.kind, e.sequence, e.includes_solutions, e.access, e.uri,
+        `SELECT e.id, e.title, e.year, e.access, e.uri, ${MERGED_KIND_COLUMNS},
                 s.code AS subject_code, s.name AS subject_name,
                 EXISTS (SELECT 1 FROM exam_contents c WHERE c.exam_id = e.id) AS cached
            FROM exam_search
            JOIN exams e ON e.id = exam_search.exam_id
+           ${TEXT_KIND_JOIN}
            LEFT JOIN subjects s ON s.code = e.subject_code
           WHERE exam_search MATCH :match
             AND (:code IS NULL OR e.subject_code = :code)
@@ -463,6 +543,7 @@ export class Store {
       kind: ExamKind;
       sequence: number | null;
       includes_solutions: number;
+      kind_source: KindSource;
       access: "open" | "restricted";
       uri: string;
       subject_code: string | null;
@@ -491,6 +572,7 @@ export class Store {
         access: r.access,
         url: r.uri,
         cached: Boolean(r.cached),
+        kind_source: r.kind_source,
         subject: r.subject_code === null ? null : { code: r.subject_code, name: r.subject_name ?? "" },
         snippet: snippetOf(inText ? text : r.title, search.words),
         matched_in: [...(inTitle ? (["title"] as const) : []), ...(inText ? (["text"] as const) : [])],
@@ -498,6 +580,110 @@ export class Store {
     });
 
     return { exams, total_matches: matching.length, kind_counts };
+  }
+
+  /**
+   * How downloaded Exams' kinds were found, for the maintainer's
+   * `colzes kind-report`. Reads only the local store.
+   */
+  kindReport(): KindReport {
+    const sources = this.db
+      .prepare(
+        `SELECT kind_source, COUNT(*) AS n, SUM(title_kind = 'unknown') AS title_unknown
+           FROM (SELECT e.kind AS title_kind, ${MERGED_KIND_COLUMNS} FROM exams e ${TEXT_KIND_JOIN})
+          GROUP BY kind_source`,
+      )
+      .all() as { kind_source: KindSource; n: number; title_unknown: number }[];
+    const kind_sources = Object.fromEntries(KIND_SOURCES.map((k) => [k, 0])) as Record<KindSource, number>;
+    let indexed = 0;
+    let titleUnknown = 0;
+    for (const r of sources) {
+      kind_sources[r.kind_source] = Number(r.n);
+      indexed += Number(r.n);
+      titleUnknown += Number(r.title_unknown);
+    }
+
+    const rows = this.db
+      .prepare(
+        `SELECT e.id, e.title, e.kind AS title_kind, COALESCE(t.kind, 'unknown') AS text_kind, t.sequence AS text_sequence,
+                ${MERGED_KIND_COLUMNS}, c.text
+           FROM exam_contents c JOIN exams e ON e.id = c.exam_id ${TEXT_KIND_JOIN}
+          ORDER BY e.subject_code, e.year DESC, e.title, e.id`,
+      )
+      .all() as {
+      id: string;
+      title: string;
+      title_kind: ExamKind;
+      text_kind: ExamKind;
+      text_sequence: number | null;
+      kind_source: KindSource;
+      text: string;
+    }[];
+    const classified = { final: 0, partial: 0, resit: 0, quiz: 0 };
+    const titleKnown = { agrees: 0, disagrees: 0, text_silent: 0 };
+    let cachedTitleUnknown = 0;
+    for (const r of rows) {
+      if (r.title_kind === "unknown") {
+        cachedTitleUnknown++;
+        if (r.text_kind !== "unknown") classified[r.text_kind]++;
+      } else if (r.text_kind === "unknown") titleKnown.text_silent++;
+      else if (r.text_kind === r.title_kind) titleKnown.agrees++;
+      else titleKnown.disagrees++;
+    }
+    const classifiedTotal = Object.values(classified).reduce((a, b) => a + b, 0);
+    return {
+      exams_indexed: indexed,
+      kind_sources,
+      title_unknown: titleUnknown,
+      cached: {
+        exams: rows.length,
+        title_unknown: cachedTitleUnknown,
+        classified_from_text: classified,
+        still_unknown: cachedTitleUnknown - classifiedTotal,
+        title_known: titleKnown,
+      },
+      exams: rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        title_kind: r.title_kind,
+        text_kind: r.text_kind,
+        text_sequence: r.text_sequence === null ? null : Number(r.text_sequence),
+        kind_source: r.kind_source,
+        header: examHeader(r.text),
+      })),
+    };
+  }
+
+  /**
+   * Reads the kind from downloaded text with parseExamHeader: for one Exam
+   * (just downloaded), or for every cached Exam not yet read by this parser
+   * version (the backfill). Only Exams in the metadata are read, so the
+   * Subject's name is known. Purely local. Call inside a transaction.
+   */
+  private readKindsFromCachedText(examId?: string): void {
+    const rows = this.db
+      .prepare(
+        `SELECT c.exam_id, c.text, s.name AS subject_name
+           FROM exam_contents c
+           JOIN exams e ON e.id = c.exam_id
+           LEFT JOIN subjects s ON s.code = e.subject_code
+           LEFT JOIN exam_text_kinds t ON t.exam_id = c.exam_id
+          WHERE ${examId === undefined ? "t.exam_id IS NULL OR t.parser_version <> :version" : "c.exam_id = :id"}`,
+      )
+      .all(examId === undefined ? { version: HEADER_PARSER_VERSION } : { id: examId }) as {
+      exam_id: string;
+      text: string;
+      subject_name: string | null;
+    }[];
+    const upsert = this.db.prepare(
+      `INSERT INTO exam_text_kinds(exam_id, kind, sequence, includes_solutions, parser_version) VALUES(?, ?, ?, ?, ?)
+       ON CONFLICT(exam_id) DO UPDATE SET kind = excluded.kind, sequence = excluded.sequence,
+         includes_solutions = excluded.includes_solutions, parser_version = excluded.parser_version`,
+    );
+    for (const r of rows) {
+      const parsed = parseExamHeader(r.text, r.subject_name);
+      upsert.run(r.exam_id, parsed.kind, parsed.sequence, parsed.includesSolutions ? 1 : 0, HEADER_PARSER_VERSION);
+    }
   }
 
   /** Creates the search index if this store has none (or an outdated one) and fills it. */

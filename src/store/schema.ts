@@ -78,6 +78,25 @@ CREATE TABLE IF NOT EXISTS exam_contents (
 `;
 
 /**
+ * What each downloaded Exam's text says about its kind (ticket 12), read by
+ * parseExamHeader from `exam_contents`. Like that table, not a metadata table:
+ * it survives SCHEMA_VERSION bumps, and has no foreign key to `exams`. Every
+ * cached Exam gets a row, `unknown` included, so each text is read once;
+ * `parser_version` (HEADER_PARSER_VERSION) marks rows to re-read when the rules
+ * change. The kind tools report merges it with `exams.kind`: the title wins.
+ */
+export const TEXT_KINDS_TABLE = "exam_text_kinds";
+export const TEXT_KINDS = `
+CREATE TABLE IF NOT EXISTS ${TEXT_KINDS_TABLE} (
+  exam_id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('final', 'partial', 'resit', 'quiz', 'unknown')),
+  sequence INTEGER,
+  includes_solutions INTEGER NOT NULL,
+  parser_version INTEGER NOT NULL
+);
+`;
+
+/**
  * Full-text index of Exam titles and cached text (ticket 08), FTS5. Not a
  * metadata table either: it is derived from `exams` and `exam_contents`, and the
  * store rebuilds it whenever those change wholesale (seed load, metadata

@@ -64,6 +64,9 @@ describe("practice_exam prompt", () => {
     expect(text).toMatch(/search_exams[^\n]*sync_subject/);
     expect(text).toMatch(/kind_counts/);
     expect(text).toMatch(/unknown/);
+    // Kinds come from the title, then the downloaded text; syncing a Subject classifies more of them.
+    expect(text).toMatch(/kind_source/);
+    expect(text).toMatch(/kind[^\n]*sync_subject/);
     expect(text).toMatch(/colzes login/);
   });
 

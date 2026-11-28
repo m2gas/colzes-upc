@@ -9,6 +9,7 @@ import { buildSeed } from "./seed/build.js";
 import { login, loginPageFor, logout } from "./session/login.js";
 import { playwrightLoginBrowser } from "./session/playwright-browser.js";
 import { Session } from "./session/session.js";
+import { Store, type KindReport } from "./store/store.js";
 import { createHttpUpcommonsClient, DEFAULT_UPCOMMONS_API } from "./upcommons/client.js";
 
 const log = (line: string) => process.stderr.write(`[colzes] ${line}\n`);
@@ -20,6 +21,10 @@ const USAGE = `Usage:
   colzes logout          End the UPCommons session and delete the stored token.
   colzes build-seed [--config <scope.json>] [--out <seed.sql>]
                          Maintainer: harvest Exam metadata from UPCommons into a SQL seed.
+  colzes kind-report [--headers] [--json]
+                         Maintainer: how the Exams downloaded on this machine got their kind
+                         (title, downloaded text, or none). Reads only the local data folder;
+                         --headers also prints each Exam's header as Colzes read it.
 
 Environment:
   COLZES_DATA_DIR        Per-user data folder (default: your OS's standard one).
@@ -35,6 +40,7 @@ export async function main(argv: string[]): Promise<void> {
     if (command === "build-seed") return await buildSeedCommand(rest);
     if (command === "login") return await loginCommand();
     if (command === "logout") return await logoutCommand();
+    if (command === "kind-report") return kindReportCommand(rest);
     if (command === "help" || command === "--help" || command === "-h") {
       process.stdout.write(USAGE + "\n");
       return;
@@ -112,4 +118,41 @@ async function logoutCommand(): Promise<void> {
       "It stops working by itself within 30 minutes.",
   );
   process.exitCode = 1;
+}
+
+/** Offline: opens the local store (which also backfills text-derived kinds) and reports. No UPCommons requests. */
+function kindReportCommand(args: string[]): void {
+  const { values } = parseArgs({ args, options: { headers: { type: "boolean" }, json: { type: "boolean" } } });
+  const store = Store.open(defaultDataDir());
+  try {
+    const report = store.kindReport();
+    process.stdout.write(values.json ? JSON.stringify(report, null, 2) + "\n" : formatKindReport(report, Boolean(values.headers)));
+  } finally {
+    store.close();
+  }
+}
+
+function formatKindReport(r: KindReport, headers: boolean): string {
+  const pct = (n: number, of: number) => (of ? `${((100 * n) / of).toFixed(1)}%` : "-");
+  const c = r.cached;
+  const classified = Object.values(c.classified_from_text).reduce((a, b) => a + b, 0);
+  const lines = [
+    `Indexed Exams: ${r.exams_indexed}. Kind from the title: ${r.kind_sources.title}; ` +
+      `from downloaded text: ${r.kind_sources.text}; unknown: ${r.kind_sources.none} (${pct(r.kind_sources.none, r.exams_indexed)}).`,
+    `Title names no kind: ${r.title_unknown} (${pct(r.title_unknown, r.exams_indexed)}).`,
+    "",
+    `Downloaded Exams: ${c.exams}.`,
+    `  Title names no kind: ${c.title_unknown}. Classified from the text: ${classified} (${pct(classified, c.title_unknown)}) ` +
+      `= ${Object.entries(c.classified_from_text).map(([k, n]) => `${k} ${n}`).join(", ")}; still unknown: ${c.still_unknown}.`,
+    `  Title names a kind: ${c.exams - c.title_unknown}. The text agrees: ${c.title_known.agrees}, ` +
+      `disagrees: ${c.title_known.disagrees} (the title wins), says nothing: ${c.title_known.text_silent}.`,
+  ];
+  if (headers) {
+    for (const e of r.exams) {
+      const seq = e.text_sequence === null ? "" : ` ${e.text_sequence}`;
+      lines.push("", `${e.title}  [title: ${e.title_kind}, text: ${e.text_kind}${seq} → ${e.kind_source}]  ${e.id}`);
+      lines.push(...e.header.split("\n").map((l) => `  | ${l}`));
+    }
+  }
+  return lines.join("\n") + "\n";
 }

@@ -92,6 +92,12 @@ Extending:
   same `dataDir`. The real Playwright window (`src/session/playwright-browser.ts`)
   is checked by hand (ticket 07). "Only the token is stored" reads the data
   dir's files, the same exception ticket 06 made for the file mode.
+- Exam kinds read from downloaded text (ticket 12): `withExamTexts({ [examId]: lines })`
+  in `contents.ts` gives Exams a synthetic PDF with exactly those header lines.
+  `simulateStoreBeforeTextKinds(dataDir)` makes a store look like one from
+  before the feature (text cached, no kinds read from it), to test the offline
+  backfill on start. Like `simulateOlderStore`, it's a `support/` helper that
+  touches internals.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - Every start runs the incremental top-up (one or more `discover` requests with
   `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and

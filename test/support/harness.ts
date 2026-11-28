@@ -20,7 +20,7 @@ import {
 } from "../../src/session/login.js";
 import { Session } from "../../src/session/session.js";
 import { writeSessionToken } from "../../src/session/token-file.js";
-import { SCHEMA_VERSION } from "../../src/store/schema.js";
+import { SCHEMA_VERSION, TEXT_KINDS_TABLE } from "../../src/store/schema.js";
 import { STORE_FILE } from "../../src/store/store.js";
 import { createHttpUpcommonsClient, type HttpUpcommonsClientOptions } from "../../src/upcommons/client.js";
 import { SCOPES } from "../fixtures/upcommons/index.js";
@@ -156,6 +156,21 @@ export function simulateOlderStore(dataDir: string): void {
   const db = new DatabaseSync(join(dataDir, STORE_FILE));
   try {
     db.exec(`PRAGMA user_version = ${SCHEMA_VERSION - 1}`);
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Makes the store in `dataDir` look like one written before Colzes read kinds
+ * from downloaded text (ticket 12): its cached Exams keep their text, but none
+ * has a text-derived kind. Touches store internals like `simulateOlderStore`;
+ * call it between runs, never while a Colzes on that `dataDir` is open.
+ */
+export function simulateStoreBeforeTextKinds(dataDir: string): void {
+  const db = new DatabaseSync(join(dataDir, STORE_FILE));
+  try {
+    db.exec(`DROP TABLE IF EXISTS ${TEXT_KINDS_TABLE}`);
   } finally {
     db.close();
   }

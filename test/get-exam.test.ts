@@ -40,6 +40,10 @@ describe("get_exam", () => {
       upcommons_link: expect.stringMatching(/^https:\/\/hdl\.handle\.net\/2117\/\d+$/),
       text: UPCOMMONS_TEXT,
       text_source: "upcommons",
+      kind: "final",
+      sequence: null,
+      includes_solutions: false,
+      kind_source: "title",
       pdf_resource_uri: `colzes://exams/${OPEN_WITH_TEXT}/pdf`,
       pdf_size_bytes: servedPdf(OPEN_WITH_TEXT).length,
     });
