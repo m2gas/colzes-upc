@@ -44,3 +44,9 @@ npx colzes kind-report --headers
 
 Report the "Classified from the text" line, and spot-check the `--headers` output for wrong kinds. Keep the headers private, since they come from restricted Exams. From a checkout, use `node dist/cli.js kind-report`.
 
+
+**Measured on real restricted Exams (2026-11-28, maintainer logged in):** `sync_subject` 240EI011 (57) and 240171 (45). 102 were downloaded, 0 failed. `kind-report` was run without `--headers`, so only counts were read.
+- 240EI011: unknown 33 → 11. Text classified 22 of 33 kindless (66.7%). Kind-named: text agrees 24/24.
+- 240171: unknown 33 → 14. Text classified 19 of 33 kindless (57.6%).
+- Combined: 41 of 66 kindless classified (62.1%): final 22, partial 15, resit 4. Kind-named: 31 agree, 1 disagrees (the title wins), 4 silent.
+- ETSEIB index: unknown 5,778 → 5,737 after these two Subjects.

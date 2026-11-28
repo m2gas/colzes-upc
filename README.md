@@ -149,13 +149,22 @@ The text step is deliberately conservative, because a wrong kind is worse than `
 | | Exams | Unknown kind |
 | --- | --- | --- |
 | Title only (the seed, all of ETSEIB) | 7,698 | 5,778 (75.1%) |
+| CONTROL DE PROCESSOS (240EI011), title only → after download | 57 | 33 (57.9%) → 11 (19.3%) |
+| TERMOTÈCNIA (240171), title only → after download | 45 | 33 (73.3%) → 14 (31.1%) |
+| Both Subjects, title only → after download | 102 | 66 (64.7%) → 25 (24.5%) |
 
 Measured for the text step, without logging in:
 
 - **Real headers:** all 4 open-access ETSEIB Exams, downloaded through Colzes' normal throttled client. All 4 already have a kind from their title, so they can't show any gain. They do show how real headers read. 2 agree with the title ("EXAMEN FINAL", and "Midterm exam" for a Partial). 1 says nothing ("EXAMEN DE LABORATORI"). 1 contradicts its title: the header says "REAVALUACIÓ 1a PART" under a title that says "Examen final", and the title wins.
 - **Synthetic headers from every real title:** each of the 7,698 seed titles was put into a header laid out like those 4 real ones, followed by a problem full of misleading words ("velocitat final", "volum de control", "pressions parcials", "com a l'examen final"). For the 1,920 titles that name a kind, the header step finds the same kind and number in 1,908 (99.4%). The other 12 stay `unknown` on purpose: two kinds in one title ("Examen parcial_Quiz"), a bare "Control", "recuperació parcial", "3 Control", and the typo "Exame Final". None got a different kind. For the 5,778 titles with no kind, **0** were given one, so the problem text never leaked in.
 
-**Not measured yet: how many of the 5,778 unknowns the text step actually classifies.** Answering that means reading the headers of real restricted Exams, which needs a UPC login. A synthetic header built from a title with no kind has no kind either, so the synthetic test can't answer it. Old Exams that were scanned have no text, and they will stay `unknown`. To measure it, see [Measuring kind classification](#measuring-kind-classification-maintainers).
+**Measured on real restricted Exams (2026-11-28).** The maintainer logged in, ran `sync_subject` on two Subjects (102 Exams, all downloaded, none failed), then ran `colzes kind-report`. Only counts were read: no Exam text left the machine.
+
+- **Titles with no kind: 41 of 66 classified from the text (62.1%):** 22 Finals, 15 Partials and 4 Resits. The other 25 stay `unknown`, because their header names no kind or they are scans with no text.
+- **Titles that do name a kind** (the accuracy check): 31 of 36 headers agree with the title, 4 say nothing, and 1 disagrees, in which case the title wins. No contradiction was ever turned into a wrong kind.
+- **All of ETSEIB after downloading only these two Subjects:** `unknown` goes from 5,778 to 5,737. Every Subject that students sync gets classified the same way, offline, with no LLM.
+
+How many of all 5,778 unknowns this fixes depends on each Subject's headers. Old scanned Exams have no text and stay `unknown`. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
 
 ## The Practice Exam prompt
 
