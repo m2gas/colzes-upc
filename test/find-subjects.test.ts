@@ -24,17 +24,17 @@ describe("find_subjects", () => {
     const colzes = await colzesWithEtseibSeed();
     const { subjects } = await colzes.callTool("find_subjects", { query: "240016" });
     expect(subjects).toEqual([
-      { code: "240016", name: "FÍSICA I", degree_plans: [GETI_2022], schools: [ETSEIB], exam_count: 8 },
+      { code: "240016", name: "FÍSICA I", degree_plans: [GETI_2022], schools: [ETSEIB], exam_count: 8, match: "code" },
     ]);
   });
 
-  it("finds Subjects by part of their name, ignoring case", async () => {
+  it("finds Subjects by part of their name, ignoring case, closest name first", async () => {
     const colzes = await colzesWithEtseibSeed();
     const { subjects } = await colzes.callTool("find_subjects", { query: "física" });
     expect(subjects.map((s: { code: string; name: string }) => `${s.name} - ${s.code}`)).toEqual([
-      "FÍSICA DE FLUIDS - 230487",
       "FÍSICA I - 240016",
       "FÍSICA II - 240026",
+      "FÍSICA DE FLUIDS - 230487",
     ]);
   });
 
@@ -58,6 +58,7 @@ describe("find_subjects", () => {
           "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
         ],
         exam_count: 6,
+        match: "code",
       },
     ]);
   });

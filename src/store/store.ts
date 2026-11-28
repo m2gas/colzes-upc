@@ -23,6 +23,7 @@ import {
 } from "./search-text.js";
 import { EXAM_KINDS, examHeader, HEADER_PARSER_VERSION, parseExamHeader, type ExamKind } from "../seed/title-parser.js";
 import { examRowsSql, subjectRowSql } from "./rows.js";
+import { rankSubjects, type SubjectMatch } from "./subject-match.js";
 import type { ExamRecord } from "../seed/exam-record.js";
 import { ensureDataDir, ensurePrivateDir, ensurePrivateFile, PDF_DIR, STORE_FILE, tightenDataDirEntries, writePrivateFile } from "../private-files.js";
 
@@ -32,6 +33,7 @@ export interface SubjectSummary {
   degree_plans: string[];
   schools: string[];
   exam_count: number;
+  match: SubjectMatch;
 }
 
 export interface DegreePlanSummary {
@@ -310,29 +312,31 @@ export class Store {
   }
 
   /**
-   * Subjects whose code equals the query, whose acronym is the query, or whose
-   * name contains it (case- and accent-insensitive). Optionally only Subjects
-   * with Exams tagged with a matching School / Degree Plan (by acronym or name
-   * fragment). Exact code first, then acronym matches, then by name; Subjects
-   * sharing a name under different codes stay separate.
+   * Subjects matching the query by code, name, acronym, word starts, fragment
+   * or (as a fallback) typo-tolerant words; see `rankSubjects` for the tiers
+   * and their order. Optionally only Subjects with Exams tagged with a matching
+   * School / Degree Plan (by acronym or name fragment). Subjects sharing a name
+   * under different codes stay separate.
    */
   findSubjects({ query, school, degreePlan }: { query: string; school?: string; degreePlan?: string }): SubjectSummary[] {
-    const rows = this.db
+    // Prefilter in SQL (Subjects with Exams, School / Degree Plan filters), rank names in JS,
+    // and count Exams only for the Subjects that matched.
+    const candidates = this.db
       .prepare(
-        `SELECT s.code, s.name, COUNT(e.id) AS exam_count
-           FROM subjects s JOIN exams e ON e.subject_code = s.code
-          WHERE (s.code = ?1 COLLATE NOCASE OR colzes_match(s.name, ?1) > 0)
-            AND (?2 IS NULL OR EXISTS (
+        `SELECT s.code, s.name FROM subjects s
+          WHERE EXISTS (SELECT 1 FROM exams e WHERE e.subject_code = s.code)
+            AND (?1 IS NULL OR EXISTS (
                   SELECT 1 FROM exam_schools xs JOIN exams xe ON xe.id = xs.exam_id
-                   WHERE xe.subject_code = s.code AND colzes_match(xs.school, ?2) > 0))
-            AND (?3 IS NULL OR EXISTS (
+                   WHERE xe.subject_code = s.code AND colzes_match(xs.school, ?1) > 0))
+            AND (?2 IS NULL OR EXISTS (
                   SELECT 1 FROM exam_degree_plans xd JOIN exams xe ON xe.id = xd.exam_id
-                   WHERE xe.subject_code = s.code AND colzes_match(xd.degree_plan, ?3) > 0))
-          GROUP BY s.code
-          ORDER BY (s.code = ?1 COLLATE NOCASE) DESC, colzes_match(s.name, ?1) DESC, s.name, s.code
-          LIMIT ${MAX_SUBJECT_RESULTS}`,
+                   WHERE xe.subject_code = s.code AND colzes_match(xd.degree_plan, ?2) > 0))`,
       )
-      .all(query.trim(), blankToNull(school), blankToNull(degreePlan)) as { code: string; name: string; exam_count: number }[];
+      .all(blankToNull(school), blankToNull(degreePlan)) as { code: string; name: string }[];
+    const count = this.db.prepare("SELECT COUNT(*) AS n FROM exams WHERE subject_code = ?");
+    const rows = rankSubjects(candidates, query, MAX_SUBJECT_RESULTS, (code) =>
+      Number((count.get(code) as { n: number }).n),
+    );
 
     const plans = this.db.prepare(
       `SELECT DISTINCT d.degree_plan AS v FROM exam_degree_plans d JOIN exams e ON e.id = d.exam_id
@@ -349,7 +353,8 @@ export class Store {
       name: r.name,
       degree_plans: column(plans, r.code),
       schools: column(schools, r.code),
-      exam_count: Number(r.exam_count),
+      exam_count: r.exam_count,
+      match: r.match,
     }));
   }
 

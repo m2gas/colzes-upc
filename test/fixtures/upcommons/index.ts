@@ -26,3 +26,13 @@ export function recordedExams(): StubExam[] {
 export function titleVariantExams(): StubExam[] {
   return JSON.parse(readFileSync(new URL("./title-variants.json", import.meta.url), "utf8")) as StubExam[];
 }
+
+/** Real Subjects with near-identical names, rebuilt from the committed seed (see README.md); not served unless a test asks. */
+export function similarNameExams(): StubExam[] {
+  return JSON.parse(readFileSync(new URL("./similar-names.json", import.meta.url), "utf8")) as StubExam[];
+}
+
+/** Real ELECTROTÈCNIA Exams filed under older codes (240053, 23702); see README.md. */
+export function olderElectrotecniaExams(): StubExam[] {
+  return JSON.parse(readFileSync(new URL("./electrotecnia-older-plans.json", import.meta.url), "utf8")) as StubExam[];
+}
