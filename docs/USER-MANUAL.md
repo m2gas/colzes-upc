@@ -11,7 +11,7 @@ Every command, tool name, argument and message below was checked against the sou
 **Contents**
 
 1. [Setup](#1-setup)
-2. [Features](#2-features), F1 to F18
+2. [Features](#2-features), F1 to F19
 3. [Troubleshooting](#3-troubleshooting)
 4. [Report back](#report-back)
 5. [Known issues found while writing](#known-issues-found-while-writing)
@@ -57,7 +57,7 @@ cz() {
     -e COLZES_UPCOMMONS_URL="${COLZES_UPCOMMONS_URL:-https://upcommons.upc.edu/server/api}" \
     node "$COLZES_REPO/dist/cli.js" "$@" 2>/dev/null | tee -a "$COLZES_LOG"
 }
-cz --method tools/list | grep '"name"'      # 8 tools
+cz --method tools/list | grep '"name"'      # 9 tools
 ```
 
 Two traps, both found while writing this manual (see [Known issues](#known-issues-found-while-writing)):
@@ -74,7 +74,7 @@ claude mcp add colzes-dev -e COLZES_DATA_DIR="$COLZES_DATA_DIR" -- node "$COLZES
 claude mcp list                    # colzes-dev: node …/dist/cli.js - ✓ Connected
 ```
 
-Add `-s user` to have it in every project. Start a new `claude` session after any change: the server starts with the session. In the session, `/mcp` shows `colzes-dev` with its 7 tools and the `practice_exam` prompt. Tools show up to the agent as `mcp__colzes-dev__<tool>`.
+Add `-s user` to have it in every project. Start a new `claude` session after any change: the server starts with the session. In the session, `/mcp` shows `colzes-dev` with its 9 tools and the `practice_exam` prompt. Tools show up to the agent as `mcp__colzes-dev__<tool>`.
 
 If you already have a `colzes` server registered (for example the `npx -y colzes` one from the README), remove it or disable it while testing, so the agent doesn't mix them up.
 
@@ -110,7 +110,7 @@ claude mcp add colzes-dev -- node "$COLZES_REPO/dist/cli.js"     # no -e: uses ~
 
 In Claude Desktop, delete the `"env"` entry (or the whole `colzes-dev` block) and restart. To remove the throwaway data, run `node dist/cli.js logout` with `COLZES_DATA_DIR="$HOME/colzes-try"` first, then `rm -rf "$HOME/colzes-try" "$COLZES_LOG"`.
 
-- [ ] Claude Code: `colzes-dev` connected, 8 tools and 1 prompt in `/mcp`.
+- [ ] Claude Code: `colzes-dev` connected, 9 tools and 1 prompt in `/mcp`.
 - [ ] Claude Desktop: `colzes-dev` listed with its tools (skip if you don't use Desktop).
 
 ---
@@ -158,7 +158,7 @@ Each feature says what it's for, what to do, and what you should see. "Ask the a
 
 - [ ] F2 passes.
 
-### F3. `status` (`index` and `session`)
+### F3. `status` (`index`, `session` and `default`)
 
 **For:** the agent can tell how fresh the index is, how much is downloaded, and whether you're logged in, before relying on recent Exams or reading restricted ones.
 
@@ -180,7 +180,8 @@ Each feature says what it's for, what to do, and what you should see. "Ask the a
     "logged_in": false,
     "expires_at": null,
     "message": "Not logged in to UPCommons. Ask the student to run `colzes login` in a terminal, then try again."
-  }
+  },
+  "default": { "state": "unset", "school": null, "degree_plan": null, "message": "No default School and Degree Plan in use yet. …" }
 }
 ```
 
@@ -191,6 +192,8 @@ After F8, `session` is `{ "logged_in": true, "expires_at": "<about 30 minutes af
 ### F4. `find_subjects`
 
 **For:** you find your Subject the way you'd name it: official code, part of the name with or without accents, Roman or Arabic numerals, an acronym, or with a typo. School and Degree Plan filters narrow it down. Each result has `code`, `name`, `degree_plans`, `schools`, `exam_count` and `match`, which says how sure the match is, best first: `code`, `name`, `acronym`, `prefix`, `words`, `fragment`, `fuzzy`. Results come in that order, then by how much of the name the query covers, then by Exam count. Typo-tolerant (`fuzzy`) matches appear only when the other kinds found fewer than 5 Subjects, and at most 10 of them. When the index has no match, or only `fuzzy` ones, Colzes asks UPCommons for the query across every School (ticket 14): Subjects it finds there whose name or code matches are added to the index and come back as `match: "live"`, with a `note`. Expected values for the live rows were measured against real UPCommons on 2026-11-28.
+
+**These rows are measured without a default School and Degree Plan (F19).** If the agent has already stored one, first tell it "clear my Colzes default". While none was ever stored, each result also has a `default` whose note tells the agent about `set_default`.
 
 Ask the agent each of these, or run the `cz` line:
 
@@ -630,6 +633,33 @@ Run these at the end, on the throwaway dir, after you've logged in at least once
 - [ ] F18c: files only in the data dir, no temp profile left, dirs `drwx------` and files `-rw-------`.
 - [ ] F18d: network connections only to UPCommons.
 
+### F19. The default School and Degree Plan
+
+**For:** after the first use, the agent no longer asks for your School or degree, and an ambiguous name means your Subject. Expected values were measured on the shipped seed with UPCommons at a dead port (2026-11-28).
+
+**Reset first.** Only a data dir that never had a default counts as a first use: clearing means "don't ask me". Use a new throwaway dir: quit the client, set `COLZES_DATA_DIR` to a new folder in your shell and your client's config, and start again.
+
+| Ask the agent | Tool call | Expected |
+| --- | --- | --- |
+| "List the Exams of TERMOTÈCNIA 240171." | `find_subjects` (maybe), `list_exams`, `set_default { subject_code: "240171", … }` | The Subject has 2 Schools and 3 Degree Plans, so the agent asks you **once** which are yours. With only `subject_code`, `set_default` answers `saved: false` with those options. |
+| Answer "ETSEIB, GETI 2022." | `set_default { school: "ETSEIB", degree_plan: "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)" }` | `saved: true`. The agent tells you the default. (`degree_plan: "GETI"` alone gives `saved: false` and both plans.) |
+| In a **new session** (or another client on the same data dir): "Find termotecnia." | `find_subjects { query: "termotecnia" }` | Only `240171`, `default.applied: true`, and a note that others match outside it. No question. |
+| "Find fisica i." | `find_subjects { query: "fisica i" }` | Only `240016`, instead of 32 Subjects. |
+| "Find fisica i in every School." | `find_subjects { query: "fisica i", use_default: false }` | The 32 Subjects, no `default`. |
+| "Find fisica i at FIB." | `find_subjects { query: "fisica i", school: "FIB" }` | 4 FIB Subjects, first `230452 FÍSICA I`. The default isn't changed. |
+| "Find EDA." | `find_subjects { query: "EDA" }` | 3 Subjects from other Schools, first `12091 ESTRUCTURA DE DADES I ALGORISMES`, `default.applied: false`, note "…Subjects from every School". |
+| "Find 270204." | `find_subjects { query: "270204" }` | The FIB Subject, `applied: false`, note "exact code". The default isn't changed. |
+| "Which Degree Plans are there?" | `list_degree_plans {}` | 77, with a note that they are your default School's. |
+| "What's my default in Colzes?" | `status` | `default.state: "set"` with both full names. |
+| Pick `practice_exam` for "termotecnia" | prompt, `find_subjects` | No question about School, degree or older plans' codes. |
+| `node dist/cli.js logout`, then "What's my default?" | `status` | Still set. |
+| "Change my default to FIB, Grau en Ciència i Enginyeria de Dades Pla 2017." | `set_default` with both names | `saved: true`, the new names. |
+| "Clear my Colzes default." | `set_default { clear: true }` | `status` says `state: "cleared"`. "Find fisica i." gives 32 again, and the agent no longer asks for a default. |
+
+Terminal form: `cz --method tools/call --tool-name set_default --tool-arg 'subject_code="240171"'`.
+
+- [ ] F19 passes: asked once, applied with no question in a new session, never hides another School's Subject, changed and cleared on request, kept after logout.
+
 ---
 
 ## 3. Troubleshooting
@@ -655,6 +685,8 @@ Messages from the CLI start with `[colzes]` and go to stderr. Tool errors come b
 | Tool | Message | Meaning and fix |
 | --- | --- | --- |
 | `find_subjects` | `{ "subjects": [] }` | No match. Try fewer words, the code, or no filters. |
+| `set_default` | `saved: false` | Nothing was stored. `message` says why: an unclear or unknown name (pick from the options), a School and Degree Plan with no Exam in common, or a default already there (pass both names to change it). |
+| `find_subjects`, `status` | `The stored default "<name>" … is no longer in the index and is ignored.` | The index was rebuilt without that name. Ask the agent to set the default again. |
 | `list_exams`, `search_exams`, `sync_subject` | `No Subject with code "<x>". Use find_subjects to look up its code.` | Wrong code. Get it from `find_subjects`. |
 | `list_exams`, `search_exams` | empty `exams` with a `language` filter | Use `cat`, `spa` or `eng` (or an alias like `castellà`, `english`). Unknown spellings such as `castellano` silently match nothing. |
 | `search_exams` | `The query needs at least one word (letters or digits).` | The query was only punctuation. |
@@ -738,6 +770,8 @@ F17  offline ............................ :
        top_up failed message / cached read / uncached error:
 F18  privacy ............................ :
        eyJ count = <n> / session.json keys + mode / data dir + pdf modes = <…> / connections = <…>
+F19  default School and Degree Plan ..... :
+       asked once / next use no question / other School found / change + clear:
 
 Anything else:
 ```

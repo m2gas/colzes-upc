@@ -28,7 +28,7 @@ const countOf = (answer: string | undefined): number => {
 };
 
 /** The "practice_exam" prompt (ADR 0002): guides the agent to compose a Practice Exam from Colzes' Exams. */
-export const registerPracticeExam: RegisterPrompt = (server) => {
+export const registerPracticeExam: RegisterPrompt = (server, { store }) => {
   server.registerPrompt(
     "practice_exam",
     {
@@ -66,6 +66,7 @@ export const registerPracticeExam: RegisterPrompt = (server) => {
               solutions: wantsSolutions(solutions),
               format: formatOf(format),
               count: countOf(count),
+              studentDefault: store.studentDefault(),
             }),
           },
         },

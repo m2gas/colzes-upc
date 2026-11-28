@@ -83,6 +83,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
     {
       instructions:
         "Colzes finds UPC past Exams published in UPCommons. Start with find_subjects to get a Subject's code. " +
+        "It remembers the student's School and Degree Plan after the first use (set_default). " +
         "Colzes is unofficial and not affiliated with UPC.",
     },
   );

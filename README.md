@@ -115,14 +115,25 @@ These are the tools Colzes gives your agent. You don't call them yourself; just 
 
 | Tool | What it does |
 | --- | --- |
-| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan. When nothing (or only a typo guess) matches in the index, it asks UPCommons and adds what it finds there (`live`); see below. |
-| `list_degree_plans` | Lists the Degree Plans with their number of Exams, so the agent can match "GETI 2022" to the right one. |
+| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan; without a filter, your [default](#your-default-school-and-degree-plan) applies. When nothing (or only a typo guess) matches in the index, it asks UPCommons and adds what it finds there (`live`); see below. |
+| `list_degree_plans` | Lists the Degree Plans with their number of Exams, so the agent can match "GETI 2022" to the right one. Only your default School's, once you have one, unless the agent asks for others. |
 | `list_exams` | Lists a Subject's Exams with year, kind, Partial number, language, whether solutions are included, access (open or restricted), whether it's downloaded, and a UPCommons link. You can filter by years, kind and language. |
 | `search_exams` | Keyword search over Exam titles and the text of the Exams you've downloaded. The agent searches in Catalan, Spanish and English. |
 | `get_exam` | Reads an Exam: downloads it the first time, then serves it from your computer. Returns the text and a link to the original PDF. |
 | `sync_subject` | Downloads every Exam of one Subject, so you can search all of it offline. PDFs are fetched when you open them. |
 | `save_practice_exam` | Lays out a Practice Exam your agent composed as an HTML page, saves it and opens it in your browser. It never overwrites a file. |
-| `status` | Whether you're logged in and until when, how fresh the index is, and how many Exams are indexed and downloaded. |
+| `set_default` | Remembers, changes or clears your default School and Degree Plan. |
+| `status` | Your default School and Degree Plan, whether you're logged in and until when, how fresh the index is, and how many Exams are indexed and downloaded. |
+
+### Your default School and Degree Plan
+
+Colzes remembers your School and Degree Plan, so your agent doesn't keep asking for them and "Física I" means yours.
+
+**When it's set:** on first use, if your School and Degree Plan are clear from the Subject you choose or from what you say. Many Subjects belong to several degrees; in that case the agent asks you once. Searching alone never sets it.
+
+- **To change or clear it**, tell your agent: "change my default to FIB, Grau en Enginyeria Informàtica (Pla 2010)", or "clear my default School and degree". Choosing a Subject from another School later doesn't change it. After you clear it, the agent doesn't ask again until you set a new one. Ask for Colzes' `status` to see it.
+- **It never hides other Schools.** If nothing matches well in your degree, Colzes searches every School and says so. An exact Subject code always works, and when other Subjects also match, the result says so. Name another School or degree ("Física I at FIB"), or ask for every School, and that wins for that search only.
+- It's kept in your [data folder](#where-your-data-lives), shared by all your agents there, and survives updates and `colzes logout`. It's never sent to UPCommons. If an update's index no longer has one of the names, Colzes ignores that name and says so.
 
 ### Subjects missing from the index
 
@@ -207,7 +218,7 @@ The prompt guides your agent through finding the Subject, picking and reading Ex
 
 ### Where your data lives
 
-Your index, downloaded Exams and session token live in one folder:
+Your index, downloaded Exams, default School and Degree Plan, and session token live in one folder:
 
 | OS | Folder |
 | --- | --- |
