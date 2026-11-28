@@ -1,8 +1,25 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { CONTENT_TABLES, META_TABLE, METADATA_TABLE_NAMES, METADATA_TABLES, SCHEMA_VERSION, SEED_FORMAT } from "./schema.js";
-import { foldForSearch, matchName, NameMatch } from "./search-text.js";
+import {
+  CONTENT_TABLES,
+  META_TABLE,
+  METADATA_TABLE_NAMES,
+  METADATA_TABLES,
+  SCHEMA_VERSION,
+  SEARCH_INDEX,
+  SEARCH_INDEX_VERSION,
+  SEED_FORMAT,
+} from "./schema.js";
+import {
+  containsAnyWord,
+  foldForSearch,
+  ftsMatchExpression,
+  matchName,
+  NameMatch,
+  snippetOf,
+  type SearchWord,
+} from "./search-text.js";
 import { EXAM_KINDS, type ExamKind } from "../seed/title-parser.js";
 import { examRowsSql, subjectRowSql } from "./rows.js";
 import type { ExamRecord } from "../seed/exam-record.js";
@@ -46,6 +63,27 @@ export interface ExamListing {
   subject: { code: string; name: string };
   exams: ExamSummary[];
   /** Exams per kind under every filter except `kind`, so a kind filter's misses stay visible. */
+  kind_counts: Record<ExamKind, number>;
+}
+
+/** What `search_exams` asks: plain keyword words plus `list_exams`' filters, with the Subject optional. */
+export interface ExamSearch extends Omit<ExamFilters, "subjectCode"> {
+  words: SearchWord[];
+  subjectCode?: string;
+}
+
+/** A search hit: the `list_exams` fields plus its Subject, a snippet and where it matched. */
+export interface ExamSearchHit extends ExamSummary {
+  subject: { code: string; name: string } | null;
+  snippet: string;
+  matched_in: ("title" | "text")[];
+}
+
+export interface ExamSearchResults {
+  exams: ExamSearchHit[];
+  /** Matching Exams under every filter, before the result cap. */
+  total_matches: number;
+  /** Matching Exams per kind under every filter except `kind`. */
   kind_counts: Record<ExamKind, number>;
 }
 
@@ -96,6 +134,7 @@ export const STORE_FILE = "colzes.sqlite";
 /** Downloaded PDFs live here, inside the data directory, one `<exam id>.pdf` each. */
 const PDF_DIR = "pdfs";
 const MAX_SUBJECT_RESULTS = 50;
+const MAX_SEARCH_RESULTS = 50;
 
 /**
  * The local store: SQLite in the per-user data directory. Owns the schema; the
@@ -125,6 +164,7 @@ export class Store {
     db.exec(CONTENT_TABLES);
     const store = new Store(db, pdfDir);
     store.migrate();
+    store.ensureSearchIndex();
     return store;
   }
 
@@ -146,6 +186,7 @@ export class Store {
     const scopeIds = sql.match(/^-- scope-ids: (.*)$/m)?.[1] ?? "";
     this.transaction(() => {
       this.db.exec(sql);
+      this.rebuildSearchIndex();
       this.setMeta("seed_loaded_at", new Date().toISOString());
       this.setMeta("scope_ids", scopeIds);
     });
@@ -168,6 +209,7 @@ export class Store {
         if (known.get(r.id)) continue;
         const rows = r.subject ? [subjectRowSql(r.subject), ...examRowsSql(r)] : examRowsSql(r);
         this.db.exec(rows.join("\n"));
+        this.indexExamForSearch(r.id);
         added++;
       }
     });
@@ -343,13 +385,17 @@ export class Store {
     const partial = `${file}.part`;
     writeFileSync(partial, content.pdf);
     renameSync(partial, file);
-    this.db
-      .prepare(
-        `INSERT INTO exam_contents(exam_id, text, text_source, pdf_size, cached_at) VALUES(?, ?, ?, ?, ?)
-         ON CONFLICT(exam_id) DO UPDATE SET text = excluded.text, text_source = excluded.text_source,
-           pdf_size = excluded.pdf_size, cached_at = excluded.cached_at`,
-      )
-      .run(id, content.text, content.textSource, content.pdf.byteLength, new Date().toISOString());
+    // The text and its search index row land together, so search never misses a cached Exam.
+    this.transaction(() => {
+      this.db
+        .prepare(
+          `INSERT INTO exam_contents(exam_id, text, text_source, pdf_size, cached_at) VALUES(?, ?, ?, ?, ?)
+           ON CONFLICT(exam_id) DO UPDATE SET text = excluded.text, text_source = excluded.text_source,
+             pdf_size = excluded.pdf_size, cached_at = excluded.cached_at`,
+        )
+        .run(id, content.text, content.textSource, content.pdf.byteLength, new Date().toISOString());
+      this.indexExamForSearch(id);
+    });
   }
 
   /** The cached PDF's bytes, or undefined if the Exam hasn't been downloaded. */
@@ -373,6 +419,120 @@ export class Store {
     return rows.map((r) => ({ ...r }));
   }
 
+  /**
+   * Full-text search over Exam titles and cached text: every word must appear,
+   * in the title or the text. Best matches first (title words weigh more),
+   * then newest. Filters as in listExams; null if `subjectCode` names no Subject.
+   */
+  searchExams(search: ExamSearch): ExamSearchResults | null {
+    let subjectCode: string | null = null;
+    if (search.subjectCode !== undefined) {
+      const subject = this.db
+        .prepare("SELECT code FROM subjects WHERE code = ? COLLATE NOCASE")
+        .get(search.subjectCode.trim()) as { code: string } | undefined;
+      if (!subject) return null;
+      subjectCode = subject.code;
+    }
+
+    const rows = this.db
+      .prepare(
+        `SELECT e.id, e.title, e.year, e.kind, e.sequence, e.includes_solutions, e.access, e.uri,
+                s.code AS subject_code, s.name AS subject_name,
+                EXISTS (SELECT 1 FROM exam_contents c WHERE c.exam_id = e.id) AS cached
+           FROM exam_search
+           JOIN exams e ON e.id = exam_search.exam_id
+           LEFT JOIN subjects s ON s.code = e.subject_code
+          WHERE exam_search MATCH :match
+            AND (:code IS NULL OR e.subject_code = :code)
+            AND (:year_from IS NULL OR e.year >= :year_from)
+            AND (:year_to IS NULL OR e.year <= :year_to)
+            AND (:language IS NULL OR EXISTS (
+                  SELECT 1 FROM exam_languages l WHERE l.exam_id = e.id AND l.language = :language COLLATE NOCASE))
+          ORDER BY bm25(exam_search, 0.0, 4.0, 1.0), e.year IS NULL, e.year DESC, e.issued DESC, e.title, e.id`,
+      )
+      .all({
+        match: ftsMatchExpression(search.words),
+        code: subjectCode,
+        year_from: search.yearFrom ?? null,
+        year_to: search.yearTo ?? null,
+        language: search.language ?? null,
+      }) as {
+      id: string;
+      title: string;
+      year: number | null;
+      kind: ExamKind;
+      sequence: number | null;
+      includes_solutions: number;
+      access: "open" | "restricted";
+      uri: string;
+      subject_code: string | null;
+      subject_name: string | null;
+      cached: number;
+    }[];
+
+    const kind_counts = Object.fromEntries(EXAM_KINDS.map((k) => [k, 0])) as Record<ExamKind, number>;
+    for (const r of rows) kind_counts[r.kind]++;
+    const matching = rows.filter((r) => !search.kind || r.kind === search.kind);
+
+    const languages = this.db.prepare("SELECT language AS v FROM exam_languages WHERE exam_id = ? ORDER BY 1");
+    const cachedText = this.db.prepare("SELECT text FROM exam_contents WHERE exam_id = ?");
+    const exams = matching.slice(0, MAX_SEARCH_RESULTS).map((r): ExamSearchHit => {
+      const text = (cachedText.get(r.id) as { text: string } | undefined)?.text ?? "";
+      const inTitle = containsAnyWord(r.title, search.words);
+      const inText = containsAnyWord(text, search.words);
+      return {
+        id: r.id,
+        title: r.title,
+        year: r.year === null ? null : Number(r.year),
+        kind: r.kind,
+        sequence: r.sequence === null ? null : Number(r.sequence),
+        includes_solutions: Boolean(r.includes_solutions),
+        languages: (languages.all(r.id) as { v: string }[]).map((l) => l.v),
+        access: r.access,
+        url: r.uri,
+        cached: Boolean(r.cached),
+        subject: r.subject_code === null ? null : { code: r.subject_code, name: r.subject_name ?? "" },
+        snippet: snippetOf(inText ? text : r.title, search.words),
+        matched_in: [...(inTitle ? (["title"] as const) : []), ...(inText ? (["text"] as const) : [])],
+      };
+    });
+
+    return { exams, total_matches: matching.length, kind_counts };
+  }
+
+  /** Creates the search index if this store has none (or an outdated one) and fills it. */
+  private ensureSearchIndex(): void {
+    if (this.getMeta("search_index_version") === String(SEARCH_INDEX_VERSION)) return;
+    this.transaction(() => {
+      this.db.exec("DROP TABLE IF EXISTS exam_search");
+      this.db.exec(SEARCH_INDEX);
+      this.rebuildSearchIndex();
+      this.setMeta("search_index_version", String(SEARCH_INDEX_VERSION));
+    });
+  }
+
+  /** Refills the search index from every indexed Exam and its cached text. Call inside a transaction. */
+  private rebuildSearchIndex(): void {
+    if (!this.db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'exam_search'").get()) return;
+    this.db.exec(`DELETE FROM exam_search;
+      INSERT INTO exam_search(exam_id, title, text)
+      SELECT e.id, colzes_fold(e.title), colzes_fold(COALESCE(c.text, ''))
+        FROM exams e LEFT JOIN exam_contents c ON c.exam_id = e.id;`);
+  }
+
+  /** Re-indexes one Exam's title and cached text, after it was added or downloaded. */
+  private indexExamForSearch(id: string): void {
+    this.db.prepare("DELETE FROM exam_search WHERE exam_id = ?").run(id);
+    this.db
+      .prepare(
+        `INSERT INTO exam_search(exam_id, title, text)
+         SELECT e.id, colzes_fold(e.title), colzes_fold(COALESCE(c.text, ''))
+           FROM exams e LEFT JOIN exam_contents c ON c.exam_id = e.id
+          WHERE e.id = ?`,
+      )
+      .run(id);
+  }
+
   private pdfFile(id: string): string {
     // Exam ids are UPCommons UUIDs; refuse anything that could escape the folder.
     if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error(`Not an Exam id: ${id}`);
@@ -385,6 +545,8 @@ export class Store {
     this.transaction(() => {
       for (const t of METADATA_TABLE_NAMES) this.db.exec(`DROP TABLE IF EXISTS ${t}`);
       this.db.exec(METADATA_TABLES);
+      // The search index is derived from the dropped tables: empty it until the seed reloads.
+      this.rebuildSearchIndex();
       this.db.exec("DELETE FROM meta WHERE key IN ('seed_loaded_at', 'scope_ids', 'last_sync_at', 'top_up')");
       this.db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     });

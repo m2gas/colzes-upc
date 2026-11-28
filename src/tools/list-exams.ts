@@ -3,15 +3,15 @@ import { EXAM_KINDS } from "../seed/title-parser.js";
 import { structured, type RegisterTool } from "./context.js";
 
 /** UPCommons tags languages with ISO 639-2 codes; accept the obvious other spellings too. */
-const LANGUAGE_ALIASES: Record<string, string> = {
+export const LANGUAGE_ALIASES: Record<string, string> = {
   ca: "cat", catala: "cat", "català": "cat", catalan: "cat",
   es: "spa", castella: "spa", "castellà": "spa", spanish: "spa", "español": "spa", espanol: "spa",
   en: "eng", angles: "eng", "anglès": "eng", english: "eng",
 };
 
-const KindSchema = z.enum(EXAM_KINDS);
+export const KindSchema = z.enum(EXAM_KINDS);
 
-const ExamSchema = z.object({
+export const ExamSchema = z.object({
   id: z.string().describe("Exam id; pass it to the tools that read Exams."),
   title: z.string().describe("Original UPCommons title, verbatim. Check it yourself when kind is unknown."),
   year: z.number().int().nullable().describe("Year of the issue date; null if UPCommons has none."),
