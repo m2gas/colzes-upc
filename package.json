@@ -2,7 +2,19 @@
   "name": "colzes",
   "version": "0.0.0",
   "description": "Unofficial, student-made local MCP server to search and read UPC past Exams from UPCommons.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "upc",
+    "upcommons",
+    "exams",
+    "etseib"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m2gas/upc-mcp-server.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -11,16 +23,19 @@
     "colzes": "dist/cli.js"
   },
   "files": [
-    "dist",
+    "dist/**/*.js",
     "config",
     "seed"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "start": "node dist/cli.js",
-    "build-seed": "node dist/cli.js build-seed"
+    "build-seed": "node dist/cli.js build-seed",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
