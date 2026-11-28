@@ -43,5 +43,5 @@ A degree in a specific plan version, e.g. "GRAU EN ENGINYERIA EN TECNOLOGIES IND
 _Avoid_: Degree, titulació, programme
 
 **School**:
-A UPC school or faculty that offers Degree Plans (e.g. ETSEIB). An Exam can be tagged with several Schools.
+A UPC school or faculty that offers Degree Plans (e.g. ETSEIB, FIB, ESEIAAT). Colzes covers all of them. An Exam can be tagged with several Schools.
 _Avoid_: Centre, faculty, college

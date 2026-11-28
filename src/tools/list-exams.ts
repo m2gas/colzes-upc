@@ -52,7 +52,7 @@ export const registerListExams: RegisterTool = (server, { store }) => {
         "by year range, kind and language. Each Exam has its original title plus its kind (final, partial, resit, " +
         "quiz), Partial/Quiz number and whether solutions are included, read from the title, or, when the title " +
         "names no kind, from the header of the Exam's downloaded text; kind_source says which (title, text or none). " +
-        "Warning: about 75% of ETSEIB Exams have kind 'unknown' by title alone, because their title names only the " +
+        "Warning: about half of all Exams (54%; 77% at ETSEIB) have kind 'unknown' by title alone, because their title names only the " +
         "term (e.g. 'QUÍMICA II (2n quadrimestre)'), so a kind filter can miss real Finals or Partials. Downloading " +
         "a Subject with sync_subject (or reading Exams with get_exam) lets Colzes classify many of them from their " +
         "text. kind_counts shows how many Exams of each kind match the other filters; when many are still unknown, " +

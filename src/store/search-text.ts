@@ -45,11 +45,39 @@ export type NameMatch = (typeof NameMatch)[keyof typeof NameMatch];
  * is its acronym ("EDA", "e.d.a.") or a fragment of it, ignoring case and accents.
  */
 export function matchName(name: string, query: string): NameMatch {
-  const q = foldForSearch(query);
+  // SQL filters call this once per tagged row (tens of thousands with every
+  // School) but with only a few hundred distinct names: answer repeats from memory.
+  const memo = memoFor(query);
+  let match = memo.names.get(name);
+  if (match === undefined) {
+    match = matchFolded(name, memo.folded, memo.compact);
+    memo.names.set(name, match);
+  }
+  return match;
+}
+
+function matchFolded(name: string, q: string, compact: string): NameMatch {
   if (!q) return NameMatch.None;
-  const compact = q.replace(/[^\p{L}\p{N}]+/gu, "");
   if (compact.length >= 2 && acronymOf(name) === compact) return NameMatch.Acronym;
   return foldForSearch(name).includes(q) ? NameMatch.Fragment : NameMatch.None;
+}
+
+/** The most recent queries' answers; bounded, since queries come from users. */
+const MATCH_MEMO_QUERIES = 32;
+const matchMemo = new Map<string, { folded: string; compact: string; names: Map<string, NameMatch> }>();
+
+function memoFor(query: string) {
+  let memo = matchMemo.get(query);
+  if (memo) {
+    // Most recently used last, so the oldest query is the first to go.
+    matchMemo.delete(query);
+  } else {
+    const folded = foldForSearch(query);
+    memo = { folded, compact: folded.replace(/[^\p{L}\p{N}]+/gu, ""), names: new Map() };
+    if (matchMemo.size >= MATCH_MEMO_QUERIES) matchMemo.delete(matchMemo.keys().next().value!);
+  }
+  matchMemo.set(query, memo);
+  return memo;
 }
 
 /** One word of a search query, folded and split the way the full-text index splits text. */

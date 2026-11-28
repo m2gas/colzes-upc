@@ -45,7 +45,7 @@ describe("list_exams", () => {
     const colzes = await colzesWithAllRecordedTitles();
     const { tools } = await colzes.client.listTools();
     const tool = tools.find((t) => t.name === "list_exams");
-    expect(tool?.description).toMatch(/75% of ETSEIB Exams have kind 'unknown'/);
+    expect(tool?.description).toMatch(/about half of all Exams \(54%; 77% at ETSEIB\) have kind 'unknown'/);
     expect(tool?.description).toMatch(/kind_source/);
     expect(tool?.description).toMatch(/sync_subject/);
     expect(tool?.inputSchema.required).toEqual(["subject_code"]);

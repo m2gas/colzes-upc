@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ExamReader } from "./exams/reader.js";
 import type { Session } from "./session/session.js";
+import { readSeedScopeIds, sameScopes } from "./seed/seed-file.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
 import { TOOLS } from "./tools/index.js";
@@ -46,10 +47,22 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
 
   if (!store.isSeeded()) {
     if (existsSync(options.seedPath)) {
+      // About 2 s for every School (ticket 13); the MCP handshake waits for it once.
+      log(`First start: loading the Exam index from ${options.seedPath} (a few seconds)…`);
       store.loadSeed(readFileSync(options.seedPath, "utf8"));
       log(`Loaded seed ${options.seedPath} into ${options.dataDir}`);
     } else {
       log(`No seed at ${options.seedPath}; starting with an empty index`);
+    }
+  } else if (existsSync(options.seedPath)) {
+    // A new release whose seed covers other scopes (e.g. every School instead of
+    // ETSEIB only): rebuild the metadata from it, keeping downloaded Exams.
+    const seedScopes = readSeedScopeIds(options.seedPath);
+    const storeScopes = store.topUpWatermark().scopeIds;
+    if (!sameScopes(seedScopes, storeScopes)) {
+      log(`The seed covers other UPCommons scopes than this index; rebuilding it from ${options.seedPath} (a few seconds)…`);
+      store.replaceSeed(readFileSync(options.seedPath, "utf8"));
+      log(`The seed's scope changed; rebuilt the index from ${options.seedPath} (downloaded Exams kept)`);
     }
   }
 

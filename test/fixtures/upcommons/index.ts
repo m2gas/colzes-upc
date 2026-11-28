@@ -9,7 +9,9 @@ export interface StubExam {
 
 /** Real UPCommons scopes used in the fixtures. */
 export const SCOPES = {
-  /** Exàmens › ETSEIB sub-community: what the shipped config harvests. */
+  /** The Exàmens community itself, parent of every School's sub-community: what the shipped config harvests. */
+  EXAMS: "760da645-0fb8-4837-b010-47aff4d724ca",
+  /** Exàmens › ETSEIB sub-community: what the shipped config harvested before ticket 13. */
   ETSEIB: "973da59c-82da-493b-ae21-fdf8fadb5a90",
   /** Collection "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)". */
   GETI_2010: "014af86f-cfa3-4afe-97bc-87214f140264",
@@ -19,20 +21,31 @@ export const SCOPES = {
 
 /** A fresh deep copy of every recorded Exam (see README.md for provenance). */
 export function recordedExams(): StubExam[] {
-  return JSON.parse(readFileSync(new URL("./exams.json", import.meta.url), "utf8")) as StubExam[];
+  return load("./exams.json");
 }
 
 /** Extra recorded Exams covering more real title variants (see README.md); not served unless a test asks. */
 export function titleVariantExams(): StubExam[] {
-  return JSON.parse(readFileSync(new URL("./title-variants.json", import.meta.url), "utf8")) as StubExam[];
+  return load("./title-variants.json");
 }
 
 /** Real Subjects with near-identical names, rebuilt from the committed seed (see README.md); not served unless a test asks. */
 export function similarNameExams(): StubExam[] {
-  return JSON.parse(readFileSync(new URL("./similar-names.json", import.meta.url), "utf8")) as StubExam[];
+  return load("./similar-names.json");
 }
 
 /** Real ELECTROTÈCNIA Exams filed under older codes (240053, 23702); see README.md. */
 export function olderElectrotecniaExams(): StubExam[] {
-  return JSON.parse(readFileSync(new URL("./electrotecnia-older-plans.json", import.meta.url), "utf8")) as StubExam[];
+  return load("./electrotecnia-older-plans.json");
+}
+
+/**
+ * Every recorded Exam sits in the Exàmens community too (UPCommons' discover
+ * scope includes sub-communities), so the stub serves it for `SCOPES.EXAMS`.
+ * Added here rather than in each JSON file.
+ */
+function load(file: string): StubExam[] {
+  const exams = JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")) as StubExam[];
+  for (const e of exams) if (!e.scopes.includes(SCOPES.EXAMS)) e.scopes.push(SCOPES.EXAMS);
+  return exams;
 }

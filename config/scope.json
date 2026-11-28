@@ -1,9 +1,9 @@
 {
-  "label": "ETSEIB",
+  "label": "UPC (all Schools)",
   "scopes": [
     {
-      "id": "973da59c-82da-493b-ae21-fdf8fadb5a90",
-      "description": "Exàmens › Escola Tècnica Superior d'Enginyeria Industrial de Barcelona (ETSEIB)"
+      "id": "760da645-0fb8-4837-b010-47aff4d724ca",
+      "description": "Exàmens (UPCommons community: every UPC School)"
     }
   ]
 }
