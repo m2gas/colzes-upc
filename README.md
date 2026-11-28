@@ -220,8 +220,8 @@ Set `COLZES_DATA_DIR` to use another folder. Deleting the folder removes everyth
 To try every feature by hand, step by step, follow the [user manual](docs/USER-MANUAL.md).
 
 ```sh
-git clone https://github.com/m2gas/upc-mcp-server.git
-cd upc-mcp-server
+git clone https://github.com/m2gas/colzes-upc.git
+cd colzes-upc
 npm install        # also builds dist/
 npm test           # vitest, against a stub of UPCommons; never touches the real site
 npm run typecheck
@@ -229,7 +229,7 @@ npm run typecheck
 
 Before working on the code, read `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/` and `docs/decision-log.md`.
 
-To point an MCP client at your checkout, use `node /path/to/upc-mcp-server/dist/cli.js` as the command.
+To point an MCP client at your checkout, use `node /path/to/colzes-upc/dist/cli.js` as the command.
 
 ### Rebuilding the metadata seed (maintainers)
 

@@ -23,7 +23,7 @@ Every command, tool name, argument and message below was checked against the sou
 ### 1.1 Build the checkout
 
 ```sh
-cd /path/to/upc-mcp-server          # your checkout
+cd /path/to/colzes-upc          # your checkout
 node --version                       # v22.13 or newer
 npm ci && npm run build
 ls dist/cli.js                       # exists
@@ -87,7 +87,7 @@ Open *Settings → Developer → Edit Config* (on Linux the file is usually `~/.
   "mcpServers": {
     "colzes-dev": {
       "command": "node",
-      "args": ["/path/to/upc-mcp-server/dist/cli.js"],
+      "args": ["/path/to/colzes-upc/dist/cli.js"],
       "env": { "COLZES_DATA_DIR": "/home/<you>/colzes-try" }
     }
   }
@@ -133,7 +133,7 @@ Each feature says what it's for, what to do, and what you should see. "Ask the a
 
 - The first start takes about 3 seconds, most of it loading the index of every School. Later starts take under a second.
 - The data dir has `colzes.sqlite` (about 66 MB), plus `colzes.sqlite-wal` and `-shm`, and an empty `pdfs/`.
-- The server logs `[colzes] First start: loading the Exam index from /path/to/upc-mcp-server/seed/seed.sql (a few seconds)…`, then `[colzes] Loaded seed /path/to/upc-mcp-server/seed/seed.sql into /home/<you>/colzes-try` to stderr. You see it in the `cz` output if you drop the `2>/dev/null`, or in Claude Code's MCP logs (`claude --debug`).
+- The server logs `[colzes] First start: loading the Exam index from /path/to/colzes-upc/seed/seed.sql (a few seconds)…`, then `[colzes] Loaded seed /path/to/colzes-upc/seed/seed.sql into /home/<you>/colzes-try` to stderr. You see it in the `cz` output if you drop the `2>/dev/null`, or in Claude Code's MCP logs (`claude --debug`).
 - `status` reports `index.exams_indexed: 40904`, `exams_cached: 0`, and `seed_loaded_at` set to now.
 
 - [ ] F1 passes.
@@ -745,4 +745,4 @@ Found while checking the docs against the code on `docs/users-manual`. Nothing w
 6. **The README's `npx -y colzes` instructions don't work yet.** Ticket 11 is `ready-for-human`: `version` is still `0.0.0` and the package hasn't been published. Until then, only the checkout setup in this manual works. (`README.md`, Install and Connect your agent)
 7. **Ticket 07 is still `ready-for-human`.** Its last box ("Verified manually with a real UPC account") was in effect done when the maintainer logged in to measure ticket 12. F8 and F14 here cover its manual check, so the ticket can be closed from this manual's report.
 8. **`build-seed` without `--out` overwrites the seed inside the package.** That's intended for `npm run build-seed` in a checkout, but `colzes build-seed` from an npm install would write into the installed package's `seed/`. The usage text doesn't say where the default output goes. (`src/main.ts`, `DEFAULT_SEED_PATH`)
-9. **Found on `ticket/13-all-schools-seed`: with every School, the typo "fisca" no longer finds FÍSICA.** Five Terrassa Subjects named `GESTIÓ FISCAL, MERCANTIL, COMUNITÀRIA I FINANCERA` match "fisca" as a word start (`match: "words"`). Fuzzy matching runs only when the other tiers find fewer than 5 Subjects (`FUZZY_WHEN_FEWER_THAN`), so the FÍSICA guesses never appear. On the ETSEIB-only seed the same query gave 10 `fuzzy` FÍSICA results. A larger index makes this more likely for any short typo that happens to start a real word. Possible fix: also run the fuzzy tier when no strict match is better than `words`. Not changed in ticket 13, because ticket 14's live lookup triggers on "only fuzzy results" and the two should be decided together. (`src/store/subject-match.ts`)
+9. **Won't fix (maintainer, 2026-11-28): a typo that is also the start of a real word matches that word.** Found on `ticket/13-all-schools-seed`: with every School, the typo "fisca" no longer finds FÍSICA. Five Terrassa Subjects named `GESTIÓ FISCAL, MERCANTIL, COMUNITÀRIA I FINANCERA` match "fisca" as a word start (`match: "words"`). Fuzzy matching runs only when the other tiers find fewer than 5 Subjects (`FUZZY_WHEN_FEWER_THAN`), so the FÍSICA guesses never appear. On the ETSEIB-only seed the same query gave 10 `fuzzy` FÍSICA results. A larger index makes this more likely for any short typo that happens to start a real word. Possible fix: also run the fuzzy tier when no strict match is better than `words`. Not changed in ticket 13, because ticket 14's live lookup triggers on "only fuzzy results" and the two should be decided together. (`src/store/subject-match.ts`)

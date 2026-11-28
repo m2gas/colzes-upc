@@ -330,3 +330,8 @@ Record a decision whenever you chose between real options. That includes interpr
 
 - **`loadSeedRows` keeps ticket 13's shape (it runs inside the caller's transaction, shared by `loadSeed` and `replaceSeed`), plus ticket 14's cleanup of `live_exams` markers for Exams the seed now covers.** Ticket 14 had wrapped the seed load in its own transaction, which would nest inside `replaceSeed`'s. (`src/store/store.ts`)
 - **Tests that prove a Subject is missing from the index use `list_exams` (an error for an unknown code), never `find_subjects`, which now looks missing Subjects up live.** This follows the rule ticket 14 set for its own tests. (`test/all-schools.test.ts`)
+
+## 2026-11-28 · Repo rename and "fisca" · `main`
+
+- **The GitHub repo is renamed `m2gas/upc-mcp-server` → `m2gas/colzes-upc`, to match the product name.** `package.json`'s repository URL, the README clone steps, the manual's example paths and CLAUDE.md's title are updated. GitHub redirects the old URL. The npm package name stays `colzes`.
+- **Won't fix: a typo that is also a real word start (e.g. "fisca" → `GESTIÓ FISCAL…`) matches that word.** The maintainer's call: "fisca" really is the start of "FISCAL", so the `words` match is correct, and the fix belongs to the user. The rule that fuzzy matching runs only when fewer than 5 strict matches exist (`FUZZY_WHEN_FEWER_THAN`) stays. (Manual known issue 9)

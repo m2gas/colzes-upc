@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/m2gas/upc-mcp-server.git"
+    "url": "git+https://github.com/m2gas/colzes-upc.git"
   },
   "type": "module",
   "engines": {

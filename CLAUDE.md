@@ -1,4 +1,4 @@
-# Colzes (upc-mcp-server)
+# Colzes (colzes-upc)
 
 Unofficial, student-made local MCP server that lets AI agents search and read UPC past exams from UPCommons, so students can build Practice Exams. Read `GLOSSARY.md` and `docs/adr/` before working.
 
