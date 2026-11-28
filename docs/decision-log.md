@@ -83,3 +83,11 @@ Record a decision whenever you chose between real options. That includes interpr
 - **`list_exams.cached` is set by `EXISTS` on `exam_contents`, and `status.exams_cached` counts `exam_contents`.** This wires ticket 03 and ticket 04 to ticket 05's cache. (`src/store/store.ts`)
 - **`SCHEMA_VERSION` is bumped to 3.**
 - **The get_exam tests count only content requests (`core/…`), because the startup top-up now makes metadata requests.** This is a stopgap; the `fix/test-traffic-categories` thread replaces it with request categories in the stub.
+
+## 2026-11 · Fix: test traffic categories · `fix/test-traffic-categories`
+
+- **The stub tags every request with a traffic category: `discover`, `content`, `auth` or `unknown`.** Tests assert with `stub.requestsOf(category)`, never on the total count, because the startup top-up (and, later, session renewal) adds background traffic. Supersedes: 2026-11 · Merge of 01–05 (the `contentRequests` path filter). (`test/support/upcommons-stub.ts`, `test/README.md`)
+- **Categories are declared once, on the stub's `ROUTES` table, the only place that knows URL paths.** Tests never filter by path; a new kind of traffic gets a new category in the stub.
+- **The `auth` category is already classified, though it still answers 404.** Ticket 06 serves it.
+- **No switch to disable the startup top-up was added.** The real server always runs it, and with categories tests don't need to switch it off. `startColzes` still waits for it by default. Tests take a category's count as a baseline after the steps they don't care about.
+- **`stub.requests` stays for checks that apply to every request (such as the user-agent), not for counting.**
