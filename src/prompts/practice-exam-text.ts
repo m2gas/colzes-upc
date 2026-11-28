@@ -5,17 +5,65 @@
  * Partial, Resit, Quiz, Subject) and the tools' real names: a test checks them.
  */
 
+/** How the agent hands the Practice Exam to the student. */
+export const PRACTICE_EXAM_FORMATS = ["html", "pdf", "markdown"] as const;
+export type PracticeExamFormat = (typeof PRACTICE_EXAM_FORMATS)[number];
+
 export interface PracticeExamChoices {
   /** Subject as the student wrote it: name, acronym or official code. */
   subject: string;
   topics?: string;
   length?: string;
   solutions: boolean;
+  format: PracticeExamFormat;
+}
+
+/** Pinned so every Practice Exam renders the same; loaded from a CDN, so formulas need a connection. */
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist";
+
+const HTML_FILE = "practice-exam-<subject code>-<YYYY-MM-DD>.html";
+
+/** One self-contained page the student opens with a double click (the default). */
+function htmlDelivery(solutions: boolean): string {
+  const solutionsRule = solutions
+    ? `- Put the solutions in their own section after all the questions, each one in a collapsed \`<details>\` block with a \`<summary>\` like "Solution to question 3", so I can try the question before I look. Add a small script that opens every \`<details>\` on \`beforeprint\`, so printed copies include the solutions.\n`
+    : "";
+  return `How to deliver it:
+
+- Write the Practice Exam as one self-contained HTML file named \`${HTML_FILE}\`, in the current folder, so I can open it in my browser with a double click. Inline all CSS; use no other local files. Set \`<html lang>\` to the Practice Exam's language and give it a \`<title>\` with the Subject's name.
+- Write formulas in LaTeX between \`\\(…\\)\` (inline) and \`\\[…\\]\` (display), and render them with KaTeX: in \`<head>\`, \`<link rel="stylesheet" href="${KATEX}/katex.min.css">\`, \`<script defer src="${KATEX}/katex.min.js"></script>\` and \`<script defer src="${KATEX}/contrib/auto-render.min.js" onload="renderMathInElement(document.body)"></script>\`. Draw diagrams and circuits as inline SVG. Don't hotlink images from UPCommons.
+- Keep the page plain and readable: a header with the Subject, its code, the length and the date; numbered questions with their marks when the source Exams give marks; and a print stylesheet (\`@media print\`) that keeps each question on one page and starts ${solutions ? "the solutions and " : ""}the source list on a new page, so Print → Save as PDF gives a clean copy.
+${solutionsRule}- Make every citation a link: \`<a href="<upcommons_link>">\`.
+- When you're done, tell me the file's full path and that it opens in any browser. If you can't write files here (for example in a chat app), give me the whole HTML in one code block and tell me to save it as \`${HTML_FILE}\` and open it.`;
+}
+
+/** LaTeX compiled to PDF when the student asks for it and a TeX engine is installed; HTML otherwise. */
+function pdfDelivery(solutions: boolean): string {
+  return `How to deliver it:
+
+- I asked for a PDF typeset with LaTeX. Write \`practice-exam-<subject code>-<YYYY-MM-DD>.tex\` in the current folder (\`article\` class with \`amsmath\`, \`amssymb\`, \`hyperref\`, and \`tikz\` or \`circuitikz\` for diagrams), with ${solutions ? "the solutions starting on a new page after all the questions, then " : ""}the source list on a new page, and every citation a \`\\href\` to its upcommons_link.
+- Check for a TeX engine first (\`tectonic\`, \`latexmk\` or \`pdflatex\`, e.g. with \`command -v\`) and compile with the first one you find. Keep the \`.tex\` file next to the PDF, and tell me the PDF's full path.
+- If no TeX engine is installed, the compile fails and you can't fix it, or you can't run commands here, don't leave me with nothing: deliver it as HTML instead, as below, and tell me why there's no PDF (and, if a TeX engine was missing, that installing \`tectonic\` would make PDFs work next time).
+
+${htmlDelivery(solutions).replace("How to deliver it:\n\n", "")}`;
+}
+
+/** Markdown, only when the student asks for it. */
+function markdownDelivery(): string {
+  return `How to deliver it:
+
+- Write the Practice Exam as one Markdown file named \`practice-exam-<subject code>-<YYYY-MM-DD>.md\` in the current folder, with formulas in LaTeX between \`$…$\` and \`$$…$$\`, and every citation a Markdown link to its upcommons_link. Tell me the file's full path. If you can't write files here, give it to me in your reply.`;
+}
+
+function deliveryText(format: PracticeExamFormat, solutions: boolean): string {
+  if (format === "pdf") return pdfDelivery(solutions);
+  if (format === "markdown") return markdownDelivery();
+  return htmlDelivery(solutions);
 }
 
 const has = (s: string | undefined): s is string => s !== undefined && s.trim() !== "";
 
-export function practiceExamText({ subject, topics, length, solutions }: PracticeExamChoices): string {
+export function practiceExamText({ subject, topics, length, solutions, format }: PracticeExamChoices): string {
   const topicsLine = has(topics)
     ? `Topics to cover: ${topics.trim()}.`
     : "Topics to cover: every topic of the Subject, weighted roughly as its past Exams weight them.";
@@ -46,5 +94,7 @@ How to compose it:
 
 - Compose the Practice Exam yourself from what you read. Colzes only finds and serves Exams; it doesn't write questions. Write new questions in the style, level and format of the source Exams (adapt, combine or vary them; don't just copy one Exam whole), and match the language I'm writing to you in unless I ask otherwise.
 - Cite your sources. After each question, name the Exam(s) it was based on: their title, year and upcommons_link (from get_exam). End with a list of every source Exam you used.
-- If you couldn't read enough Exams (none cached, restricted without a session, too few on these topics), tell me what you found and what's missing instead of filling gaps with made-up material presented as coming from real Exams.`;
+- If you couldn't read enough Exams (none cached, restricted without a session, too few on these topics), tell me what you found and what's missing instead of filling gaps with made-up material presented as coming from real Exams.
+
+${deliveryText(format, solutions)}`;
 }

@@ -408,11 +408,11 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 
 **For:** a ready-made instruction that guides your agent to compose a Practice Exam from real Exams: resolve the Subject, list, search in three languages, read, then compose, citing every source Exam. Colzes doesn't write the questions: your agent does (ADR 0002).
 
-**Arguments** (all free text): `subject` (required: name, acronym or code), `topics` (default: the whole Subject, weighted like its Exams), `length` (default: like a typical Final), `solutions` (default yes; `no`, `n`, `false`, `0`, `sense`, `sin`, `without` or `none` turn them off).
+**Arguments** (all free text): `subject` (required: name, acronym or code), `topics` (default: the whole Subject, weighted like its Exams), `length` (default: like a typical Final), `solutions` (default yes; `no`, `n`, `false`, `0`, `sense`, `sin`, `without` or `none` turn them off), `format` (default `html`; `pdf`, `latex` or `tex` for a LaTeX PDF; `md` or `markdown`; anything else gives HTML).
 
 **How to pick it:**
 
-- **Claude Code:** type `/mcp__colzes-dev__practice_exam` followed by the arguments in order, separated by spaces: `/mcp__colzes-dev__practice_exam 240171`, or `/mcp__colzes-dev__practice_exam 240171 convecció 3-problemes no`. Keep each value to one word, since a space starts the next argument. If your version asks for the arguments one by one instead, use that, and note it.
+- **Claude Code:** type `/mcp__colzes-dev__practice_exam` followed by the arguments in order, separated by spaces: `/mcp__colzes-dev__practice_exam 240171`, or `/mcp__colzes-dev__practice_exam 240171 convecció 3-problemes no pdf`. Keep each value to one word, since a space starts the next argument. If your version asks for the arguments one by one instead, use that, and note it.
 - **Claude Desktop:** from the `+` menu, pick the Colzes prompt **Practice Exam**, fill in the form, and send.
 - **Terminal (just to see the text):** `cz --method prompts/get --prompt-name practice_exam --prompt-args subject=240171 --prompt-args solutions=no`. The text starts `Build a Practice Exam for me from real UPC past Exams, using the Colzes tools.`, has `Subject: 240171`, and with `solutions=no` says `Solutions: do not include solutions.`
 
@@ -422,6 +422,7 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 - writes **new** questions in the style and level of the source Exams, not a copy of one Exam;
 - after **every** question, cites the source Exam(s) by title, year and `upcommons_link` (`https://hdl.handle.net/2117/…`), and ends with a list of all source Exams;
 - puts the solutions in a separate section after all the questions;
+- writes **one HTML file**, `practice-exam-240171-<today>.html`, in the session's folder, and tells you its full path. Double-click it: it opens in your browser, formulas are typeset (KaTeX; needs a connection), citations are links, and each solution is folded in a `<details>` block until you click it. Print → Save as PDF shows the solutions and source list on new pages, with solutions unfolded;
 - answers in the language you wrote in;
 - if it couldn't read enough (not logged in, nothing cached), says what's missing instead of inventing material presented as coming from real Exams.
 
@@ -430,6 +431,8 @@ Try it once **logged out** too. The agent should tell you to run `colzes login` 
 - [ ] F12a: prompt found and filled in Claude Code (and/or Desktop).
 - [ ] F12b: the Practice Exam cites title, year and link per question, plus a source list.
 - [ ] F12c: logged out, the agent asks for `colzes login` instead of inventing material.
+- [ ] F12d: the default gives one `.html` file that opens with a double click, with typeset formulas, folded solutions and a clean Print → Save as PDF.
+- [ ] F12e: with `format` `pdf`, the agent checks for `tectonic`, `latexmk` or `pdflatex`. If it finds one, you get a `.pdf` next to its `.tex`. If not (`command -v tectonic pdflatex latexmk` prints nothing), you get the HTML file and the agent says why. Note which happened.
 
 ### F13. Token renewal
 

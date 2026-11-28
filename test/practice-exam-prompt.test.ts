@@ -18,7 +18,7 @@ async function practiceExamText(args: Record<string, string>) {
 }
 
 describe("practice_exam prompt", () => {
-  it("is offered to the student with Subject, topics, length and solutions arguments", async () => {
+  it("is offered to the student with Subject, topics, length, solutions and format arguments", async () => {
     const { colzes: c } = await colzes();
     const { prompts } = await c.client.listPrompts();
     const prompt = prompts.find((p) => p.name === "practice_exam");
@@ -30,6 +30,7 @@ describe("practice_exam prompt", () => {
       ["topics", false],
       ["length", false],
       ["solutions", false],
+      ["format", false],
     ]);
   });
 
@@ -87,6 +88,62 @@ describe("practice_exam prompt", () => {
     expect(text).not.toMatch(/worked solution/i);
     expect(text).toMatch(/every topic/i);
     expect(text).toMatch(/a typical Final/i);
+  });
+
+  it("delivers one self-contained HTML file by default, with KaTeX, a print stylesheet and linked citations", async () => {
+    const text = await practiceExamText({ subject: "Física I" });
+
+    expect(text).toMatch(/How to deliver it/);
+    expect(text).toMatch(/self-contained HTML file/);
+    expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.html/);
+    expect(text).toMatch(/double click/);
+    expect(text).toMatch(/katex@\d+\.\d+\.\d+\/dist\/katex\.min\.js/); // pinned version
+    expect(text).toMatch(/auto-render/);
+    expect(text).toMatch(/@media print/);
+    expect(text).toMatch(/<a href="<upcommons_link>">/);
+    expect(text).toMatch(/full path/);
+    // Solutions are on by default: collapsed, and opened for printing.
+    expect(text).toMatch(/<details>/);
+    expect(text).toMatch(/beforeprint/);
+    expect(text).not.toMatch(/\.tex\b/);
+    expect(text).not.toMatch(/Markdown/);
+  });
+
+  it("gives a fallback when the agent can't write files", async () => {
+    const text = await practiceExamText({ subject: "Física I" });
+    expect(text).toMatch(/can't write files[^\n]*whole HTML in one code block/);
+  });
+
+  it("leaves out the collapsed solutions when the student wants none", async () => {
+    const text = await practiceExamText({ subject: "Física I", solutions: "no" });
+    expect(text).toMatch(/self-contained HTML file/);
+    expect(text).not.toMatch(/<details>/);
+  });
+
+  it("typesets a PDF with LaTeX on request, falling back to HTML without a TeX engine", async () => {
+    for (const format of ["pdf", "PDF", "latex"]) {
+      const text = await practiceExamText({ subject: "Física I", format });
+      expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.tex/);
+      expect(text).toMatch(/tectonic/);
+      expect(text).toMatch(/pdflatex/);
+      expect(text).toMatch(/\\href/);
+      // No TeX engine, or the compile fails: still a file the student can open.
+      expect(text).toMatch(/deliver it as HTML instead/);
+      expect(text).toMatch(/self-contained HTML file/);
+    }
+  });
+
+  it("writes Markdown only when the student asks for it", async () => {
+    const text = await practiceExamText({ subject: "Física I", format: "md" });
+    expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.md/);
+    expect(text).not.toMatch(/HTML/);
+    expect(await practiceExamText({ subject: "Física I", format: "markdown" })).toBe(text);
+  });
+
+  it("falls back to HTML for a format it doesn't know", async () => {
+    const unknown = await practiceExamText({ subject: "Física I", format: "docx" });
+    expect(unknown).toBe(await practiceExamText({ subject: "Física I" }));
+    expect(await practiceExamText({ subject: "Física I", format: "web" })).toBe(unknown);
   });
 
   it("makes no UPCommons requests", async () => {

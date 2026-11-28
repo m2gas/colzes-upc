@@ -173,7 +173,8 @@ Colzes also offers a **Practice Exam** prompt (`practice_exam`). In clients that
 - **subject** (required): name, acronym or code;
 - **topics**: what to focus on. The default is the whole Subject, weighted like its Exams;
 - **length**: for example "3 problems" or "like a Final". The default is a typical Final;
-- **solutions**: yes or no. The default is yes, in a separate section after the questions.
+- **solutions**: yes or no. The default is yes, in a separate section after the questions;
+- **format**: the file you get. The default is `html`: one page that opens in your browser with a double click, with formulas typeset (KaTeX, so it needs an internet connection), solutions folded away until you open them, and a print layout for Print → Save as PDF. `pdf` asks your agent to typeset it with LaTeX, if a TeX engine such as `tectonic` is installed, and falls back to HTML if not. `markdown` gives a `.md` file.
 
 The prompt guides your agent through finding the Subject, picking and reading Exams, and composing the Practice Exam. Each question cites the Exams it was based on (title, year and UPCommons link). Your agent writes the Practice Exam itself: Colzes needs no AI API key and never generates or grades anything.
 
