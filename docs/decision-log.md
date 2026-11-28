@@ -428,3 +428,7 @@ Record a decision whenever you chose between real options. That includes interpr
 - **In dark mode, text colours the agent writes itself (`style="color:…"`, `<font color>`) are ignored, unless the element also sets a background.** A fixed black would be unreadable on the dark card. Elements with their own background (also `bgcolor`) keep their colours, or get dark text if they set none. SVG and KaTeX are left alone. The cost: a colour used for meaning is lost in dark mode. Supersedes: ticket 16 ("No `color` fix"). (`src/practice-exam-page.ts`)
 - **Images get a white plate in dark mode, like diagrams.** A transparent image with black lines would disappear.
 - **The page follows the system's setting; there's no switch on the page.** Print is always light. Checked in headless Brave with each mode emulated: every text measured has a contrast of at least 5.5:1 (dimmed, disabled buttons not counted).
+
+## 2026-11-28 · Ticket 17 written · `main`
+
+- **The Practice Exam page gets a light/dark button, at the maintainer's request.** Supersedes: "there's no switch on the page" (Light and dark mode section). The system's setting stays the starting point until the student chooses. (ticket 17)
