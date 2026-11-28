@@ -450,3 +450,9 @@ Record a decision whenever you chose between real options. That includes interpr
 
 - **The Practice Exam page gets its own look, designed with the Impeccable skill, the maintainer choosing among 3 directions.** They find the ticket 16 look "too claudey". Compared by README only, not tried: make-interfaces-feel-better and Emil Kowalski's skills (details and motion), frontend-design (Claude's own guidance), taste-skill (company sites), ui-ux-pro-max (broader). Ticket 16's structure and ticket 17's button stay. (ticket 18)
 - **The skill is used in the worktree and not committed.** It's a tool for designing the page, not part of Colzes, and it's third-party.
+
+## 2026-11-29 · Architecture review turned into issues · `main`
+
+- **The maintainer asked for every finding of the Gemini architecture review to be fixed: 4 refactors and 1 bug, in `.scratch/architecture/`.** The main claims were checked against the code first. Corrected: `matchMemo` isn't dead (`matchName` uses it). Confirmed: `list_degree_plans` drops the missing-name note, three header parsers, the unused `colzes_match`, the top-up's missing `signal`.
+- **Behaviour must not change except for the two named bugs, and a step that makes the code worse may be declined with a reason.** The review is another model's opinion, and the code has 233 tests at the MCP boundary to hold it still.
+- **01–03 run in parallel, 04 after 01 and 03.** 04 rewrites the matching code 01 moves callers off, and the store methods 03 changes.
