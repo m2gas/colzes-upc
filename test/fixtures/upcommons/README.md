@@ -9,6 +9,9 @@ ten throttled requests, user-agent `colzes-fixture-recorder`. Metadata is public
 - `scopes`: the discover scopes the stub returns it for: the ETSEIB sub-community
   plus every ETSEIB Degree Plan collection whose name matches one of the item's
   `dc.audience.degree` values (that is how UPCommons files them).
+  The loaders in `index.ts` also add the Exàmens community (`SCOPES.EXAMS`) to
+  every item, since that parent community's discover scope includes them all.
+  It isn't written in the JSON files.
 
 The sample was picked with keyword queries (física, reavaluació, parcial, control,
 quiz, solucions, open access) to cover what later tickets need:

@@ -11,6 +11,17 @@ export const SEED_FORMAT = 1;
 
 export const METADATA_TABLE_NAMES = ["exam_languages", "exam_schools", "exam_degree_plans", "exams", "subjects"];
 
+/**
+ * Indexes for the School / Degree Plan filters and list_degree_plans (ticket
+ * 13: with every School, scanning tags per Subject took ~250 ms). `IF NOT
+ * EXISTS`, so Store.open also adds them to an existing store without a
+ * SCHEMA_VERSION bump or rebuild.
+ */
+export const METADATA_INDEXES = `
+CREATE INDEX IF NOT EXISTS exam_schools_school ON exam_schools(school, exam_id);
+CREATE INDEX IF NOT EXISTS exam_degree_plans_plan ON exam_degree_plans(degree_plan, exam_id);
+`;
+
 export const METADATA_TABLES = `
 CREATE TABLE subjects (
   code TEXT PRIMARY KEY,
@@ -51,7 +62,7 @@ CREATE TABLE exam_languages (
   language TEXT NOT NULL,
   PRIMARY KEY (exam_id, language)
 );
-`;
+${METADATA_INDEXES}`;
 
 /** Key/value facts about the store itself (seed loaded at, last sync, …). */
 export const META_TABLE = `

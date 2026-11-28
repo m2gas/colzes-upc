@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import {
   CONTENT_TABLES,
   META_TABLE,
+  METADATA_INDEXES,
   METADATA_TABLE_NAMES,
   METADATA_TABLES,
   SCHEMA_VERSION,
@@ -225,6 +226,7 @@ export class Store {
     db.exec(TEXT_KINDS);
     const store = new Store(db, pdfDir);
     store.migrate();
+    db.exec(METADATA_INDEXES);
     store.ensureSearchIndex();
     // Backfill: downloaded Exams whose text hasn't been read for a kind (by this parser version). Offline.
     store.transaction(() => store.readKindsFromCachedText());
@@ -242,19 +244,35 @@ export class Store {
 
   /** Loads a seed rendered by `renderSeed`. Atomic: on any error nothing is kept. */
   loadSeed(sql: string): void {
+    this.transaction(() => this.loadSeedRows(sql));
+  }
+
+  /**
+   * Replaces every metadata table with a new seed, as after a SCHEMA_VERSION
+   * bump: downloaded text (`exam_contents`), the kinds read from it and the
+   * PDFs stay. Exams the top-up had added are dropped with the rest; the next
+   * top-up fetches whatever is newer than the new seed. Atomic.
+   */
+  replaceSeed(sql: string): void {
+    this.transaction(() => {
+      this.resetMetadata();
+      this.loadSeedRows(sql);
+    });
+  }
+
+  /** Call inside a transaction. */
+  private loadSeedRows(sql: string): void {
     const format = sql.match(/^-- format: (\d+)$/m)?.[1];
     if (Number(format) !== SEED_FORMAT) {
       throw new Error(`Unsupported seed format ${format ?? "(missing)"}; expected ${SEED_FORMAT}`);
     }
     const scopeIds = sql.match(/^-- scope-ids: (.*)$/m)?.[1] ?? "";
-    this.transaction(() => {
-      this.db.exec(sql);
-      this.rebuildSearchIndex();
-      // Cached Exams back in the metadata after a rebuild: their Subject names are known again.
-      this.readKindsFromCachedText();
-      this.setMeta("seed_loaded_at", new Date().toISOString());
-      this.setMeta("scope_ids", scopeIds);
-    });
+    this.db.exec(sql);
+    this.rebuildSearchIndex();
+    // Cached Exams back in the metadata after a rebuild: their Subject names are known again.
+    this.readKindsFromCachedText();
+    this.setMeta("seed_loaded_at", new Date().toISOString());
+    this.setMeta("scope_ids", scopeIds);
   }
 
   topUpWatermark(): TopUpWatermark {
@@ -325,14 +343,17 @@ export class Store {
       .prepare(
         `SELECT s.code, s.name FROM subjects s
           WHERE EXISTS (SELECT 1 FROM exams e WHERE e.subject_code = s.code)
-            AND (?1 IS NULL OR EXISTS (
-                  SELECT 1 FROM exam_schools xs JOIN exams xe ON xe.id = xs.exam_id
-                   WHERE xe.subject_code = s.code AND colzes_match(xs.school, ?1) > 0))
-            AND (?2 IS NULL OR EXISTS (
-                  SELECT 1 FROM exam_degree_plans xd JOIN exams xe ON xe.id = xd.exam_id
-                   WHERE xe.subject_code = s.code AND colzes_match(xd.degree_plan, ?2) > 0))`,
+            AND (?1 IS NULL OR s.code IN (
+                  SELECT xe.subject_code FROM exam_schools xs JOIN exams xe ON xe.id = xs.exam_id
+                   WHERE xs.school IN (SELECT value FROM json_each(?1))))
+            AND (?2 IS NULL OR s.code IN (
+                  SELECT xe.subject_code FROM exam_degree_plans xd JOIN exams xe ON xe.id = xd.exam_id
+                   WHERE xd.degree_plan IN (SELECT value FROM json_each(?2))))`,
       )
-      .all(blankToNull(school), blankToNull(degreePlan)) as { code: string; name: string }[];
+      .all(...[this.namesMatching("school", school), this.namesMatching("degree_plan", degreePlan)].map(jsonOrNull)) as {
+      code: string;
+      name: string;
+    }[];
     const count = this.db.prepare("SELECT COUNT(*) AS n FROM exams WHERE subject_code = ?");
     const rows = rankSubjects(candidates, query, MAX_SUBJECT_RESULTS, (code) =>
       Number((count.get(code) as { n: number }).n),
@@ -363,17 +384,39 @@ export class Store {
    * Exams also tagged with a matching School (by acronym or name fragment) count.
    */
   listDegreePlans({ school }: { school?: string } = {}): DegreePlanSummary[] {
-    const rows = this.db
-      .prepare(
-        `SELECT d.degree_plan AS name, COUNT(DISTINCT d.exam_id) AS exam_count
-           FROM exam_degree_plans d
-          WHERE ?1 IS NULL OR EXISTS (
-                SELECT 1 FROM exam_schools xs WHERE xs.exam_id = d.exam_id AND colzes_match(xs.school, ?1) > 0)
-          GROUP BY d.degree_plan
-          ORDER BY d.degree_plan`,
-      )
-      .all(blankToNull(school)) as { name: string; exam_count: number }[];
+    // One row per (Exam, Degree Plan) by the primary key, so COUNT(*) counts distinct Exams.
+    // The School filter is resolved to its matching names first, so SQLite never calls back
+    // into JS per row, and it gets its own statement: an `? IS NULL OR …` defeats the index.
+    const schools = this.namesMatching("school", school);
+    const rows = (
+      schools === null
+        ? this.db
+            .prepare("SELECT degree_plan AS name, COUNT(*) AS exam_count FROM exam_degree_plans GROUP BY degree_plan ORDER BY degree_plan")
+            .all()
+        : this.db
+            .prepare(
+              `SELECT d.degree_plan AS name, COUNT(*) AS exam_count
+                 FROM exam_degree_plans d
+                WHERE d.exam_id IN (SELECT xs.exam_id FROM exam_schools xs WHERE xs.school IN (SELECT value FROM json_each(?)))
+                GROUP BY d.degree_plan
+                ORDER BY d.degree_plan`,
+            )
+            .all(JSON.stringify(schools))
+    ) as { name: string; exam_count: number }[];
     return rows.map((r) => ({ name: r.name, exam_count: Number(r.exam_count) }));
+  }
+
+  /**
+   * The School or Degree Plan names a filter matches (by acronym or name
+   * fragment), or null for no filter. There are only a few hundred, so they
+   * are matched in JS once and SQL filters with `IN`.
+   */
+  private namesMatching(column: "school" | "degree_plan", filter: string | undefined): string[] | null {
+    const query = blankToNull(filter);
+    if (query === null) return null;
+    const table = column === "school" ? "exam_schools" : "exam_degree_plans";
+    const names = this.db.prepare(`SELECT DISTINCT ${column} AS v FROM ${table}`).all() as { v: string }[];
+    return names.map((r) => r.v).filter((name) => matchName(name, query) > NameMatch.None);
   }
 
   /** A Subject's Exams, newest first, filtered by year range, language and kind. Null if no such Subject. */
@@ -520,15 +563,14 @@ export class Store {
       subjectCode = subject.code;
     }
 
-    const rows = this.db
+    // Two passes: every match ranked with only its kind (common words match thousands of
+    // Exams across every School), then the full row for the Exams actually returned.
+    const ranked = this.db
       .prepare(
-        `SELECT e.id, e.title, e.year, e.access, e.uri, ${MERGED_KIND_COLUMNS},
-                s.code AS subject_code, s.name AS subject_name,
-                EXISTS (SELECT 1 FROM exam_contents c WHERE c.exam_id = e.id) AS cached
+        `SELECT e.id, CASE WHEN e.kind <> 'unknown' THEN e.kind ELSE COALESCE(t.kind, 'unknown') END AS kind
            FROM exam_search
            JOIN exams e ON e.id = exam_search.exam_id
            ${TEXT_KIND_JOIN}
-           LEFT JOIN subjects s ON s.code = e.subject_code
           WHERE exam_search MATCH :match
             AND (:code IS NULL OR e.subject_code = :code)
             AND (:year_from IS NULL OR e.year >= :year_from)
@@ -543,7 +585,24 @@ export class Store {
         year_from: search.yearFrom ?? null,
         year_to: search.yearTo ?? null,
         language: search.language ?? null,
-      }) as {
+      }) as { id: string; kind: ExamKind }[];
+
+    const kind_counts = Object.fromEntries(EXAM_KINDS.map((k) => [k, 0])) as Record<ExamKind, number>;
+    for (const r of ranked) kind_counts[r.kind]++;
+    const matching = ranked.filter((r) => !search.kind || r.kind === search.kind);
+    const shown = matching.slice(0, MAX_SEARCH_RESULTS).map((r) => r.id);
+
+    const details = this.db
+      .prepare(
+        `SELECT e.id, e.title, e.year, e.access, e.uri, ${MERGED_KIND_COLUMNS},
+                s.code AS subject_code, s.name AS subject_name,
+                EXISTS (SELECT 1 FROM exam_contents c WHERE c.exam_id = e.id) AS cached
+           FROM exams e
+           ${TEXT_KIND_JOIN}
+           LEFT JOIN subjects s ON s.code = e.subject_code
+          WHERE e.id IN (SELECT value FROM json_each(?))`,
+      )
+      .all(JSON.stringify(shown)) as {
       id: string;
       title: string;
       year: number | null;
@@ -557,14 +616,12 @@ export class Store {
       subject_name: string | null;
       cached: number;
     }[];
-
-    const kind_counts = Object.fromEntries(EXAM_KINDS.map((k) => [k, 0])) as Record<ExamKind, number>;
-    for (const r of rows) kind_counts[r.kind]++;
-    const matching = rows.filter((r) => !search.kind || r.kind === search.kind);
+    const byId = new Map(details.map((r) => [r.id, r]));
+    const rows = shown.map((id) => byId.get(id)!);
 
     const languages = this.db.prepare("SELECT language AS v FROM exam_languages WHERE exam_id = ? ORDER BY 1");
     const cachedText = this.db.prepare("SELECT text FROM exam_contents WHERE exam_id = ?");
-    const exams = matching.slice(0, MAX_SEARCH_RESULTS).map((r): ExamSearchHit => {
+    const exams = rows.map((r): ExamSearchHit => {
       const text = (cachedText.get(r.id) as { text: string } | undefined)?.text ?? "";
       const inTitle = containsAnyWord(r.title, search.words);
       const inText = containsAnyWord(text, search.words);
@@ -736,13 +793,18 @@ export class Store {
     const { user_version } = this.db.prepare("PRAGMA user_version").get() as { user_version: number };
     if (user_version === SCHEMA_VERSION) return;
     this.transaction(() => {
-      for (const t of METADATA_TABLE_NAMES) this.db.exec(`DROP TABLE IF EXISTS ${t}`);
-      this.db.exec(METADATA_TABLES);
-      // The search index is derived from the dropped tables: empty it until the seed reloads.
-      this.rebuildSearchIndex();
-      this.db.exec("DELETE FROM meta WHERE key IN ('seed_loaded_at', 'scope_ids', 'last_sync_at', 'top_up')");
+      this.resetMetadata();
       this.db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     });
+  }
+
+  /** Empty metadata tables, as before the first seed. Content tables are untouched. Call inside a transaction. */
+  private resetMetadata(): void {
+    for (const t of METADATA_TABLE_NAMES) this.db.exec(`DROP TABLE IF EXISTS ${t}`);
+    this.db.exec(METADATA_TABLES);
+    // The search index is derived from the dropped tables: empty it until the seed reloads.
+    this.rebuildSearchIndex();
+    this.db.exec("DELETE FROM meta WHERE key IN ('seed_loaded_at', 'scope_ids', 'last_sync_at', 'top_up')");
   }
 
   private getMeta(key: string): string | undefined {
@@ -764,6 +826,10 @@ export class Store {
       throw err;
     }
   }
+}
+
+function jsonOrNull(v: string[] | null): string | null {
+  return v === null ? null : JSON.stringify(v);
 }
 
 function blankToNull(v: string | undefined): string | null {

@@ -6,7 +6,7 @@ It is written for the maintainer's machine: Linux, Brave and Firefox (no Chrome)
 
 Terms follow [`GLOSSARY.md`](../GLOSSARY.md): **Exam** (a real past exam paper in UPCommons), **Practice Exam** (what your agent composes), **Final**, **Partial**, **Resit**, **Quiz**, **Subject**, **Degree Plan**, **School**.
 
-Every command, tool name, argument and message below was checked against the source (`src/main.ts`, `src/tools/`, `src/prompts/`, `src/session/`, `src/exams/`) on `docs/users-manual`. The expected values come from the real ETSEIB seed (`seed/seed.sql`: 7,698 Exams, 629 Subjects, 79 Degree Plans). Numbers can move by a few if UPCommons published new Exams since 2026-11-27. That's the top-up working, not a failure.
+Every command, tool name, argument and message below was checked against the source (`src/main.ts`, `src/tools/`, `src/prompts/`, `src/session/`, `src/exams/`) on `docs/users-manual`. The expected values come from the real seed of every UPC School (`seed/seed.sql`: 40,904 Exams, 3,459 Subjects, 303 Degree Plans, 22 Schools; re-measured on `ticket/13-all-schools-seed`). Numbers can move by a few if UPCommons published new Exams since 2026-11-27. That's the top-up working, not a failure.
 
 **Contents**
 
@@ -131,10 +131,10 @@ Each feature says what it's for, what to do, and what you should see. "Ask the a
 
 **Expected:**
 
-- The first start takes about 3 seconds. Later starts take about 2.
-- The data dir has `colzes.sqlite` (about 9.6 MB), plus `colzes.sqlite-wal` and `-shm`, and an empty `pdfs/`.
-- The server logs `[colzes] Loaded seed /path/to/upc-mcp-server/seed/seed.sql into /home/<you>/colzes-try` to stderr. You see it in the `cz` output if you drop the `2>/dev/null`, or in Claude Code's MCP logs (`claude --debug`).
-- `status` reports `index.exams_indexed: 7698`, `exams_cached: 0`, and `seed_loaded_at` set to now.
+- The first start takes about 3 seconds, most of it loading the index of every School. Later starts take under a second.
+- The data dir has `colzes.sqlite` (about 66 MB), plus `colzes.sqlite-wal` and `-shm`, and an empty `pdfs/`.
+- The server logs `[colzes] First start: loading the Exam index from /path/to/upc-mcp-server/seed/seed.sql (a few seconds)…`, then `[colzes] Loaded seed /path/to/upc-mcp-server/seed/seed.sql into /home/<you>/colzes-try` to stderr. You see it in the `cz` output if you drop the `2>/dev/null`, or in Claude Code's MCP logs (`claude --debug`).
+- `status` reports `index.exams_indexed: 40904`, `exams_cached: 0`, and `seed_loaded_at` set to now.
 
 - [ ] F1 passes.
 
@@ -151,7 +151,7 @@ Each feature says what it's for, what to do, and what you should see. "Ask the a
 **Expected:** `index.top_up`:
 
 - Right after start: `state: "running"`, `finished_at: null`, `exams_added: null`.
-- A few seconds later: `state: "succeeded"`, `exams_added: 0` (or a small number if UPCommons published Exams after 2026-11-27 10:42:57Z, the seed's newest), `message: null`, and `index.last_sync_at` equal to `top_up.finished_at`. If Exams were added, `exams_indexed` grows by `exams_added` and `newest_exam_added_at` moves.
+- A few seconds later: `state: "succeeded"`, `exams_added: 0` (or a small number if UPCommons published Exams after 2026-11-27 12:57:30Z, the seed's newest), `message: null`, and `index.last_sync_at` equal to `top_up.finished_at`. If Exams were added, `exams_indexed` grows by `exams_added` and `newest_exam_added_at` moves.
 - The server logs `[colzes] Top-up succeeded` (or `Top-up succeeded: N new Exams`).
 
 `cz` can't show the finished state: each `cz` call stops the server straight away, so it always sees `running`. Use the agent.
@@ -169,9 +169,9 @@ Each feature says what it's for, what to do, and what you should see. "Ask the a
 ```json
 {
   "index": {
-    "exams_indexed": 7698,
+    "exams_indexed": 40904,
     "exams_cached": 0,
-    "newest_exam_added_at": "2026-11-27T10:42:57Z",
+    "newest_exam_added_at": "2026-11-27T12:57:30Z",
     "seed_loaded_at": "<when F1 ran>",
     "last_sync_at": "<after F2: when the top-up finished>",
     "top_up": { "state": "…", "started_at": "…", "finished_at": "…", "exams_added": 0, "message": null }
@@ -197,12 +197,12 @@ Ask the agent each of these, or run the `cz` line:
 | Ask the agent | Tool call | Expected |
 | --- | --- | --- |
 | "Find Subject 240EI011 in Colzes." | `find_subjects { query: "240EI011" }` | One result: `CONTROL DE PROCESSOS`, `match: "code"`, `exam_count: 57`, Degree Plans `MÀSTER UNIVERSITARI EN ENGINYERIA DE L'ENERGIA (Pla 2022)` and `MÀSTER UNIVERSITARI EN ENGINYERIA INDUSTRIAL (Pla 2014)`, School `Escola Tècnica Superior d'Enginyeria Industrial de Barcelona`. |
-| "Find termotecnia." (no accent) | `find_subjects { query: "termotecnia" }` | Two separate results, both `match: "name"`: `240171 TERMOTÈCNIA` (45 Exams; GETI Pla 2010 and 2022 plus Automoció Pla 2017; Schools ETSEIB and Manresa) and `240782 TERMOTÈCNIA` (2 Exams, GRAU EN TECNOLOGIES INDUSTRIALS I ANÀLISI ECONÒMICA). Same name, different codes: never merged. |
-| "Find fisica i." | `find_subjects { query: "fisica i" }` | 4 results: the three `FÍSICA I` first, by Exam count (`21763` 47, `240016` 25, `240714` 1; `match: "name"`), then `230488 ASTROFÍSICA I COSMOLOGIA` (`match: "fragment"`, "astro**física i** cosmologia"). No `FÍSICA II`: a numeral matches only the same numeral. Accents ignored. |
-| "Find física 1." | `find_subjects { query: "física 1" }` | The same three `FÍSICA I`, `match: "name"`: Roman and Arabic numerals are equal. |
-| "Find fisca." (typo) | `find_subjects { query: "fisca" }` | 10 results, all `match: "fuzzy"` (the cap): the three `FÍSICA I` first, then `22861` and `240026 FÍSICA II`, then `FÍSICA MODERNA` (22404), `QUÍMICA FÍSICA`, `FÍSICA NUCLEAR`, `FÍSICA DE FLUIDS`, `METAL·LÚRGIA FÍSICA`. |
-| "Find electrotecnica." (typo for ELECTROTÈCNIA) | `find_subjects { query: "electrotecnica" }` | 7 results, all `match: "fuzzy"`: the four `ELECTROTÈCNIA` first (`240053` 45, `23702` 20, `23763` 19, `240761` 7), then `ELECTROTÈCNIA AVANÇADA`, `AMPLIACIÓ D'ELECTROTÈCNIA`, `ELECTROTÈCNIA I MÀQUINES ELÈCTRIQUES`. No `ELECTRÒNICA`. |
-| "Find the Subject CP." (acronym) | `find_subjects { query: "CP" }` | 3 results, `match: "acronym"`, by Exam count: `240EI011 CONTROL DE PROCESSOS` (57), `240EQ013 CONTROL DE PROCESSOS` (7), `POL322 CALORIMETRIA DE POLÍMERS` (1). "de" is skipped when building the acronym. |
+| "Find termotecnia." (no accent) | `find_subjects { query: "termotecnia" }` | 6 results. First three separate `TERMOTÈCNIA`, all `match: "name"`: `240171` (45 Exams; GETI Pla 2010 and 2022 plus Automoció Pla 2017; Schools ETSEIB and Manresa), `240782` (2 Exams, GRAU EN TECNOLOGIES INDUSTRIALS I ANÀLISI ECONÒMICA) and `25020` (2 Exams, Terrassa and EEBE). Same name, different codes: never merged. Then two `TERMOTÈCNIA I MECÀNICA DE FLUIDS` (`prefix`, Nàutica) and `280640 TERMODINÀMICA APLICADA I TERMOTÈCNIA` (`words`). |
+| "Find fisica i." | `find_subjects { query: "fisica i" }` | 32 results. First 18 `FÍSICA I` (one is spelled `FÍSICA 1`), `match: "name"`, by Exam count: `340023` 81 (Vilanova), `21763` 47, `3200031` 45, … `240016` 25 … `240714` 1. Then `FÍSICA I (H)` (`prefix`), `FÍSICA APLICADA I` and `FONAMENTS DE FÍSICA I (…)` (`words`), and last `BIOFÍSICA I`, `230488 ASTROFÍSICA I COSMOLOGIA` (`fragment`, "astro**física i** cosmologia"). No plain `FÍSICA II`: a numeral matches only the same numeral. Accents ignored. |
+| "Find física 1." | `find_subjects { query: "física 1" }` | The same 18 `FÍSICA I` / `FÍSICA 1` first, `match: "name"`: Roman and Arabic numerals are equal. |
+| "Find fisca." (typo) | `find_subjects { query: "fisca" }` | 5 results, all `match: "words"`: five `GESTIÓ FISCAL, MERCANTIL, COMUNITÀRIA I FINANCERA` (Terrassa, 1993 plans), because "fisca" starts "FISCAL". **No FÍSICA**: with 5 strict matches the fuzzy tier doesn't run. See known issue 9. On the ETSEIB-only seed this gave 10 `fuzzy` FÍSICA results. |
+| "Find electrotecnica." (typo for ELECTROTÈCNIA) | `find_subjects { query: "electrotecnica" }` | 10 results (the cap), all `match: "fuzzy"`, all named `ELECTROTÈCNIA`, by Exam count: `240053` 45, `23702` 20, `23763` 19, then `17378`, `240761`, `25019` (7 each), `17354`, `340121`, `14578`, `29542`. No `ELECTRÒNICA`. |
+| "Find the Subject CP." (acronym) | `find_subjects { query: "CP" }` | 8 results, all `match: "acronym"`. First `240EI011 CONTROL DE PROCESSOS` (57) and `240EQ013 CONTROL DE PROCESSOS` (7), then other Schools' CP Subjects such as `26251 CÀLCUL DE PROBABILITATS` and `320030 COMPLEMENTS DE PROGRAMACIÓ`, plus `POL322 CALORIMETRIA DE POLÍMERS`. Within the tier, a name the query covers more of comes first, then more Exams. "de" is skipped when building the acronym. |
 | "Find física i in GETI at ETSEIB." | `find_subjects { query: "fisica i", school: "ETSEIB", degree_plan: "GETI" }` | 2 results: `240016 FÍSICA I` (`name`), then `230488 ASTROFÍSICA I COSMOLOGIA` (`fragment`). The Enginyeria Química `FÍSICA I` (21763) and 240714 are gone. "GETI" matches GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS by acronym. Each result still lists all its Degree Plans. |
 | "Find control de processos in a Pla 2022 Degree Plan." | `find_subjects { query: "control de processos", degree_plan: "Pla 2022" }` | Only `240EI011` (240EQ013's only plan is Pla 2012). |
 | "Find zzzz." | `find_subjects { query: "zzzz" }` | `{ "subjects": [] }`, not an error. |
@@ -217,9 +217,9 @@ Terminal form: `cz --method tools/call --tool-name find_subjects --tool-arg 'que
 
 | Ask the agent | Tool call | Expected |
 | --- | --- | --- |
-| "Which Degree Plans does Colzes have?" | `list_degree_plans {}` | 79 Degree Plans sorted by name, each with `exam_count`, from `ARQUITECTURA TÈCNICA (Pla 1989)` (3) to … `ENGINYERIA INDUSTRIAL (Pla 1994)` (2,912) … |
-| "Which Degree Plans have ETSEIB Exams?" | `list_degree_plans { school: "ETSEIB" }` | 76 Degree Plans. Counts include only Exams also tagged ETSEIB. |
-| "Which Degree Plans have Exams from the Manresa school?" | `list_degree_plans { school: "Manresa" }` | 8 Degree Plans, e.g. `GRAU EN ENGINYERIA D'AUTOMOCIÓ (Pla 2017)` 192, `GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)` 134. |
+| "Which Degree Plans does Colzes have?" | `list_degree_plans {}` | 303 Degree Plans sorted by name, each with `exam_count`, from `ARQUITECTURA (Pla 1993)` (1) to … The biggest: `GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)` (5,405), `GRAU EN ENGINYERIA MECÀNICA (Pla 2009)` (3,196). |
+| "Which Degree Plans have ETSEIB Exams?" | `list_degree_plans { school: "ETSEIB" }` | 77 Degree Plans, e.g. `ENGINYERIA INDUSTRIAL (Pla 1994)` 2,912, `GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)` 658. Counts include only Exams also tagged ETSEIB. |
+| "Which Degree Plans have Exams from the Manresa school?" | `list_degree_plans { school: "Manresa" }` | 33 Degree Plans, e.g. `GRAU EN ENGINYERIA D'AUTOMOCIÓ (Pla 2017)` 328, `GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)` 134. |
 | "I'm in GETI 2022. What's the exact name of my Degree Plan?" | `list_degree_plans`, then the agent picks | `GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)`. |
 
 - [ ] F5 passes.
@@ -244,11 +244,11 @@ Terminal form: `cz --method tools/call --tool-name list_exams --tool-arg 'subjec
 
 ### F7. `get_exam` without a session
 
-**For:** reading an Exam's text. Open-access Exams never need a login. Restricted ones (7,694 of the 7,698) need your UPCommons session, and without one you get a clear message telling you to log in.
+**For:** reading an Exam's text. Open-access Exams never need a login. Restricted ones (40,642 of the 40,904) need your UPCommons session, and without one you get a clear message telling you to log in.
 
 Make sure you're **not** logged in on the throwaway dir: `status` says `logged_in: false`.
 
-**7a. Open access, no login.** There are 4 open-access ETSEIB Exams: 3 FÍSICA I (240016) and 1 ELECTROTÈCNIA (240761). Ask the agent:
+**7a. Open access, no login.** 262 Exams are open access across UPC. At ETSEIB there are 4: 3 FÍSICA I (240016) and 1 ELECTROTÈCNIA (240761). Ask the agent:
 
 > Read the Colzes Exam 8998dcf7-4bbb-4ef7-8545-002647f931ed.
 
@@ -494,8 +494,8 @@ COLZES_DATA_DIR="$HOME/.local/share/colzes" node dist/cli.js kind-report
 ```
 
 ```
-Indexed Exams: 7698. Kind from the title: 1920; from downloaded text: 41; unknown: 5737 (74.5%).
-Title names no kind: 5778 (75.1%).
+Indexed Exams: 40904. Kind from the title: 18681; from downloaded text: 41; unknown: 22182 (54.2%).
+Title names no kind: 22223 (54.3%).
 
 Downloaded Exams: 102.
   Title names no kind: 66. Classified from the text: 41 (62.1%) = final 22, partial 15, resit 4, quiz 0; still unknown: 25.
@@ -521,7 +521,7 @@ Each Exam prints a line `<title>  [title: <kind>, text: <kind>[ <n>] → <kind_s
 **For:** rebuilding `seed/seed.sql` from UPCommons' public API, for the Schools in `config/scope.json`. Metadata only, never PDFs.
 
 > [!CAUTION]
-> The full ETSEIB build harvests **live UPCommons for about 10 minutes** (77 pages of 100 Exams). Without `--out` it **overwrites `seed/seed.sql` in your checkout**. You can skip F16: the seed was built and checked on 2026-11-28 (ticket 11). If you try it, use a tiny scope and a scratch output file.
+> The full build harvests **live UPCommons for about 30 minutes** (410 pages of 100 Exams, every School). Without `--out` it **overwrites `seed/seed.sql` in your checkout**. You can skip F16: the seed was built and checked on 2026-11-28 (ticket 13). If you try it, use a tiny scope and a scratch output file.
 
 Tiny scope: one Degree Plan collection (`67c9b527-55e6-4339-9596-2edb347a5947`, MÀSTER UNIVERSITARI EN AUTOMÀTICA I ROBÒTICA (Pla 2012) in the test fixtures, about 99 Exams, a single page):
 
@@ -742,3 +742,4 @@ Found while checking the docs against the code on `docs/users-manual`. Nothing w
 6. **The README's `npx -y colzes` instructions don't work yet.** Ticket 11 is `ready-for-human`: `version` is still `0.0.0` and the package hasn't been published. Until then, only the checkout setup in this manual works. (`README.md`, Install and Connect your agent)
 7. **Ticket 07 is still `ready-for-human`.** Its last box ("Verified manually with a real UPC account") was in effect done when the maintainer logged in to measure ticket 12. F8 and F14 here cover its manual check, so the ticket can be closed from this manual's report.
 8. **`build-seed` without `--out` overwrites the seed inside the package.** That's intended for `npm run build-seed` in a checkout, but `colzes build-seed` from an npm install would write into the installed package's `seed/`. The usage text doesn't say where the default output goes. (`src/main.ts`, `DEFAULT_SEED_PATH`)
+9. **Found on `ticket/13-all-schools-seed`: with every School, the typo "fisca" no longer finds FÍSICA.** Five Terrassa Subjects named `GESTIÓ FISCAL, MERCANTIL, COMUNITÀRIA I FINANCERA` match "fisca" as a word start (`match: "words"`). Fuzzy matching runs only when the other tiers find fewer than 5 Subjects (`FUZZY_WHEN_FEWER_THAN`), so the FÍSICA guesses never appear. On the ETSEIB-only seed the same query gave 10 `fuzzy` FÍSICA results. A larger index makes this more likely for any short typo that happens to start a real word. Possible fix: also run the fuzzy tier when no strict match is better than `words`. Not changed in ticket 13, because ticket 14's live lookup triggers on "only fuzzy results" and the two should be decided together. (`src/store/subject-match.ts`)

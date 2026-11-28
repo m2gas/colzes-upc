@@ -12,7 +12,9 @@ It runs on your own computer. Your agent (Claude Code, Claude Desktop, Cursor or
 - search the Exams you've downloaded by keyword;
 - compose a **Practice Exam** from them, citing the Exams each question is based on.
 
-The first release covers ETSEIB: 7,698 Exams across 629 Subjects and 79 Degree Plans.
+It covers every UPC School: 40,904 Exams across 3,459 Subjects, 303 Degree Plans and 22 Schools. The largest are Terrassa (ESEIAAT, 10,312 Exams), FIB (8,982), ETSEIB (7,500), FME (4,918), Vilanova (EPSEVG, 3,850), ETSETB (3,242), EPSEB (2,173), EEBE (1,109) and Manresa (1,026). An Exam can be tagged with several Schools.
+
+Upgrading from the first, ETSEIB-only release? The first start after the update rebuilds the index for every School. That takes a few seconds, once, and keeps the Exams you've already downloaded.
 
 > [!IMPORTANT]
 > **Colzes is unofficial and is not affiliated with, endorsed by, or run by the Universitat Politècnica de Catalunya (UPC).** It is a student project. See [Privacy, data and licences](#privacy-data-and-licences).
@@ -20,7 +22,7 @@ The first release covers ETSEIB: 7,698 Exams across 629 Subjects and 79 Degree P
 ## Requirements
 
 - **Node.js 22.13 or newer** (`node --version`). Colzes uses Node's built-in SQLite.
-- A **UPC account**, to read Exams. Almost every Exam (7,694 of 7,698 at ETSEIB) is restricted to the UPC community. Searching and listing work without one.
+- A **UPC account**, to read Exams. Almost every Exam (40,642 of 40,904) is restricted to the UPC community. Searching and listing work without one.
 - **Google Chrome, Brave or Firefox**, for the `colzes login` window.
 
 ## Install
@@ -125,11 +127,11 @@ Each Exam's kind (Final, Partial, Resit or Quiz) comes from its title, or from i
 
 ## How Exam kinds are classified
 
-Knowing which Exams are Finals and which are Partials matters when your agent builds a Practice Exam "like a Final". UPCommons doesn't store the kind as data. It's only in the title, and most titles don't say it: 5,778 of ETSEIB's 7,698 Exams (**75.1%**) have titles like "QUÍMICA II (2n quadrimestre)" or "FÍSICA (Examen 1r quadrim.)", which give only the term.
+Knowing which Exams are Finals and which are Partials matters when your agent builds a Practice Exam "like a Final". UPCommons doesn't store the kind as data. It's only in the title, and many titles don't say it: 22,223 of the 40,904 Exams (**54.3%**; 76.9% of those tagged ETSEIB) have titles like "QUÍMICA II (2n quadrimestre)" or "FÍSICA (Examen 1r quadrim.)", which give only the term.
 
 Colzes classifies each Exam in three steps:
 
-1. **The title.** When the seed is built, the title is parsed for explicit words: "Examen final", "Parcial 2", "3r Parcial", "Reavaluació", "Control", "Quiz", "solucions". This gives 1,920 Exams a kind: 868 Partials, 839 Finals, 121 Resits and 92 Quizzes.
+1. **The title.** When the seed is built, the title is parsed for explicit words: "Examen final", "Parcial 2", "3r Parcial", "Reavaluació", "Control", "Quiz", "solucions". This gives 18,681 Exams a kind: 9,957 Partials, 7,375 Finals, 934 Quizzes and 415 Resits.
 2. **The downloaded text.** When an Exam is downloaded (by `get_exam` or `sync_subject`) and its title names no kind, Colzes reads the header of its text with the same rules. The header is the first few lines, up to the first problem. Many Exams open with a line like "FÍSICA 1, 16 de gener de 2025 … EXAMEN FINAL". The title always wins when it names a kind. Exams you downloaded before this feature are classified once when the server starts, from the text already on your computer, with no requests to UPCommons.
 3. **Your agent's judgement.** Whatever is still `unknown` is left to the agent, which can read the title, the date and the Exam itself. `list_exams` always reports `kind_counts`, so a "Final" filter never silently hides the unknowns.
 
@@ -148,7 +150,8 @@ The text step is deliberately conservative, because a wrong kind is worse than `
 
 | | Exams | Unknown kind |
 | --- | --- | --- |
-| Title only (the seed, all of ETSEIB) | 7,698 | 5,778 (75.1%) |
+| Title only (the seed, every School) | 40,904 | 22,223 (54.3%) |
+| Title only, Exams tagged ETSEIB | 7,500 | 5,770 (76.9%) |
 | CONTROL DE PROCESSOS (240EI011), title only → after download | 57 | 33 (57.9%) → 11 (19.3%) |
 | TERMOTÈCNIA (240171), title only → after download | 45 | 33 (73.3%) → 14 (31.1%) |
 | Both Subjects, title only → after download | 102 | 66 (64.7%) → 25 (24.5%) |
@@ -156,7 +159,7 @@ The text step is deliberately conservative, because a wrong kind is worse than `
 Measured for the text step, without logging in:
 
 - **Real headers:** all 4 open-access ETSEIB Exams, downloaded through Colzes' normal throttled client. All 4 already have a kind from their title, so they can't show any gain. They do show how real headers read. 2 agree with the title ("EXAMEN FINAL", and "Midterm exam" for a Partial). 1 says nothing ("EXAMEN DE LABORATORI"). 1 contradicts its title: the header says "REAVALUACIÓ 1a PART" under a title that says "Examen final", and the title wins.
-- **Synthetic headers from every real title:** each of the 7,698 seed titles was put into a header laid out like those 4 real ones, followed by a problem full of misleading words ("velocitat final", "volum de control", "pressions parcials", "com a l'examen final"). For the 1,920 titles that name a kind, the header step finds the same kind and number in 1,908 (99.4%). The other 12 stay `unknown` on purpose: two kinds in one title ("Examen parcial_Quiz"), a bare "Control", "recuperació parcial", "3 Control", and the typo "Exame Final". None got a different kind. For the 5,778 titles with no kind, **0** were given one, so the problem text never leaked in.
+- **Synthetic headers from every real title** (ticket 12, on the ETSEIB-only seed): each of the 7,698 seed titles was put into a header laid out like those 4 real ones, followed by a problem full of misleading words ("velocitat final", "volum de control", "pressions parcials", "com a l'examen final"). For the 1,920 titles that name a kind, the header step finds the same kind and number in 1,908 (99.4%). The other 12 stay `unknown` on purpose: two kinds in one title ("Examen parcial_Quiz"), a bare "Control", "recuperació parcial", "3 Control", and the typo "Exame Final". None got a different kind. For the 5,778 titles with no kind, **0** were given one, so the problem text never leaked in.
 
 **Measured on real restricted Exams (2026-11-28).** The maintainer logged in, ran `sync_subject` on two Subjects (102 Exams, all downloaded, none failed), then ran `colzes kind-report`. Only counts were read: no Exam text left the machine.
 
@@ -164,7 +167,7 @@ Measured for the text step, without logging in:
 - **Titles that do name a kind** (the accuracy check): 31 of 36 headers agree with the title, 4 say nothing, and 1 disagrees, in which case the title wins. No contradiction was ever turned into a wrong kind.
 - **All of ETSEIB after downloading only these two Subjects:** `unknown` goes from 5,778 to 5,737. Every Subject that students sync gets classified the same way, offline, with no LLM.
 
-How many of all 5,778 unknowns this fixes depends on each Subject's headers. Old scanned Exams have no text and stay `unknown`. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
+How many of the 22,223 unknowns this fixes depends on each Subject's headers. Old scanned Exams have no text and stay `unknown`. To measure another Subject, see [Measuring kind classification](#measuring-kind-classification-maintainers).
 
 ## The Practice Exam prompt
 
@@ -225,7 +228,7 @@ To point an MCP client at your checkout, use `node /path/to/upc-mcp-server/dist/
 npm run build-seed
 ```
 
-This takes about 10 minutes for ETSEIB (77 pages of 100 Exams, throttled). It downloads metadata only, never PDFs. To add a School, add its UPCommons community to `config/scope.json` and rebuild.
+This takes about 30 minutes for every School (410 pages of 100 Exams, oldest upload first, throttled to one request at a time). It downloads metadata only, never PDFs. `config/scope.json` names UPCommons' Exàmens community itself, so a new School's Exams are included on the next rebuild with no config change. The rows are grouped into multi-row `INSERT`s, one row per line, so a rebuild's diff still shows each Exam that changed. If a release's seed covers different scopes from a student's index, the first start rebuilds the index from it and keeps their downloaded Exams.
 
 ### Measuring kind classification (maintainers)
 

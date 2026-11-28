@@ -109,6 +109,12 @@ Extending:
   following symlinks) and `loosenModes(dir)` (an install an older Colzes left
   0775/0664). Skipped on Windows, where POSIX modes don't apply.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
+- Every School (ticket 13): the shipped scope is the Exàmens community, `SCOPES.EXAMS`. The fixture
+  loaders add it to every recorded Exam's `scopes`, so the stub serves all of them for it, as
+  UPCommons does for a parent community. `ETSEIB_SCOPE` (the pre-13 config) stays the harness
+  default. An upgrade from an ETSEIB-only install is two seeds built from the same stub, both
+  reachable through the MCP boundary with no `support/` helper: start on the `ETSEIB_SCOPE`
+  seed, then start the same `dataDir` with a `SCOPES.EXAMS` seed (`test/all-schools.test.ts`).
 - Every start runs the incremental top-up (one or more `discover` requests with
   `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and
   the stub's traffic are settled when it returns; pass `waitForTopUp: false` to

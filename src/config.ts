@@ -7,7 +7,7 @@ import { z } from "zod";
  * School is a new scope file plus a seed rebuild.
  */
 export const HarvestScopeSchema = z.object({
-  /** Human label written into the seed header, e.g. "ETSEIB". */
+  /** Human label written into the seed header, e.g. "UPC (all Schools)". */
   label: z.string().min(1),
   /** UPCommons community or collection UUIDs to harvest; overlaps are deduped. */
   scopes: z

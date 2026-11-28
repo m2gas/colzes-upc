@@ -1,6 +1,6 @@
 # Local server with per-user UPC login
 
-Almost all UPCommons Exams (7,694 of 7,698 at ETSEIB) are restricted to the UPC community and marked "Tots els drets reservats", so any central copy served to others is reproduction/distribution without authorization. We therefore ship a local (stdio) MCP server: each student signs in to UPCommons as themselves, and Exams are downloaded and cached only on their machine — the same access they already have in a browser. A hosted server is deferred until UPC authorizes it.
+Almost all UPCommons Exams (40,642 of 40,904 across every UPC School; 7,694 of 7,698 when this was decided on the ETSEIB collection) are restricted to the UPC community and marked "Tots els drets reservats", so any central copy served to others is reproduction/distribution without authorization. We therefore ship a local (stdio) MCP server: each student signs in to UPCommons as themselves, and Exams are downloaded and cached only on their machine — the same access they already have in a browser. A hosted server is deferred until UPC authorizes it.
 
 ## How login works
 
