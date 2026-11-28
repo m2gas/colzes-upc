@@ -131,3 +131,25 @@ export function withContentForEveryExam(examIds: string[], open: string[] = []):
   }
   return contents;
 }
+
+/**
+ * `base` (default `recordedContents()`) with each Exam in `texts` replaced by a
+ * synthetic ORIGINAL bundle: one PDF whose text layer is those lines, no TEXT
+ * bundle. Restricted unless listed in `open`. For tests of what Colzes reads
+ * from an Exam's header (ticket 12); keep lines Latin-1 (see syntheticPdf).
+ */
+export function withExamTexts(
+  texts: Record<string, string[]>,
+  { base = recordedContents(), open = [] }: { base?: StubContents; open?: string[] } = {},
+): StubContents {
+  const contents = { ...base };
+  for (const [id, lines] of Object.entries(texts)) {
+    const prefix = id.slice(0, 8);
+    contents[id] = [
+      bundle(`${prefix}-0000-4000-8000-0000000000c0`, "ORIGINAL", [
+        pdf(`${prefix}-0000-4000-8000-0000000000c1`, "examen.pdf", lines, !open.includes(id)),
+      ]),
+    ];
+  }
+  return contents;
+}

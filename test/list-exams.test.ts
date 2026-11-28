@@ -41,11 +41,13 @@ function recordedSubjectCodes(): string[] {
 }
 
 describe("list_exams", () => {
-  it("is offered to the agent with a warning that many Exams have an unknown kind", async () => {
+  it("is offered to the agent with the real share of unknown kinds, where kinds come from, and how to improve them", async () => {
     const colzes = await colzesWithAllRecordedTitles();
     const { tools } = await colzes.client.listTools();
     const tool = tools.find((t) => t.name === "list_exams");
-    expect(tool?.description).toMatch(/about half of all Exams have kind 'unknown'/);
+    expect(tool?.description).toMatch(/75% of ETSEIB Exams have kind 'unknown'/);
+    expect(tool?.description).toMatch(/kind_source/);
+    expect(tool?.description).toMatch(/sync_subject/);
     expect(tool?.inputSchema.required).toEqual(["subject_code"]);
   });
 
@@ -66,6 +68,7 @@ describe("list_exams", () => {
       access: "open",
       url: "https://hdl.handle.net/2117/433620",
       cached: false,
+      kind_source: "title",
     });
     expect(exams.filter((e) => e.access === "open")).toHaveLength(3);
   });

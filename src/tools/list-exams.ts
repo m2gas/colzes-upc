@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EXAM_KINDS } from "../seed/title-parser.js";
+import { KIND_SOURCES } from "../store/store.js";
 import { structured, type RegisterTool } from "./context.js";
 
 /** UPCommons tags languages with ISO 639-2 codes; accept the obvious other spellings too. */
@@ -11,17 +12,34 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
 
 export const KindSchema = z.enum(EXAM_KINDS);
 
+/** An Exam's kind fields, as list_exams, search_exams and get_exam all report them. */
+export const KindFields = {
+  kind: KindSchema.describe(
+    "final, partial, resit, quiz (includes 'Control'), or unknown. From the title; when the title names no kind, " +
+      "from the header of the downloaded text (see kind_source).",
+  ),
+  sequence: z.number().int().nullable().describe("Partial or Quiz number when the title (or the text) gives one (Partial 2)."),
+  includes_solutions: z.boolean().describe("True when the title (or the text's header) says the Exam includes solutions."),
+  kind_source: z
+    .enum(KIND_SOURCES)
+    .describe(
+      "Where kind came from: title; text (the title names none, the downloaded Exam's header does); " +
+        "none (unknown: not downloaded yet or its header doesn't say either; judge it yourself from title, date and content).",
+    ),
+};
+
 export const ExamSchema = z.object({
   id: z.string().describe("Exam id; pass it to the tools that read Exams."),
   title: z.string().describe("Original UPCommons title, verbatim. Check it yourself when kind is unknown."),
   year: z.number().int().nullable().describe("Year of the issue date; null if UPCommons has none."),
-  kind: KindSchema.describe("Parsed from the title: final, partial, resit, quiz (includes 'Control'), or unknown."),
-  sequence: z.number().int().nullable().describe("Partial or Quiz number when the title gives one (Partial 2)."),
-  includes_solutions: z.boolean().describe("True when the title says the Exam includes solutions."),
+  kind: KindFields.kind,
+  sequence: KindFields.sequence,
+  includes_solutions: KindFields.includes_solutions,
   languages: z.array(z.string()).describe("ISO 639-2 codes: cat, spa, eng. Rarely more than one."),
   access: z.enum(["open", "restricted"]).describe("open: anyone can read it; restricted: needs a UPC login."),
   url: z.string().describe("The Exam's UPCommons page."),
   cached: z.boolean().describe("True when the Exam is already downloaded on this machine."),
+  kind_source: KindFields.kind_source,
 });
 
 export const registerListExams: RegisterTool = (server, { store }) => {
@@ -31,12 +49,14 @@ export const registerListExams: RegisterTool = (server, { store }) => {
       title: "List a Subject's Exams",
       description:
         "List the past Exams of one Subject (get its code from find_subjects), newest first, optionally filtered " +
-        "by year range, kind and language. Each Exam has its original title plus fields parsed from it: kind " +
-        "(final, partial, resit, quiz), Partial/Quiz number and whether solutions are included. " +
-        "Warning: about half of all Exams have kind 'unknown' because their title names no kind " +
-        "(e.g. 'FÍSICA (Examen 1r quadrimestre)'), so a kind filter can miss real Finals or Partials. " +
-        "kind_counts shows how many Exams of each kind match the other filters; when many are unknown, " +
-        "list without the kind filter and judge from the titles and dates.",
+        "by year range, kind and language. Each Exam has its original title plus its kind (final, partial, resit, " +
+        "quiz), Partial/Quiz number and whether solutions are included, read from the title, or, when the title " +
+        "names no kind, from the header of the Exam's downloaded text; kind_source says which (title, text or none). " +
+        "Warning: about 75% of ETSEIB Exams have kind 'unknown' by title alone, because their title names only the " +
+        "term (e.g. 'QUÍMICA II (2n quadrimestre)'), so a kind filter can miss real Finals or Partials. Downloading " +
+        "a Subject with sync_subject (or reading Exams with get_exam) lets Colzes classify many of them from their " +
+        "text. kind_counts shows how many Exams of each kind match the other filters; when many are still unknown, " +
+        "list without the kind filter and judge from the titles, dates and content.",
       inputSchema: {
         subject_code: z.string().trim().min(1).describe('Official Subject code, e.g. "240016".'),
         year_from: z.number().int().optional().describe("Earliest year to include (inclusive)."),

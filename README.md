@@ -119,7 +119,41 @@ These are the tools Colzes gives your agent. You don't call them yourself; just 
 | `sync_subject` | Downloads every Exam of one Subject, so you can study offline and search all of it. |
 | `status` | Whether you're logged in and until when, how fresh the index is, and how many Exams are indexed and downloaded. |
 
-The kind (Final, Partial, Resit or Quiz) is read from each Exam's title. Many UPCommons titles don't say the kind. At ETSEIB, 75% of titles only give the term, such as "(2n quadrimestre)", so those Exams have kind `unknown`. Filtering by "Final" would hide them, which is why `list_exams` always reports how many are `unknown`, and the agent can look at the original titles.
+Each Exam's kind (Final, Partial, Resit or Quiz) comes from its title, or from its downloaded text when the title doesn't say. See [How Exam kinds are classified](#how-exam-kinds-are-classified).
+
+## How Exam kinds are classified
+
+Knowing which Exams are Finals and which are Partials matters when your agent builds a Practice Exam "like a Final". UPCommons doesn't store the kind as data. It's only in the title, and most titles don't say it: 5,778 of ETSEIB's 7,698 Exams (**75.1%**) have titles like "QUÍMICA II (2n quadrimestre)" or "FÍSICA (Examen 1r quadrim.)", which give only the term.
+
+Colzes classifies each Exam in three steps:
+
+1. **The title.** When the seed is built, the title is parsed for explicit words: "Examen final", "Parcial 2", "3r Parcial", "Reavaluació", "Control", "Quiz", "solucions". This gives 1,920 Exams a kind: 868 Partials, 839 Finals, 121 Resits and 92 Quizzes.
+2. **The downloaded text.** When an Exam is downloaded (by `get_exam` or `sync_subject`) and its title names no kind, Colzes reads the header of its text with the same rules. The header is the first few lines, up to the first problem. Many Exams open with a line like "FÍSICA 1, 16 de gener de 2025 … EXAMEN FINAL". The title always wins when it names a kind. Exams you downloaded before this feature are classified once when the server starts, from the text already on your computer, with no requests to UPCommons.
+3. **Your agent's judgement.** Whatever is still `unknown` is left to the agent, which can read the title, the date and the Exam itself. `list_exams` always reports `kind_counts`, so a "Final" filter never silently hides the unknowns.
+
+Every Exam says where its kind came from in `kind_source`: `title`, `text` or `none`. So `unknown` now means "not downloaded yet, and the title doesn't say", or "downloaded, and the header doesn't say either". Downloading a Subject with `sync_subject` is the way to classify more of it.
+
+The text step is deliberately conservative, because a wrong kind is worse than `unknown`:
+
+- It reads only the header. The body of an Exam is full of kind words that mean something else: "temperatura final", "volum de control", "derivades parcials".
+- It ignores the Subject's own name, so "Examen de Control Digital" is not a Quiz.
+- It counts only explicit markers: "Examen final", "Examen parcial", "Reavaluació", "2n Control", "Parcial 1", "Midterm exam". A bare "Final" or "Control" doesn't count.
+- A header that names two kinds ("1r Parcial i 2n Control") stays `unknown`. The one exception is "examen final de reavaluació", which is a Resit, as in titles.
+
+**It's deterministic, and there's no AI on the server.** Classification is a few pure rules in [`src/seed/title-parser.ts`](src/seed/title-parser.ts). The same text always gives the same kind, it runs offline in microseconds, and it needs no API key. Judging the cases the rules can't settle is left to your agent, which is already a language model. This is the same split as for Practice Exams ([ADR 0002](docs/adr/0002-agent-composes-practice-exams.md)): the server finds and serves, and the agent thinks.
+
+### What we measured
+
+| | Exams | Unknown kind |
+| --- | --- | --- |
+| Title only (the seed, all of ETSEIB) | 7,698 | 5,778 (75.1%) |
+
+Measured for the text step, without logging in:
+
+- **Real headers:** all 4 open-access ETSEIB Exams, downloaded through Colzes' normal throttled client. All 4 already have a kind from their title, so they can't show any gain. They do show how real headers read. 2 agree with the title ("EXAMEN FINAL", and "Midterm exam" for a Partial). 1 says nothing ("EXAMEN DE LABORATORI"). 1 contradicts its title: the header says "REAVALUACIÓ 1a PART" under a title that says "Examen final", and the title wins.
+- **Synthetic headers from every real title:** each of the 7,698 seed titles was put into a header laid out like those 4 real ones, followed by a problem full of misleading words ("velocitat final", "volum de control", "pressions parcials", "com a l'examen final"). For the 1,920 titles that name a kind, the header step finds the same kind and number in 1,908 (99.4%). The other 12 stay `unknown` on purpose: two kinds in one title ("Examen parcial_Quiz"), a bare "Control", "recuperació parcial", "3 Control", and the typo "Exame Final". None got a different kind. For the 5,778 titles with no kind, **0** were given one, so the problem text never leaked in.
+
+**Not measured yet: how many of the 5,778 unknowns the text step actually classifies.** Answering that means reading the headers of real restricted Exams, which needs a UPC login. A synthetic header built from a title with no kind has no kind either, so the synthetic test can't answer it. Old Exams that were scanned have no text, and they will stay `unknown`. To measure it, see [Measuring kind classification](#measuring-kind-classification-maintainers).
 
 ## The Practice Exam prompt
 
@@ -177,3 +211,16 @@ npm run build-seed
 ```
 
 This takes about 10 minutes for ETSEIB (77 pages of 100 Exams, throttled). It downloads metadata only, never PDFs. To add a School, add its UPCommons community to `config/scope.json` and rebuild.
+
+### Measuring kind classification (maintainers)
+
+To see how well kinds are read from real Exams' text, use your own account. Log in, ask your agent to download a big Subject whose titles mostly name no kind, then run the offline report:
+
+```sh
+npx colzes login
+# In your agent: "sync_subject 240EI011" (CONTROL DE PROCESSOS: 57 Exams, 33 without a kind in the title)
+#            or "sync_subject 240171"   (TERMOTÈCNIA: 45 Exams, 33 without)
+npx colzes kind-report            # add --headers to see each header as Colzes read it
+```
+
+`kind-report` reads only your local data folder and makes no requests. It prints how many downloaded Exams with no kind in their title were classified from their text, per kind, and how many are still unknown. For Exams whose title does name a kind, it prints how often the text agrees. `--headers` lets you check each classification by hand. `--json` gives the same numbers as JSON. The headers it prints come from restricted Exams, so don't paste them anywhere public. Share only the counts.

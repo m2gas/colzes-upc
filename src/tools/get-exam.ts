@@ -3,6 +3,7 @@ import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { ExamReadError } from "../exams/reader.js";
 import { structured, type RegisterTool } from "./context.js";
+import { KindFields } from "./list-exams.js";
 
 const PDF_MIME = "application/pdf";
 const PDF_URI_TEMPLATE = "colzes://exams/{exam_id}/pdf";
@@ -36,6 +37,7 @@ export const registerGetExam: RegisterTool = (server, { store, reader }) => {
         text_source: z
           .enum(["upcommons", "extracted"])
           .describe("upcommons: UPCommons' own extracted text; extracted: Colzes extracted it from the PDF."),
+        ...KindFields,
         pdf_resource_uri: z.string().describe("MCP resource URI of the original PDF (application/pdf)."),
         pdf_size_bytes: z.number().int(),
       },
@@ -44,12 +46,15 @@ export const registerGetExam: RegisterTool = (server, { store, reader }) => {
     async ({ exam_id }) => {
       try {
         const { exam, text, text_source, pdf_size } = await reader.read(exam_id);
+        // Read after the download: a first read has just classified the Exam from its text.
+        const kind = store.getExamKind(exam.id)!;
         const result = structured({
           exam_id: exam.id,
           title: exam.title,
           upcommons_link: exam.uri,
           text,
           text_source,
+          ...kind,
           pdf_resource_uri: pdfUri(exam.id),
           pdf_size_bytes: pdf_size,
         });
