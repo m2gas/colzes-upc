@@ -88,8 +88,8 @@ describe("sync_subject", () => {
     const first = await colzes.callTool("sync_subject", { subject_code: FISICA_I });
     expect(first).toMatchObject({ downloaded: 7, skipped: 1, failed: 0 });
     expect(outcomesById(first)[OPEN_WITH_TEXT]).toEqual(["skipped", "already_cached"]);
-    // 7 Exams with one PDF and no TEXT bundle (3 requests each), RESTRICTED with a TEXT bundle (5).
-    expect(stub.requestsOf("content").length - before).toBe(6 * 3 + 5);
+    // Two requests each: the file listing, then the text (or the PDF when there is no TEXT bundle).
+    expect(stub.requestsOf("content").length - before).toBe(7 * 2);
 
     const afterFirst = stub.requestsOf("content").length;
     const second = await colzes.callTool("sync_subject", { subject_code: FISICA_I });
@@ -197,9 +197,9 @@ describe("sync_subject", () => {
       const colzes = await startColzes({ stub, seedPath, client: { minIntervalMs: undefined } });
       await colzes.callTool("sync_subject", { subject_code: FISICA_I });
 
-      // 3 open Exams: OPEN_WITH_TEXT (5 requests), two with one PDF and no TEXT (3 each).
+      // 3 open Exams: two requests each.
       const requests = stub.requestsOf("content");
-      expect(requests).toHaveLength(11);
+      expect(requests).toHaveLength(6);
       for (let i = 1; i < requests.length; i++) expect(requests[i]!.at - requests[i - 1]!.at).toBeGreaterThanOrEqual(485);
     },
     30_000,

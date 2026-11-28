@@ -3,6 +3,7 @@ import { registerFindSubjects } from "./find-subjects.js";
 import { registerGetExam } from "./get-exam.js";
 import { registerListDegreePlans } from "./list-degree-plans.js";
 import { registerListExams } from "./list-exams.js";
+import { registerSavePracticeExam } from "./save-practice-exam.js";
 import { registerSearchExams } from "./search-exams.js";
 import { registerStatus } from "./status.js";
 import { registerSyncSubject } from "./sync-subject.js";
@@ -15,5 +16,6 @@ export const TOOLS: RegisterTool[] = [
   registerSearchExams,
   registerGetExam,
   registerSyncSubject,
+  registerSavePracticeExam,
   registerStatus,
 ];

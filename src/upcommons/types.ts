@@ -25,6 +25,8 @@ export interface DSpaceBundle {
   uuid: string;
   /** ORIGINAL, TEXT, THUMBNAIL, LICENSE, METADATA… */
   name: string;
+  /** Its files, when the response embedded them. */
+  _embedded?: { bitstreams?: { _embedded?: { bitstreams?: DSpaceBitstream[] } } };
 }
 
 export interface DSpaceBitstream {

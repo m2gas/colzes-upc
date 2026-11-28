@@ -261,7 +261,12 @@ function matchRoute(path: string): { route: Route; params: string[] } | undefine
 function itemBundles(itemId: string, url: URL, exams: StubExam[], contents: StubContents, send: Send): void {
   if (!exams.some((e) => e.item.uuid === itemId)) return send(404, dspaceError(404, url.pathname));
   const bundles = contents[itemId] ?? [];
-  send(200, embeddedPage("bundles", bundles.map(bundleJson)));
+  const embed = url.searchParams.getAll("embed").includes("bitstreams");
+  const json = bundles.map((b) => ({
+    ...bundleJson(b),
+    ...(embed ? { _embedded: { bitstreams: embeddedPage("bitstreams", b.files.map((f, i) => bitstreamJson(f, b, i))) } } : {}),
+  }));
+  send(200, embeddedPage("bundles", json));
 }
 
 /** `GET /core/bundles/{uuid}/bitstreams` */

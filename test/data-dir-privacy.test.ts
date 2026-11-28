@@ -18,6 +18,12 @@ describe.skipIf(process.platform === "win32")("data dir privacy", () => {
     return { stub, seedPath };
   }
 
+  /** Reads an Exam and its PDF, so both are on disk. */
+  const readWithPdf = async (colzes: Awaited<ReturnType<typeof startColzes>>, exam_id: string) => {
+    const { pdf_resource_uri } = await colzes.callTool("get_exam", { exam_id });
+    await colzes.client.readResource({ uri: pdf_resource_uri });
+  };
+
   const privateModes = (dir: string) =>
     modesUnder(dir).map((e) => ({ ...e, mode: octal(e.mode) }));
 
@@ -27,7 +33,7 @@ describe.skipIf(process.platform === "win32")("data dir privacy", () => {
     // The MCP client starts the server before any `colzes login`, so the server creates the dir.
     const dataDir = join(useTempDir(), "colzes");
     const first = await startColzes({ stub, seedPath, dataDir });
-    await first.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
+    await readWithPdf(first, OPEN_WITH_TEXT);
 
     expect(sharedEntries(dataDir)).toEqual([]);
     expect(privateModes(dataDir)).toEqual(
@@ -44,7 +50,7 @@ describe.skipIf(process.platform === "win32")("data dir privacy", () => {
 
     // Then the student logs in and reads a restricted Exam.
     const second = await startColzes({ stub, seedPath, dataDir, sessionToken: stub.issueToken() });
-    await second.callTool("get_exam", { exam_id: RESTRICTED });
+    await readWithPdf(second, RESTRICTED);
     expect(sharedEntries(dataDir)).toEqual([]);
     expect(privateModes(dataDir)).toContainEqual({
       path: relative(dataDir, sessionFilePath(dataDir)),
@@ -58,8 +64,8 @@ describe.skipIf(process.platform === "win32")("data dir privacy", () => {
     const { stub, seedPath } = await etseib();
     const dataDir = join(useTempDir(), "colzes");
     const before = await startColzes({ stub, seedPath, dataDir, sessionToken: stub.issueToken() });
-    await before.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
-    await before.callTool("get_exam", { exam_id: RESTRICTED });
+    await readWithPdf(before, OPEN_WITH_TEXT);
+    await readWithPdf(before, RESTRICTED);
     await before.close();
 
     loosenModes(dataDir);
@@ -92,7 +98,7 @@ describe.skipIf(process.platform === "win32")("data dir privacy", () => {
     chmodSync(join(ownFolder, "photos"), 0o755);
 
     const colzes = await startColzes({ stub, seedPath, dataDir: ownFolder, sessionToken: stub.issueToken() });
-    await colzes.callTool("get_exam", { exam_id: RESTRICTED });
+    await readWithPdf(colzes, RESTRICTED);
 
     expect(sharedEntries(ownFolder).map((e) => [e.path, octal(e.mode)])).toEqual([
       [".", "755"],

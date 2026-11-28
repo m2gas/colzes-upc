@@ -8,3 +8,6 @@ export function defaultDataDir(env: NodeJS.ProcessEnv = process.env, platform = 
   if (platform === "darwin") return join(homedir(), "Library", "Application Support", "colzes");
   return join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "colzes");
 }
+
+/** Where Practice Exams go when the agent names no folder: visible, so the student can find them. */
+export const defaultPracticeExamDir = (): string => join(homedir(), "Colzes");

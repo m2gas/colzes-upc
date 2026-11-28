@@ -57,7 +57,7 @@ describe("practice_exam prompt", () => {
     const offered = new Set(tools.map((t) => t.name));
 
     // Tools that exist today must be named exactly as the server offers them.
-    for (const name of ["find_subjects", "list_exams", "search_exams", "get_exam", "sync_subject", "status"]) {
+    for (const name of ["find_subjects", "list_exams", "search_exams", "get_exam", "sync_subject", "status", "save_practice_exam"]) {
       expect(offered).toContain(name);
       expect(text).toContain(name);
     }
@@ -91,34 +91,33 @@ describe("practice_exam prompt", () => {
     expect(text).toMatch(/a typical Final/i);
   });
 
-  it("delivers one self-contained HTML file by default, with KaTeX, a print stylesheet and linked citations", async () => {
+  it("has Colzes lay out, save and open the page by default, so the agent writes only the content", async () => {
     const text = await practiceExamText({ subject: "Física I" });
 
     expect(text).toMatch(/How to deliver it/);
-    expect(text).toMatch(/self-contained HTML file/);
-    expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.html/);
-    expect(text).toMatch(/double click/);
-    expect(text).toMatch(/katex@\d+\.\d+\.\d+\/dist\/katex\.min\.js/); // pinned version
-    expect(text).toMatch(/auto-render/);
-    expect(text).toMatch(/@media print/);
-    expect(text).toMatch(/<a href="<upcommons_link>">/);
+    expect(text).toMatch(/Call save_practice_exam once/);
+    expect(text).toMatch(/opens it in my browser/);
+    expect(text).toMatch(/Don't write the HTML file yourself/);
+    expect(text).toMatch(/source_exam_ids/);
+    expect(text).toMatch(/solution_html/);
+    expect(text).toMatch(/If opened is false/);
     expect(text).toMatch(/full path/);
-    // Solutions are on by default: collapsed, and opened for printing.
-    expect(text).toMatch(/<details>/);
-    expect(text).toMatch(/beforeprint/);
+    expect(text).not.toMatch(/katex/i);
     expect(text).not.toMatch(/\.tex\b/);
     expect(text).not.toMatch(/Markdown/);
   });
 
-  it("gives a fallback when the agent can't write files", async () => {
+  it("keeps the agent quick: few Exams, read together, without downloading the whole Subject", async () => {
     const text = await practiceExamText({ subject: "Física I" });
-    expect(text).toMatch(/can't write files[^\n]*whole HTML in one code block/);
+    expect(text).toMatch(/3 to 5 is enough, all requested together in one step/);
+    expect(text).toMatch(/one Practice Exam rarely needs it/);
+    expect(await practiceExamText({ subject: "Física I", count: "3" })).toMatch(/about 3 per Practice Exam, 10 at most/);
   });
 
-  it("leaves out the collapsed solutions when the student wants none", async () => {
+  it("leaves solutions out of the page when the student wants none", async () => {
     const text = await practiceExamText({ subject: "Física I", solutions: "no" });
-    expect(text).toMatch(/self-contained HTML file/);
-    expect(text).not.toMatch(/<details>/);
+    expect(text).toMatch(/Leave solution_html out/);
+    expect(text).not.toMatch(/shows it collapsed/);
   });
 
   it("typesets a PDF with LaTeX on request, falling back to HTML without a TeX engine", async () => {
@@ -130,14 +129,14 @@ describe("practice_exam prompt", () => {
       expect(text).toMatch(/\\href/);
       // No TeX engine, or the compile fails: still a file the student can open.
       expect(text).toMatch(/deliver it as HTML instead/);
-      expect(text).toMatch(/self-contained HTML file/);
+      expect(text).toMatch(/save_practice_exam/);
     }
   });
 
   it("writes Markdown only when the student asks for it", async () => {
     const text = await practiceExamText({ subject: "Física I", format: "md" });
     expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.md/);
-    expect(text).not.toMatch(/HTML/);
+    expect(text).not.toMatch(/save_practice_exam/);
     expect(await practiceExamText({ subject: "Física I", format: "markdown" })).toBe(text);
   });
 
@@ -151,7 +150,7 @@ describe("practice_exam prompt", () => {
     const text = await practiceExamText({ subject: "Física I" });
     expect(text).toMatch(/^Build a Practice Exam for me/);
     expect(text).toMatch(/How many: one Practice Exam\./);
-    expect(text).toContain("practice-exam-<subject code>-<YYYY-MM-DD>.html");
+    expect(text).toMatch(/Call save_practice_exam once/);
     expect(text).not.toContain("-<n>");
   });
 
@@ -162,7 +161,7 @@ describe("practice_exam prompt", () => {
     expect(text).toMatch(/Don't reuse a question across them/);
     expect(text).toMatch(/difficulty[^\n]*comparable/);
     expect(text).toMatch(/can't support that many[^\n]*tell me why/);
-    expect(text).toMatch(/one self-contained HTML file per Practice Exam, named `practice-exam-<subject code>-<YYYY-MM-DD>-<n>\.html` \(n = 1 to 3\)/);
+    expect(text).toMatch(/Call save_practice_exam 3 times, once per Practice Exam/);
     expect(text).toMatch(/every file's full path/);
 
     const pdf = await practiceExamText({ subject: "Física I", count: "2", format: "pdf" });

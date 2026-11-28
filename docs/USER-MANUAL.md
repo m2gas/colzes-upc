@@ -57,7 +57,7 @@ cz() {
     -e COLZES_UPCOMMONS_URL="${COLZES_UPCOMMONS_URL:-https://upcommons.upc.edu/server/api}" \
     node "$COLZES_REPO/dist/cli.js" "$@" 2>/dev/null | tee -a "$COLZES_LOG"
 }
-cz --method tools/list | grep '"name"'      # 7 tools
+cz --method tools/list | grep '"name"'      # 8 tools
 ```
 
 Two traps, both found while writing this manual (see [Known issues](#known-issues-found-while-writing)):
@@ -110,7 +110,7 @@ claude mcp add colzes-dev -- node "$COLZES_REPO/dist/cli.js"     # no -e: uses ~
 
 In Claude Desktop, delete the `"env"` entry (or the whole `colzes-dev` block) and restart. To remove the throwaway data, run `node dist/cli.js logout` with `COLZES_DATA_DIR="$HOME/colzes-try"` first, then `rm -rf "$HOME/colzes-try" "$COLZES_LOG"`.
 
-- [ ] Claude Code: `colzes-dev` connected, 7 tools and 1 prompt in `/mcp`.
+- [ ] Claude Code: `colzes-dev` connected, 8 tools and 1 prompt in `/mcp`.
 - [ ] Claude Desktop: `colzes-dev` listed with its tools (skip if you don't use Desktop).
 
 ---
@@ -342,7 +342,7 @@ That's `CONTROL DE PROCESSOS (Examen, 2n quadrimestre)`, 2024, which is `kind: "
 
 **9c. The PDF resource.** The PDF is the MCP resource `colzes://exams/{exam_id}/pdf` (`application/pdf`).
 
-- Claude Code: type `@` and pick `colzes-dev:colzes://exams/7dcff540-4331-481e-9ceb-a7029c809b33/pdf`, or ask "Look at the PDF of that Exam" (the agent reads the resource). The resource list shows only downloaded Exams. Reading the URI of any Exam downloads it first if needed.
+- Claude Code: type `@` and pick `colzes-dev:colzes://exams/7dcff540-4331-481e-9ceb-a7029c809b33/pdf`, or ask "Look at the PDF of that Exam" (the agent reads the resource). The resource list shows only downloaded Exams. The first time you open a PDF it is fetched from UPCommons (a restricted one needs a session then, even if you already read its text); later it comes from disk. Reading the URI of any Exam downloads it first if needed.
 - Claude Desktop: attach it from the Colzes resources in the `+` menu.
 - Terminal: `cz --method resources/list` lists one `<title>.pdf` per downloaded Exam. `cz --method resources/templates/list` shows the template `colzes://exams/{exam_id}/pdf`. `cz --method resources/read --uri colzes://exams/8998dcf7-4bbb-4ef7-8545-002647f931ed/pdf | head -c 300` shows `"mimeType": "application/pdf"` and a base64 `blob`.
 
@@ -382,7 +382,7 @@ The text comes back, even though UPCommons can't be reached.
 
 ### F11. `sync_subject`
 
-**For:** downloading every Exam of one Subject, so you can study offline and `search_exams` can search all its text. One Exam at a time, at about 2 requests per second. Each Exam costs 3 to 5 requests, so a large Subject takes several minutes. The result has `subject`, `downloaded`, `skipped`, `failed`, `skipped_needing_login`, `login_message`, and `exams[]` (each with `exam_id`, `title`, `access`, `outcome`, `reason`, `message`).
+**For:** downloading every Exam of one Subject, so `search_exams` can search all its text, offline too. PDFs are fetched when you open them. One Exam at a time, at about 2 requests per second. Each Exam costs 2 requests (3 if UPCommons' text is empty), so a large Subject takes several minutes. The result has `subject`, `downloaded`, `skipped`, `failed`, `skipped_needing_login`, `login_message`, and `exams[]` (each with `exam_id`, `title`, `access`, `outcome`, `reason`, `message`).
 
 Use **ELECTROTÈCNIA (240761)**: 7 Exams, 1 of them open access, so it's quick.
 
@@ -425,7 +425,7 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 - writes **new** questions in the style and level of the source Exams, not a copy of one Exam;
 - after **every** question, cites the source Exam(s) by title, year and `upcommons_link` (`https://hdl.handle.net/2117/…`), and ends with a list of all source Exams;
 - puts the solutions in a separate section after all the questions;
-- writes **one HTML file**, `practice-exam-240171-<today>.html`, in the session's folder, and tells you its full path. Double-click it: it opens in your browser, formulas are typeset (KaTeX; needs a connection), citations are links, and each solution is folded in a `<details>` block until you click it. Print → Save as PDF shows the solutions and source list on new pages, with solutions unfolded;
+- calls `save_practice_exam`, which writes **one HTML file**, `practice-exam-240171-<today>.html` (`-2` if that exists), in the session's folder, and **opens it in your browser by itself**; the agent tells you its full path. Formulas are typeset (KaTeX; needs a connection), citations are links, and each solution is folded in a `<details>` block until you click it. Print → Save as PDF shows the solutions and source list on new pages, with solutions unfolded;
 - answers in the language you wrote in;
 - if it couldn't read enough (not logged in, nothing cached), says what's missing instead of inventing material presented as coming from real Exams.
 
@@ -434,9 +434,10 @@ Try it once **logged out** too. The agent should tell you to run `colzes login` 
 - [ ] F12a: prompt found and filled in Claude Code (and/or Desktop).
 - [ ] F12b: the Practice Exam cites title, year and link per question, plus a source list.
 - [ ] F12c: logged out, the agent asks for `colzes login` instead of inventing material.
-- [ ] F12d: the default gives one `.html` file that opens with a double click, with typeset formulas, folded solutions and a clean Print → Save as PDF.
+- [ ] F12d: the default gives one `.html` file that opens in your browser by itself, with typeset formulas, folded solutions and a clean Print → Save as PDF.
+- [ ] F12g: note the time from sending the prompt to the page opening (before this change: 3.5 to 5 minutes).
 - [ ] F12e: with `format` `pdf`, the agent checks for `tectonic`, `latexmk` or `pdflatex`. If it finds one, you get a `.pdf` next to its `.tex`. If not (`command -v tectonic pdflatex latexmk` prints nothing), you get the HTML file and the agent says why. Note which happened.
-- [ ] F12f: with `count` `3`, you get three numbered files (`…-1.html`, `-2`, `-3`), no question appears in two of them, and they draw on different source Exams where the Subject has enough.
+- [ ] F12f: with `count` `3`, you get three numbered files (`….html`, `…-2.html`, `…-3.html`), each opened, no question appears in two of them, and they draw on different source Exams where the Subject has enough.
 
 ### F13. Token renewal
 

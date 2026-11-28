@@ -94,6 +94,7 @@ describe("get_exam", () => {
   it("keeps downloaded Exams on the student's machine across restarts", async () => {
     const { stub, colzes, seedPath } = await colzesWithEtseibSeed();
     const first = await colzes.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
+    await colzes.client.readResource({ uri: first.pdf_resource_uri });
     await colzes.close();
 
     // The restart's top-up makes discover requests; Exam content must not be fetched again.
@@ -105,14 +106,19 @@ describe("get_exam", () => {
     expect(stub.requestsOf("content")).toHaveLength(before);
   });
 
-  it("downloads only the PDF and UPCommons' text, not thumbnails", async () => {
+  it("downloads only UPCommons' text, in two requests, and leaves the PDF until it is asked for", async () => {
     const { stub, colzes } = await colzesWithEtseibSeed();
     await colzes.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
-    const downloads = stub.requestsOf("content").filter((r) => r.path.endsWith("/content"));
-    expect(downloads.map((r) => r.path)).toEqual([
-      "core/bitstreams/238126ca-d0ac-446b-86de-df283ac32deb/content",
-      "core/bitstreams/c00bf8e5-3b17-4d86-af70-ee017580d4d3/content",
-    ]);
+    const bundles = `core/items/${OPEN_WITH_TEXT}/bundles`;
+    const text = "core/bitstreams/c00bf8e5-3b17-4d86-af70-ee017580d4d3/content";
+    const pdf = "core/bitstreams/238126ca-d0ac-446b-86de-df283ac32deb/content";
+    expect(stub.requestsOf("content").map((r) => r.path)).toEqual([bundles, text]);
+
+    // Asked for twice at once, then again: one download.
+    const read = () => colzes.client.readResource({ uri: `colzes://exams/${OPEN_WITH_TEXT}/pdf` });
+    await Promise.all([read(), read()]);
+    await read();
+    expect(stub.requestsOf("content").map((r) => r.path)).toEqual([bundles, text, bundles, pdf]);
   });
 
   it("fails clearly for a restricted Exam without a session", async () => {
@@ -149,7 +155,7 @@ describe("get_exam", () => {
     await throttled.callTool("get_exam", { exam_id: OPEN_WITH_TEXT });
 
     const requests = stub.requestsOf("content");
-    expect(requests).toHaveLength(5);
+    expect(requests).toHaveLength(2);
     for (let i = 1; i < requests.length; i++) expect(requests[i]!.at - requests[i - 1]!.at).toBeGreaterThanOrEqual(485);
   });
 });
