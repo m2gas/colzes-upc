@@ -97,6 +97,21 @@ CREATE TABLE IF NOT EXISTS ${TEXT_KINDS_TABLE} (
 `;
 
 /**
+ * Exams added by `find_subjects`' live lookup (ticket 14), from outside the
+ * seed's scope. The top-up's watermark ignores them: they can be newer than
+ * Exams in the seed's scope that the top-up hasn't fetched yet. Not a metadata
+ * table, so adding it needs no SCHEMA_VERSION bump; ids left behind by a
+ * metadata rebuild only lower the watermark (a slightly longer top-up), and
+ * `loadSeed` drops the ones the new seed covers.
+ */
+export const LIVE_EXAMS = `
+CREATE TABLE IF NOT EXISTS live_exams (
+  exam_id TEXT PRIMARY KEY,
+  added_at TEXT NOT NULL
+);
+`;
+
+/**
  * Full-text index of Exam titles and cached text (ticket 08), FTS5. Not a
  * metadata table either: it is derived from `exams` and `exam_contents`, and the
  * store rebuilds it whenever those change wholesale (seed load, metadata

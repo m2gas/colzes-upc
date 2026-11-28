@@ -33,7 +33,7 @@ paths):
 
 | Category   | What it is                                                         |
 | ---------- | ------------------------------------------------------------------ |
-| `discover` | Exam metadata searches: the seed builder and the start-up top-up   |
+| `discover` | Exam metadata searches: the seed builder, the start-up top-up and `find_subjects`' live lookup |
 | `content`  | An Exam's bundles, file listings and downloads (PDF, TEXT)         |
 | `auth`     | Session renewal, status, logout and CSRF (`authn/…`, `security/csrf`) |
 | `unknown`  | Paths the stub has no route for (answered 404)                     |
@@ -108,6 +108,14 @@ Extending:
   `modesUnder(dir)` / `sharedEntries(dir)` (walk whatever is there, never
   following symlinks) and `loosenModes(dir)` (an install an older Colzes left
   0775/0664). Skipped on Windows, where POSIX modes don't apply.
+- `find_subjects`' live lookup (ticket 14): the stub's `discover` route
+  understands the `query` Colzes sends (`dc.audience.course:"<phrase>"`, joined
+  with ` OR `; anything else answers 400) and treats the Exams community
+  (`EXAMS_COMMUNITY`) as holding every Exam. `outsideSeedExams()` are real Exams
+  from other Schools, which only that search finds. `stub.delayNext(count, ms)`
+  makes UPCommons slow, and `startColzes({ liveLookup: { timeoutMs, cooldownMs, pageSize } })`
+  shortens the lookup's limits. To check what's in the index without triggering
+  a lookup, use `list_exams` (an unknown code is an error) or `status`.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
 - Every start runs the incremental top-up (one or more `discover` requests with
   `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and

@@ -7,6 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createColzes } from "../../src/app.js";
+import type { LiveLookupOptions } from "../../src/live-lookup.js";
 import type { HarvestScope } from "../../src/config.js";
 import { buildSeed, type BuildSeedResult } from "../../src/seed/build.js";
 import {
@@ -100,6 +101,8 @@ export async function startColzes(options: {
   sessionToken?: string;
   /** How long before expiry the server renews the session (default: production's). */
   renewBeforeMs?: number;
+  /** find_subjects' live lookup settings (timeout, cooldown, page size); default: production's. */
+  liveLookup?: LiveLookupOptions;
 }): Promise<ColzesTestClient> {
   const dataDir = options.dataDir ?? useTempDir("colzes-data-");
   const logs: string[] = [];
@@ -112,6 +115,7 @@ export async function startColzes(options: {
     upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, ...options.client, baseUrl: options.stub.apiUrl, session }),
     session,
     topUpPageSize: options.topUpPageSize,
+    liveLookup: options.liveLookup,
     log,
   });
   if (options.waitForTopUp ?? true) await colzes.topUp;

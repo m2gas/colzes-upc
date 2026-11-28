@@ -1,0 +1,1274 @@
+[
+  {
+    "scopes": [
+      "760da645-0fb8-4837-b010-47aff4d724ca"
+    ],
+    "item": {
+      "id": "8a2b74b1-e79c-47b7-952b-de2eadda567c",
+      "uuid": "8a2b74b1-e79c-47b7-952b-de2eadda567c",
+      "name": "Algorísmia i Programació I (Examen final, 1r quadrimestre)",
+      "handle": "2117/461444",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "ALGORÍSMIA I PROGRAMACIÓ 1 - 270204",
+            "language": null,
+            "authority": "virtual::54189",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN CIÈNCIA I ENGINYERIA DE DADES (Pla 2017)",
+            "language": null,
+            "authority": "1715bb32-7bda-46ae-a424-28a40716de14",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.audience.educationlevel": [
+          {
+            "value": "Grau",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Facultat d'Informàtica de Barcelona",
+            "language": null,
+            "authority": "5d6b1764-0137-4b00-9cbc-4b2482188bb8",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.contributor.author": [
+          {
+            "value": "Cortadella, Jordi",
+            "language": null,
+            "authority": "3ef22138-5c58-4bae-9c3c-966e69eb1cc0;orcid:0000-0001-8114-250X;drac:179053;gauss:1000990",
+            "confidence": 600,
+            "place": 0
+          },
+          {
+            "value": "Petit Silvestre, Jordi",
+            "language": null,
+            "authority": "7c0ec390-07b7-4f21-b94e-42a5a7989780;orcid:0000-0001-8331-8126;drac:180801;gauss:1003088",
+            "confidence": 600,
+            "place": 1
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2026-05-08T08:51:35Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2026-01-14",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.updated": [
+          {
+            "value": "2026-05-05T08:40:05Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicterm": [
+          {
+            "value": "1r quadrimestre",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicyear": [
+          {
+            "value": "2025/2026",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/461444",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.publisher": [
+          {
+            "value": "Universitat Politècnica de Catalunya",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "Algorísmia i Programació I (Examen final, 1r quadrimestre)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dspace.entity.type": [
+          {
+            "value": "Publication",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.course.authority": [
+          {
+            "value": "e9e5bb2c-c781-41f9-9069-70a1473f30d4",
+            "language": null,
+            "authority": "virtual::54189",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.personalitzatitulacions": [
+          {
+            "value": "active",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication": [
+          {
+            "value": "6b7ee5ba-611d-4f99-99a6-25690635c368",
+            "language": null,
+            "authority": "virtual::54189",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication.latestForDiscovery": [
+          {
+            "value": "6b7ee5ba-611d-4f99-99a6-25690635c368",
+            "language": null,
+            "authority": "virtual::54189",
+            "confidence": -1,
+            "place": -1
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-05-08T08:55:01.359+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "760da645-0fb8-4837-b010-47aff4d724ca"
+    ],
+    "item": {
+      "id": "a1299736-e83d-42cd-8a07-2c0d5487b25a",
+      "uuid": "a1299736-e83d-42cd-8a07-2c0d5487b25a",
+      "name": "Algorísmia i Programació I (Examen parcial, 1r quadrimestre)",
+      "handle": "2117/461445",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "ALGORÍSMIA I PROGRAMACIÓ 1 - 270204",
+            "language": null,
+            "authority": "virtual::54190",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN CIÈNCIA I ENGINYERIA DE DADES (Pla 2017)",
+            "language": null,
+            "authority": "1715bb32-7bda-46ae-a424-28a40716de14",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.audience.educationlevel": [
+          {
+            "value": "Grau",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Facultat d'Informàtica de Barcelona",
+            "language": null,
+            "authority": "5d6b1764-0137-4b00-9cbc-4b2482188bb8",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.contributor.author": [
+          {
+            "value": "Cortadella, Jordi",
+            "language": null,
+            "authority": "3ef22138-5c58-4bae-9c3c-966e69eb1cc0;orcid:0000-0001-8114-250X;drac:179053;gauss:1000990",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2026-05-08T09:03:37Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2025-11-04",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.updated": [
+          {
+            "value": "2026-05-05T08:40:03Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicterm": [
+          {
+            "value": "1r quadrimestre",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicyear": [
+          {
+            "value": "2025/2026",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/461445",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.publisher": [
+          {
+            "value": "Universitat Politècnica de Catalunya",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "Algorísmia i Programació I (Examen parcial, 1r quadrimestre)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dspace.entity.type": [
+          {
+            "value": "Publication",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.course.authority": [
+          {
+            "value": "e9e5bb2c-c781-41f9-9069-70a1473f30d4",
+            "language": null,
+            "authority": "virtual::54190",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.personalitzatitulacions": [
+          {
+            "value": "active",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication": [
+          {
+            "value": "6b7ee5ba-611d-4f99-99a6-25690635c368",
+            "language": null,
+            "authority": "virtual::54190",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication.latestForDiscovery": [
+          {
+            "value": "6b7ee5ba-611d-4f99-99a6-25690635c368",
+            "language": null,
+            "authority": "virtual::54190",
+            "confidence": -1,
+            "place": -1
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-05-08T09:05:01.518+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "760da645-0fb8-4837-b010-47aff4d724ca"
+    ],
+    "item": {
+      "id": "2ee50e28-1afd-4501-8a0f-3f5e8ce99d62",
+      "uuid": "2ee50e28-1afd-4501-8a0f-3f5e8ce99d62",
+      "name": "Algorísmia i Programació I (Examen Recuperació, 2n quadrimestre)",
+      "handle": "2117/480269",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "ALGORÍSMIA I PROGRAMACIÓ 1 - 270204",
+            "language": null,
+            "authority": "virtual::55934",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN CIÈNCIA I ENGINYERIA DE DADES (Pla 2017)",
+            "language": null,
+            "authority": "1715bb32-7bda-46ae-a424-28a40716de14",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.audience.educationlevel": [
+          {
+            "value": "Grau",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Facultat d'Informàtica de Barcelona",
+            "language": null,
+            "authority": "5d6b1764-0137-4b00-9cbc-4b2482188bb8",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2026-11-06T11:24:58Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2026-06-29",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.updated": [
+          {
+            "value": "2026-08-25T11:41:19Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description": [
+          {
+            "value": "AP1 2025-2026 GCED AP1 Recuperació Juny 2026",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicterm": [
+          {
+            "value": "2n quadrimestre",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicyear": [
+          {
+            "value": "2025/2026",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/480269",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.publisher": [
+          {
+            "value": "Universitat Politècnica de Catalunya",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "Algorísmia i Programació I (Examen Recuperació, 2n quadrimestre)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dspace.entity.type": [
+          {
+            "value": "Publication",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.course.authority": [
+          {
+            "value": "e9e5bb2c-c781-41f9-9069-70a1473f30d4",
+            "language": null,
+            "authority": "virtual::55934",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.personalitzatitulacions": [
+          {
+            "value": "active",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication": [
+          {
+            "value": "6b7ee5ba-611d-4f99-99a6-25690635c368",
+            "language": null,
+            "authority": "virtual::55934",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication.latestForDiscovery": [
+          {
+            "value": "6b7ee5ba-611d-4f99-99a6-25690635c368",
+            "language": null,
+            "authority": "virtual::55934",
+            "confidence": -1,
+            "place": -1
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-11-06T11:25:02.798+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "760da645-0fb8-4837-b010-47aff4d724ca"
+    ],
+    "item": {
+      "id": "42578c02-e592-4a04-b65c-be74b271f440",
+      "uuid": "42578c02-e592-4a04-b65c-be74b271f440",
+      "name": "PROGRAMACIÓ I (Examen 2n quadrimestre)",
+      "handle": "2117/167303",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "PROGRAMACIÓ I - 340371",
+            "language": null,
+            "authority": "virtual::21487",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2018)",
+            "language": null,
+            "authority": "1c62cbbd-8c63-4d72-a36f-277526168301",
+            "confidence": 600,
+            "place": 0
+          },
+          {
+            "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+            "language": null,
+            "authority": "294af404-9852-4924-9714-59c3fcd9aea6",
+            "confidence": 600,
+            "place": 1
+          }
+        ],
+        "dc.audience.educationlevel": [
+          {
+            "value": "Grau",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+            "language": null,
+            "authority": "31d22e92-27ba-43f3-b460-0a4a3ab815e2",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.contributor.author": [
+          {
+            "value": "Catala Roig, Neus",
+            "language": null,
+            "authority": "b0547517-e436-4fbf-b725-ae4c7502b2f4;orcid:0000-0002-6184-0367;drac:180072;gauss:1002424",
+            "confidence": 600,
+            "place": 0
+          },
+          {
+            "value": "Hernández Gómez, M. Angeles",
+            "language": null,
+            "authority": "081e9546-1a02-4072-8992-8477ac18233c;orcid:0000-0003-4730-6325;drac:179703;gauss:1001990",
+            "confidence": 600,
+            "place": 1
+          },
+          {
+            "value": "Urmeneta Coletas, Jordi",
+            "language": null,
+            "authority": "fa58f5e6-f0cf-47b8-bb3b-8890735fc5fc",
+            "confidence": 600,
+            "place": 2
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2019-08-02T07:03:27Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.available": [
+          {
+            "value": "2019-08-02T07:03:27Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2019-06-05",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description": [
+          {
+            "value": "Segon control del curs 2018-2019.\r\nTemps: 2h 30 min",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.resolved": [
+          {
+            "value": "Resolved",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/167303",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.publisher": [
+          {
+            "value": "Universitat Politècnica de Catalunya",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "PROGRAMACIÓ I (Examen 2n quadrimestre)",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dspace.entity.type": [
+          {
+            "value": "Publication",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.course.authority": [
+          {
+            "value": "13d4c006-581f-4a19-ba51-52047f64230d",
+            "language": null,
+            "authority": "virtual::21487",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.personalitzatitulacions": [
+          {
+            "value": "all",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication": [
+          {
+            "value": "a3accd6b-f7d6-4e33-bcc8-64acec5708a4",
+            "language": null,
+            "authority": "virtual::21487",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication.latestForDiscovery": [
+          {
+            "value": "a3accd6b-f7d6-4e33-bcc8-64acec5708a4",
+            "language": null,
+            "authority": "virtual::21487",
+            "confidence": -1,
+            "place": -1
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T21:22:11.352+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "760da645-0fb8-4837-b010-47aff4d724ca"
+    ],
+    "item": {
+      "id": "2ffb0c61-845b-4681-9e96-0ce30e8ba777",
+      "uuid": "2ffb0c61-845b-4681-9e96-0ce30e8ba777",
+      "name": "PROGRAMACIÓ 1. Control 1 (Curs 2010/2011 - Q2)",
+      "handle": "2117/160791",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "PROGRAMACIÓ I - 340371",
+            "language": null,
+            "authority": "virtual::21448",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2018)",
+            "language": null,
+            "authority": "1c62cbbd-8c63-4d72-a36f-277526168301",
+            "confidence": 600,
+            "place": 0
+          },
+          {
+            "value": "GRAU EN ENGINYERIA INFORMÀTICA (Pla 2010)",
+            "language": null,
+            "authority": "294af404-9852-4924-9714-59c3fcd9aea6",
+            "confidence": 600,
+            "place": 1
+          }
+        ],
+        "dc.audience.educationlevel": [
+          {
+            "value": "Grau",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Politècnica Superior d'Enginyeria de Vilanova i la Geltrú",
+            "language": null,
+            "authority": "31d22e92-27ba-43f3-b460-0a4a3ab815e2",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.contributor.author": [
+          {
+            "value": "Esteve Cusiné, Jordi",
+            "language": "",
+            "authority": "9e4ad647-7af0-487a-83b4-a04b3b328b28;drac:180125;gauss:1002490",
+            "confidence": 600,
+            "place": 0
+          },
+          {
+            "value": "Catala Roig, Neus",
+            "language": "",
+            "authority": "b0547517-e436-4fbf-b725-ae4c7502b2f4;orcid:0000-0002-6184-0367;drac:180072;gauss:1002424",
+            "confidence": 600,
+            "place": 1
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2017-02-15T12:13:14Z",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.available": [
+          {
+            "value": "2017-02-15T12:13:14Z",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2011-04-04",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/160791",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.publisher": [
+          {
+            "value": "Universitat Politècnica de Catalunya",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "PROGRAMACIÓ 1. Control 1 (Curs 2010/2011 - Q2)",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": "",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dspace.entity.type": [
+          {
+            "value": "Publication",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.course.authority": [
+          {
+            "value": "13d4c006-581f-4a19-ba51-52047f64230d",
+            "language": null,
+            "authority": "virtual::21448",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.personalitzatitulacions": [
+          {
+            "value": "all",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication": [
+          {
+            "value": "a3accd6b-f7d6-4e33-bcc8-64acec5708a4",
+            "language": null,
+            "authority": "virtual::21448",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication.latestForDiscovery": [
+          {
+            "value": "a3accd6b-f7d6-4e33-bcc8-64acec5708a4",
+            "language": null,
+            "authority": "virtual::21448",
+            "confidence": -1,
+            "place": -1
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T21:22:06.791+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "760da645-0fb8-4837-b010-47aff4d724ca"
+    ],
+    "item": {
+      "id": "0101f3d1-9ac0-4067-9fa6-9da6846552e7",
+      "uuid": "0101f3d1-9ac0-4067-9fa6-9da6846552e7",
+      "name": "Examen Final",
+      "handle": "2117/394986",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "PROGRAMACIÓ I ESTRUCTURES DE DADES - 230906",
+            "language": null,
+            "authority": "virtual::34593",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN ENGINYERIA ELECTRÒNICA DE TELECOMUNICACIÓ (Pla 2018)",
+            "language": null,
+            "authority": "57bf5a7c-64bd-4463-871e-2cf61f374370",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.audience.educationlevel": [
+          {
+            "value": "Grau",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+            "language": null,
+            "authority": "e41fa6df-bb5b-46ad-b486-ad613d38ed48",
+            "confidence": 600,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2023-10-16T14:35:09Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.available": [
+          {
+            "value": "2023-10-16T14:35:09Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2023-06-15",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicterm": [
+          {
+            "value": "2n quadrimestre",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.academicyear": [
+          {
+            "value": "2022/2023",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.description.resolved": [
+          {
+            "value": "Resolved",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/394986",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.publisher": [
+          {
+            "value": "Universitat Politècnica de Catalunya",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "Examen Final",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dspace.entity.type": [
+          {
+            "value": "Publication",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.course.authority": [
+          {
+            "value": "9d167ddc-a7cd-4448-b388-a4688daa8209",
+            "language": null,
+            "authority": "virtual::34593",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "local.personalitzatitulacions": [
+          {
+            "value": "all",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication": [
+          {
+            "value": "226975b7-6dca-45be-be82-b7e465e2779f",
+            "language": null,
+            "authority": "virtual::34593",
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "relation.isCourseOfPublication.latestForDiscovery": [
+          {
+            "value": "226975b7-6dca-45be-be82-b7e465e2779f",
+            "language": null,
+            "authority": "virtual::34593",
+            "confidence": -1,
+            "place": -1
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T22:20:58.865+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  }
+]

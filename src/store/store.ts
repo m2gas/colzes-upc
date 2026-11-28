@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
   CONTENT_TABLES,
+  LIVE_EXAMS,
   META_TABLE,
   METADATA_TABLE_NAMES,
   METADATA_TABLES,
@@ -223,6 +224,7 @@ export class Store {
     db.exec(META_TABLE);
     db.exec(CONTENT_TABLES);
     db.exec(TEXT_KINDS);
+    db.exec(LIVE_EXAMS);
     const store = new Store(db, pdfDir);
     store.migrate();
     store.ensureSearchIndex();
@@ -252,29 +254,45 @@ export class Store {
       this.rebuildSearchIndex();
       // Cached Exams back in the metadata after a rebuild: their Subject names are known again.
       this.readKindsFromCachedText();
+      // Live-looked-up Exams the seed now covers are ordinary seed Exams again.
+      this.db.exec("DELETE FROM live_exams WHERE exam_id IN (SELECT id FROM exams)");
       this.setMeta("seed_loaded_at", new Date().toISOString());
       this.setMeta("scope_ids", scopeIds);
     });
   }
 
   topUpWatermark(): TopUpWatermark {
-    const row = this.db.prepare("SELECT MAX(accessioned) AS newest FROM exams").get() as { newest: string | null };
+    // Exams from a live lookup are outside the seed's scope and may be newer than what the top-up has seen.
+    const row = this.db
+      .prepare("SELECT MAX(accessioned) AS newest FROM exams WHERE id NOT IN (SELECT exam_id FROM live_exams)")
+      .get() as { newest: string | null };
     return {
       scopeIds: (this.getMeta("scope_ids") ?? "").split(",").filter(Boolean),
       newestAccessioned: row.newest,
     };
   }
 
-  /** Adds Exams the index doesn't have yet, all or nothing. Returns how many were new. */
-  addExams(records: ExamRecord[]): number {
+  /**
+   * Adds Exams the index doesn't have yet, all or nothing. Returns how many were
+   * new. `live`: they come from `find_subjects`' live lookup (outside the seed's
+   * scope), so the top-up's watermark leaves them out.
+   */
+  addExams(records: ExamRecord[], options: { live?: boolean } = {}): number {
     const known = this.db.prepare("SELECT 1 FROM exams WHERE id = ?");
+    const markLive = this.db.prepare("INSERT OR IGNORE INTO live_exams(exam_id, added_at) VALUES(?, ?)");
+    const now = new Date().toISOString();
     let added = 0;
     this.transaction(() => {
       for (const r of records) {
-        if (known.get(r.id)) continue;
+        if (known.get(r.id)) {
+          // Found again by the top-up: it's in the seed's scope after all.
+          if (!options.live) this.db.prepare("DELETE FROM live_exams WHERE exam_id = ?").run(r.id);
+          continue;
+        }
         const rows = r.subject ? [subjectRowSql(r.subject), ...examRowsSql(r)] : examRowsSql(r);
         this.db.exec(rows.join("\n"));
         this.indexExamForSearch(r.id);
+        if (options.live) markLive.run(r.id, now);
         added++;
       }
       if (added) this.readKindsFromCachedText();

@@ -7,6 +7,9 @@ export interface StubExam {
   item: DSpaceItem;
 }
 
+/** UPCommons' "Exàmens" community: the root holding every School's Exams. */
+export const EXAMS_COMMUNITY = "760da645-0fb8-4837-b010-47aff4d724ca";
+
 /** Real UPCommons scopes used in the fixtures. */
 export const SCOPES = {
   /** Exàmens › ETSEIB sub-community: what the shipped config harvests. */
@@ -35,4 +38,12 @@ export function similarNameExams(): StubExam[] {
 /** Real ELECTROTÈCNIA Exams filed under older codes (240053, 23702); see README.md. */
 export function olderElectrotecniaExams(): StubExam[] {
   return JSON.parse(readFileSync(new URL("./electrotecnia-older-plans.json", import.meta.url), "utf8")) as StubExam[];
+}
+
+/**
+ * Real Exams from Schools outside the seed's scope (FIB, EPSEVG, ETSETB), recorded
+ * in ticket 14 for the live Subject lookup; see README.md. Not served unless a test asks.
+ */
+export function outsideSeedExams(): StubExam[] {
+  return JSON.parse(readFileSync(new URL("./outside-seed.json", import.meta.url), "utf8")) as StubExam[];
 }

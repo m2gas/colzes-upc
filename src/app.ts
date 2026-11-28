@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ExamReader } from "./exams/reader.js";
+import { LiveLookup, type LiveLookupOptions } from "./live-lookup.js";
 import type { Session } from "./session/session.js";
 import { Store, type TopUpAttempt } from "./store/store.js";
 import { topUp } from "./top-up.js";
@@ -22,6 +23,8 @@ export interface ColzesOptions {
   log?: (line: string) => void;
   /** Page size for the start-up top-up (tests use small pages to exercise paging). */
   topUpPageSize?: number;
+  /** find_subjects' live lookup: timeout, cooldown, page size (tests shorten them). */
+  liveLookup?: LiveLookupOptions;
 }
 
 export interface Colzes {
@@ -61,11 +64,13 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
         "Colzes is unofficial and not affiliated with UPC.",
     },
   );
+  const stopping = new AbortController();
   const ctx: ToolContext = {
     store,
     upcommons: options.upcommons,
     session: options.session,
     reader: new ExamReader(store, options.upcommons, options.session),
+    liveLookup: new LiveLookup(store, options.upcommons, { ...options.liveLookup, signal: stopping.signal }),
   };
   for (const register of TOOLS) register(server, ctx);
   for (const register of PROMPTS) register(server, ctx);
@@ -75,7 +80,6 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
 
   // Fetch Exams published since the newest one we have. Never awaited here:
   // an unreachable UPCommons must not delay or break startup.
-  const stopping = new AbortController();
   const topUpRun = topUp(store, options.upcommons, { pageSize: options.topUpPageSize, signal: stopping.signal });
   topUpRun.then(
     (a) => log(`Top-up ${a.state}${a.exams_added ? `: ${a.exams_added} new Exams` : ""}${a.message ? `. ${a.message}` : ""}`),
