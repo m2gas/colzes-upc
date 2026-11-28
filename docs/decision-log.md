@@ -277,3 +277,10 @@ Record a decision whenever you chose between real options. That includes interpr
 - **Markdown stays available on request** (`$…$` math, linked citations) for students who keep notes in Markdown tools.
 - **Tests check the delivery text at the MCP boundary: the HTML default and its parts, no `<details>` without solutions, the PDF route with its HTML fallback, Markdown only on request, and that unknown words fall back to HTML.** (`test/practice-exam-prompt.test.ts`)
 - **README "The Practice Exam prompt" and manual F12 describe `format`. F12 gains checks d (HTML) and e (PDF, or the fallback).** (`README.md`, `docs/USER-MANUAL.md`)
+
+## 2026-11-28 · practice_exam: how many Practice Exams · `main`
+
+- **The `practice_exam` prompt takes a `count` argument: 1 by default, at most 5 (`MAX_PRACTICE_EXAMS`).** The cap exists because past 5 the source Exams of most Subjects run out of material to vary, and the agent's context fills up with Exams. (`src/prompts/practice-exam-text.ts`)
+- **`count` is free text read leniently, like the other prompt arguments.** It accepts digits or a number word in Catalan, Spanish or English (`3`, `three`, `tres`, `3 exams`). Anything unreadable, zero or negative means 1, and anything above the cap becomes 5. Rejecting bad input was ruled out: a prompt argument has no way to show the student an error, so silently getting one Practice Exam is the safer failure. (`countOf` in `src/prompts/practice-exam.ts`)
+- **Several Practice Exams means one numbered file each (`practice-exam-<code>-<date>-<n>.html`, `.tex` or `.md`), not one long file.** Each one stands on its own, so a student can print or try one at a time.
+- **The agent is told that no question may repeat across them, to spread the source Exams, and to keep difficulty and topic coverage comparable.** If the Subject can't support that many without repeating, it builds fewer and says why, rather than padding with duplicates. This follows the existing rule against made-up material.

@@ -408,7 +408,7 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 
 **For:** a ready-made instruction that guides your agent to compose a Practice Exam from real Exams: resolve the Subject, list, search in three languages, read, then compose, citing every source Exam. Colzes doesn't write the questions: your agent does (ADR 0002).
 
-**Arguments** (all free text): `subject` (required: name, acronym or code), `topics` (default: the whole Subject, weighted like its Exams), `length` (default: like a typical Final), `solutions` (default yes; `no`, `n`, `false`, `0`, `sense`, `sin`, `without` or `none` turn them off), `format` (default `html`; `pdf`, `latex` or `tex` for a LaTeX PDF; `md` or `markdown`; anything else gives HTML).
+**Arguments** (all free text): `subject` (required: name, acronym or code), `topics` (default: the whole Subject, weighted like its Exams), `length` (default: like a typical Final), `count` (default 1, at most 5; digits or a number word such as `three` or `tres`; anything else means 1), `solutions` (default yes; `no`, `n`, `false`, `0`, `sense`, `sin`, `without` or `none` turn them off), `format` (default `html`; `pdf`, `latex` or `tex` for a LaTeX PDF; `md` or `markdown`; anything else gives HTML).
 
 **How to pick it:**
 
@@ -433,6 +433,7 @@ Try it once **logged out** too. The agent should tell you to run `colzes login` 
 - [ ] F12c: logged out, the agent asks for `colzes login` instead of inventing material.
 - [ ] F12d: the default gives one `.html` file that opens with a double click, with typeset formulas, folded solutions and a clean Print → Save as PDF.
 - [ ] F12e: with `format` `pdf`, the agent checks for `tectonic`, `latexmk` or `pdflatex`. If it finds one, you get a `.pdf` next to its `.tex`. If not (`command -v tectonic pdflatex latexmk` prints nothing), you get the HTML file and the agent says why. Note which happened.
+- [ ] F12f: with `count` `3`, you get three numbered files (`…-1.html`, `-2`, `-3`), no question appears in two of them, and they draw on different source Exams where the Subject has enough.
 
 ### F13. Token renewal
 

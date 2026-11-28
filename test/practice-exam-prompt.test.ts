@@ -18,7 +18,7 @@ async function practiceExamText(args: Record<string, string>) {
 }
 
 describe("practice_exam prompt", () => {
-  it("is offered to the student with Subject, topics, length, solutions and format arguments", async () => {
+  it("is offered to the student with Subject, topics, length, count, solutions and format arguments", async () => {
     const { colzes: c } = await colzes();
     const { prompts } = await c.client.listPrompts();
     const prompt = prompts.find((p) => p.name === "practice_exam");
@@ -29,6 +29,7 @@ describe("practice_exam prompt", () => {
       ["subject", true],
       ["topics", false],
       ["length", false],
+      ["count", false],
       ["solutions", false],
       ["format", false],
     ]);
@@ -144,6 +145,42 @@ describe("practice_exam prompt", () => {
     const unknown = await practiceExamText({ subject: "Física I", format: "docx" });
     expect(unknown).toBe(await practiceExamText({ subject: "Física I" }));
     expect(await practiceExamText({ subject: "Física I", format: "web" })).toBe(unknown);
+  });
+
+  it("builds one Practice Exam by default, in one file", async () => {
+    const text = await practiceExamText({ subject: "Física I" });
+    expect(text).toMatch(/^Build a Practice Exam for me/);
+    expect(text).toMatch(/How many: one Practice Exam\./);
+    expect(text).toContain("practice-exam-<subject code>-<YYYY-MM-DD>.html");
+    expect(text).not.toContain("-<n>");
+  });
+
+  it("builds several distinct Practice Exams on request, one numbered file each, without repeating questions", async () => {
+    const text = await practiceExamText({ subject: "Física I", count: "3" });
+    expect(text).toMatch(/^Build 3 Practice Exams for me/);
+    expect(text).toMatch(/3 distinct Practice Exams/);
+    expect(text).toMatch(/Don't reuse a question across them/);
+    expect(text).toMatch(/difficulty[^\n]*comparable/);
+    expect(text).toMatch(/can't support that many[^\n]*tell me why/);
+    expect(text).toMatch(/one self-contained HTML file per Practice Exam, named `practice-exam-<subject code>-<YYYY-MM-DD>-<n>\.html` \(n = 1 to 3\)/);
+    expect(text).toMatch(/every file's full path/);
+
+    const pdf = await practiceExamText({ subject: "Física I", count: "2", format: "pdf" });
+    expect(pdf).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>-<n>\.tex` \(one per Practice Exam, n = 1 to 2\)/);
+    const md = await practiceExamText({ subject: "Física I", count: "2", format: "md" });
+    expect(md).toMatch(/one Markdown file per Practice Exam, named `practice-exam-<subject code>-<YYYY-MM-DD>-<n>\.md`/);
+  });
+
+  it("reads the count leniently and caps it", async () => {
+    const three = await practiceExamText({ subject: "Física I", count: "3" });
+    for (const count of ["three", "tres", "3 exams", " 3 "]) {
+      expect(await practiceExamText({ subject: "Física I", count })).toBe(three);
+    }
+    const one = await practiceExamText({ subject: "Física I" });
+    for (const count of ["", "0", "-2", "a few"]) {
+      expect(await practiceExamText({ subject: "Física I", count })).toBe(one);
+    }
+    expect(await practiceExamText({ subject: "Física I", count: "50" })).toMatch(/^Build 5 Practice Exams/);
   });
 
   it("makes no UPCommons requests", async () => {
