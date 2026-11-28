@@ -6,8 +6,9 @@ One seam, one fake (see the spec's Testing Decisions):
   tools through the in-memory MCP client. Assert on tool results only, never on
   internal functions, the SQL schema or files.
 - **Fake: UPCommons.** `useUpcommonsStub()` serves recorded real metadata from
-  `fixtures/upcommons/` and records every request (`stub.requests`), so tests can
-  assert on traffic ("the second read made no HTTP request", throttling).
+  `fixtures/upcommons/` and records every request, tagged with a traffic
+  category, so tests can assert on traffic ("the second read fetched no
+  content", throttling).
 
 ```ts
 const stub = await useUpcommonsStub();
@@ -16,24 +17,64 @@ const colzes = await startColzes({ stub, seedPath });    // first run loads the 
 const { subjects } = await colzes.callTool("find_subjects", { query: "física" });
 ```
 
+## Asserting on traffic
+
+**Assert on the category you mean, never on the total request count.** Every
+start of the server runs the incremental top-up, which talks to UPCommons on its
+own, and later tickets add more background traffic (session renewal). A test
+that counts all requests breaks whenever unrelated traffic is added.
+
+The stub tags each recorded request with a `category`, decided by the route it
+hits (`ROUTES` in `support/upcommons-stub.ts`, the only place that knows URL
+paths):
+
+| Category   | What it is                                                         |
+| ---------- | ------------------------------------------------------------------ |
+| `discover` | Exam metadata searches: the seed builder and the start-up top-up   |
+| `content`  | An Exam's bundles, file listings and downloads (PDF, TEXT)         |
+| `auth`     | Login, session status, CSRF (`authn/…`, `security/…`)              |
+| `unknown`  | Paths the stub has no route for (answered 404)                     |
+
+```ts
+// "served from the local cache": no content was fetched
+const before = stub.requestsOf("content").length;
+await colzes.callTool("get_exam", { exam_id });
+expect(stub.requestsOf("content")).toHaveLength(before);
+
+// "the top-up asked for …": the discover requests made by this start
+const before = stub.requestsOf("discover").length;
+await startColzes({ stub, dataDir });
+const topUp = stub.requestsOf("discover").slice(before);
+```
+
+`stub.requests` (everything, in order) is for properties of every request, such
+as the user-agent, not for counting. Don't filter by URL path in a test; if a
+test needs a distinction the categories don't make, add a category in the stub.
+
+`startColzes` waits for the top-up by default (`waitForTopUp`), so its
+`discover` traffic is settled when it returns; it can't be turned off, because
+the real server always runs it. Take a category's length as your baseline after
+the steps you don't care about (seed build, earlier runs), then compare.
+
 All helpers in `support/harness.ts` clean up after themselves via
 `onTestFinished`. Clients default to `FAST_CLIENT` (no throttle gap); pass
 `client: { minIntervalMs: undefined }` to get production throttling.
 
 Extending:
 
-- New UPCommons endpoint: add a route in `support/upcommons-stub.ts`, shaped like
-  DSpace 8.2, plus any state/knobs it needs (`addExams`, `failNext` are examples).
+- New UPCommons endpoint: add it to `ROUTES` in `support/upcommons-stub.ts` with
+  its traffic `category`, shaped like DSpace 8.2, plus any state/knobs it needs
+  (`addExams`, `failNext` are examples). A new kind of traffic gets a new
+  category there, never a path filter in a test.
 - New stub data: append recorded items to `fixtures/upcommons/exams.json`.
 - Exam content (bundles, PDFs, TEXT files): `fixtures/upcommons/contents.ts`.
   PDFs are synthetic (`syntheticPdf(lines)`), so a test knows the exact text our
   extraction should find. Pass `useUpcommonsStub({ contents })` to vary it (e.g.
   drop the TEXT bundle); restricted files answer 401.
 - Later run on the same machine: `startColzes({ stub, dataDir: earlier.dataDir })`.
-- Every start runs the incremental top-up (one or more `discover/search/objects`
-  requests with `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so
-  the index and `stub.requests` are settled when it returns; pass
-  `waitForTopUp: false` to observe it running. Count your own traffic from
-  `stub.requests.length` after `startColzes`, not from zero.
+- Every start runs the incremental top-up (one or more `discover` requests with
+  `sort=dc.date.accessioned,DESC`). `startColzes` waits for it, so the index and
+  the stub's traffic are settled when it returns; pass `waitForTopUp: false` to
+  observe it running.
 - `test/stdio.test.ts` runs the built `dist/cli.js`; `npm test` builds first
   (vitest global setup).

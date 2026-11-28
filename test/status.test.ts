@@ -32,6 +32,6 @@ describe("status", () => {
 
     const { index } = await colzes.callTool("status");
     expect(index).toMatchObject({ exams_indexed: 0, newest_exam_added_at: null, last_sync_at: null, top_up: { state: "skipped" } });
-    expect(stub.requests).toEqual([]);
+    expect(stub.requestsOf("discover")).toEqual([]);
   });
 });

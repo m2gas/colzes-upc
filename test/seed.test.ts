@@ -27,13 +27,13 @@ describe("seed builder → first run", () => {
     // FÍSICA DE FLUIDS is only tagged with GETI 2010; FÍSICA I only with GETI 2022.
     expect((await colzes.callTool("find_subjects", { query: "física de fluids" })).subjects).toEqual([]);
     expect((await colzes.callTool("find_subjects", { query: "240016" })).subjects).toHaveLength(1);
-    expect(stub.requests.every((r) => r.query.get("scope") === SCOPES.GETI_2022)).toBe(true);
+    expect(stub.requestsOf("discover").every((r) => r.query.get("scope") === SCOPES.GETI_2022)).toBe(true);
   });
 
   it("pages through every result UPCommons has", async () => {
     const stub = await useUpcommonsStub();
     const { seedPath, summary } = await buildSeedFrom(stub, { pageSize: 5 });
-    expect(stub.requests.map((r) => r.query.get("page"))).toEqual(["0", "1", "2", "3", "4", "5", "6"]);
+    expect(stub.requestsOf("discover").map((r) => r.query.get("page"))).toEqual(["0", "1", "2", "3", "4", "5", "6"]);
     const colzes = await startColzes({ stub, seedPath });
 
     expect(summary.exams).toBe(32);
