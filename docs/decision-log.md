@@ -401,3 +401,8 @@ Record a decision whenever you chose between real options. That includes interpr
 - **Manual F19 added; tool counts 8 (and a stale 7) → 9; F3 and F4 updated.** F4's rows hold only without a default, so F4 says to clear it first. Expected values measured with the built server, the real seed, a temp data dir and UPCommons at a dead port (no traffic). (`docs/USER-MANUAL.md`)
 - **Glossary unchanged.** "Default School" is an ordinary combination of its terms.
 - **Not done: a run with a real agent.** Whether it asks exactly once depends on the agent following the tool texts (F19).
+
+## 2026-11-28 · Ticket 16 written · `main`
+
+- **The Practice Exam page's new look is chosen by the maintainer from 5 mockups before anything is built.** Asked for by the maintainer. The mockups use invented content, so no restricted Exam text is needed to compare them. (ticket 16)
+- **One layout, not a theme option.** They asked to choose one; an option would be another argument for the agent and five layouts to keep working. The inputs of `save_practice_exam` stay as they are, so the page gets no slower to make.
