@@ -46,6 +46,23 @@ one Exam with no issue date). Their `scopes` hold only the ETSEIB sub-community.
 The stub doesn't serve them by default, so counts in other tests stay as they are;
 use `useUpcommonsStub({ exams: [...recordedExams(), ...titleVariantExams()] })`.
 
+`similar-names.json` (find_subjects ranking): 6 more real ETSEIB Exams, one per
+Subject, picked because their names sit close to Subjects already in the
+fixtures: `ASTROFÍSICA I COSMOLOGIA - 230488`, `FÍSICA I - 21763` and
+`FÍSICA II - 22861` (same names as 240016 and 240026 under older codes),
+`CÀLCUL INFINITESIMAL I - 21702`, `EL SISTEMA ELÈCTRIC - 820731` (one edit
+away from "sistemes") and `ADAS (ADVANCED DRIVER ASSISTANCE SYSTEMS) I SISTEMES DE
+RADIOFREQÜÈNCIA - 240274` (a fifth Subject with "SISTEMES" in its name). Unlike the files above, they were **not fetched again**:
+that thread made no UPCommons traffic, so each item was rebuilt from its rows in
+the committed `seed/seed.sql` (harvested from UPCommons in ticket 11). Every field
+the seed keeps is real (uuid, handle, uri, title, course, Degree Plans, Schools,
+languages, issued, accessioned, lastModified, open/restricted). Fields it doesn't
+keep follow the recorded items' shape: authority ids are `null`, `place`/`confidence`
+are defaults, `dc.rights.access` uses the two wordings seen in `exams.json`, and
+`dc.audience.educationlevel`, `dc.publisher` and the `relation.*` fields are left
+out. Their `scopes` hold only the ETSEIB sub-community. Opt in with
+`useUpcommonsStub({ exams: [...recordedExams(), ...similarNameExams()] })`.
+
 ## Exam content
 
 `contents.ts`: the bundles and files the stub serves for three Exams (ticket 05).

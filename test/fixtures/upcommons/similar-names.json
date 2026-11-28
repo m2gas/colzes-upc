@@ -1,0 +1,726 @@
+[
+  {
+    "scopes": [
+      "973da59c-82da-493b-ae21-fdf8fadb5a90"
+    ],
+    "item": {
+      "id": "74328420-c53e-4938-b23e-a7dd091317f5",
+      "uuid": "74328420-c53e-4938-b23e-a7dd091317f5",
+      "name": "Final Exam",
+      "handle": "2117/428747",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "ASTROFÍSICA I COSMOLOGIA - 230488",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "GRAU EN ENGINYERIA FÍSICA (Pla 2011)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2010)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          },
+          {
+            "value": "GRAU EN MATEMÀTIQUES (Pla 2009)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 2
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          },
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria de Telecomunicació de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 2
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2025-04-30T17:34:41Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2025-01-15",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/428747",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "eng",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "Final Exam",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T22:22:08.833+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "973da59c-82da-493b-ae21-fdf8fadb5a90"
+    ],
+    "item": {
+      "id": "0389cae0-f975-4548-9556-a5ba52c02945",
+      "uuid": "0389cae0-f975-4548-9556-a5ba52c02945",
+      "name": "FÍSICA I (1r quadrimestre)",
+      "handle": "2117/143308",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "FÍSICA I - 21763",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "ENGINYERIA QUÍMICA (Pla 1996)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "ENGINYERIA QUÍMICA (Pla 2000)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2012-05-03T10:22:00Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2006-06-22",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/143308",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "spa",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "FÍSICA I (1r quadrimestre)",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T22:37:36.099+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "973da59c-82da-493b-ae21-fdf8fadb5a90"
+    ],
+    "item": {
+      "id": "06cad7c0-06fb-4948-abf4-4c876c756df1",
+      "uuid": "06cad7c0-06fb-4948-abf4-4c876c756df1",
+      "name": "FÍSICA II (4t quadrimestre)",
+      "handle": "2117/153337",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "FÍSICA II - 22861",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "ENGINYERIA QUÍMICA (Pla 1996)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "ENGINYERIA QUÍMICA (Pla 2000)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2013-06-13T14:16:49Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "1997-04-01",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/153337",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "FÍSICA II (4t quadrimestre)",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T22:37:36.793+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "973da59c-82da-493b-ae21-fdf8fadb5a90"
+    ],
+    "item": {
+      "id": "01dbcf6f-fe8a-41a8-a092-98d321440d78",
+      "uuid": "01dbcf6f-fe8a-41a8-a092-98d321440d78",
+      "name": "CÀLCUL INFINITESIMAL I (1r quadrimestre)",
+      "handle": "2117/152911",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "CÀLCUL INFINITESIMAL I - 21702",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "ENGINYERIA INDUSTRIAL (Pla 1994)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2013-05-22T11:25:36Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2006-04-06",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/152911",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "cat",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "CÀLCUL INFINITESIMAL I (1r quadrimestre)",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T22:27:21.352+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "973da59c-82da-493b-ae21-fdf8fadb5a90"
+    ],
+    "item": {
+      "id": "207adf43-76bb-47d2-ad5c-3774eb95e806",
+      "uuid": "207adf43-76bb-47d2-ad5c-3774eb95e806",
+      "name": "EL SISTEMA ELÈCTRIC (Examen final 1r quadrimestre)",
+      "handle": "2117/363871",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "EL SISTEMA ELÈCTRIC - 820731",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "MÀSTER UNIVERSITARI EN ENGINYERIA DE L'ENERGIA (Pla 2013)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "MÀSTER UNIVERSITARI ERASMUS MUNDUS EN SISTEMES ENERGÈTICS SOSTENIBLES (Pla 2013)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          },
+          {
+            "value": "MÀSTER UNIVERSITARI EN SISTEMES I ACCIONAMENTS ELÈCTRICS (Pla 2021)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 2
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola d'Enginyeria de Barcelona Est",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2022-03-10T15:24:02Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2021-01-20",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/363871",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "eng",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "EL SISTEMA ELÈCTRIC (Examen final 1r quadrimestre)",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T20:48:21.097+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  },
+  {
+    "scopes": [
+      "973da59c-82da-493b-ae21-fdf8fadb5a90"
+    ],
+    "item": {
+      "id": "c796fd00-8cc8-49e0-8fe0-0e56360817ed",
+      "uuid": "c796fd00-8cc8-49e0-8fe0-0e56360817ed",
+      "name": "ADAS (ADVANCED DRIVER ASSISTANCE SYSTEMS) I SISTEMES DE RADIOFREQÜÈNCIA (Examen parcial 1r quadrimestre)",
+      "handle": "2117/363467",
+      "metadata": {
+        "dc.audience.course": [
+          {
+            "value": "ADAS (ADVANCED DRIVER ASSISTANCE SYSTEMS) I SISTEMES DE RADIOFREQÜÈNCIA - 240274",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.audience.degree": [
+          {
+            "value": "MÀSTER UNIVERSITARI EN ENGINYERIA D'AUTOMOCIÓ (Pla 2019)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          },
+          {
+            "value": "MÀSTER UNIVERSITARI EN ENGINYERIA INDUSTRIAL (Pla 2014)",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 1
+          }
+        ],
+        "dc.audience.mediator": [
+          {
+            "value": "Escola Tècnica Superior d'Enginyeria Industrial de Barcelona",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.accessioned": [
+          {
+            "value": "2022-03-04T18:45:48Z",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.date.issued": [
+          {
+            "value": "2020-12-17",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.identifier.uri": [
+          {
+            "value": "https://hdl.handle.net/2117/363467",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.language.iso": [
+          {
+            "value": "spa",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.rights.access": [
+          {
+            "value": "Restricted access to the UPC academic community",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.title": [
+          {
+            "value": "ADAS (ADVANCED DRIVER ASSISTANCE SYSTEMS) I SISTEMES DE RADIOFREQÜÈNCIA (Examen parcial 1r quadrimestre)",
+            "language": "ca",
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ],
+        "dc.type": [
+          {
+            "value": "Exam",
+            "language": null,
+            "authority": null,
+            "confidence": -1,
+            "place": 0
+          }
+        ]
+      },
+      "inArchive": true,
+      "discoverable": true,
+      "withdrawn": false,
+      "lastModified": "2026-03-27T22:49:53.325+00:00",
+      "entityType": "Publication",
+      "type": "item"
+    }
+  }
+]

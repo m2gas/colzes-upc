@@ -113,7 +113,7 @@ These are the tools Colzes gives your agent. You don't call them yourself; just 
 
 | Tool | What it does |
 | --- | --- |
-| `find_subjects` | Finds Subjects by name (accents and case don't matter), acronym or official code. Each result shows the Subject's Degree Plans, Schools and number of Exams. You can filter by School or Degree Plan. |
+| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan. |
 | `list_degree_plans` | Lists the Degree Plans with their number of Exams, so the agent can match "GETI 2022" to the right one. |
 | `list_exams` | Lists a Subject's Exams with year, kind, Partial number, language, whether solutions are included, access (open or restricted), whether it's downloaded, and a UPCommons link. You can filter by years, kind and language. |
 | `search_exams` | Keyword search over Exam titles and the text of the Exams you've downloaded. The agent searches in Catalan, Spanish and English. |

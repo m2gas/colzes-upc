@@ -25,9 +25,10 @@ const labels = (subjects: Subject[]) => subjects.map((s) => `${s.name} - ${s.cod
 
 describe("find_subjects: matching the way students write", () => {
   it("ignores accents and case", async () => {
+    // FÍSICA II isn't "fisica i" (numerals match whole; see find-subjects-ranking.test.ts).
     const colzes = await colzesWithEtseibSeed();
     const { subjects } = await colzes.callTool("find_subjects", { query: "fisica i" });
-    expect(labels(subjects)).toEqual(["FÍSICA I - 240016", "FÍSICA II - 240026"]);
+    expect(labels(subjects)).toEqual(["FÍSICA I - 240016"]);
   });
 
   it("matches accented queries against names typed the other way round", async () => {
@@ -73,6 +74,7 @@ describe("find_subjects: matching the way students write", () => {
         ],
         schools: [ETSEIB, "Escola d'Enginyeria de Barcelona Est"],
         exam_count: 1,
+        match: "name",
       },
       {
         code: "240053",
@@ -80,6 +82,7 @@ describe("find_subjects: matching the way students write", () => {
         degree_plans: ["GRAU EN ENGINYERIA DE MATERIALS (Pla 2010)", GETI_2010, "GRAU EN MATEMÀTIQUES (Pla 2009)"],
         schools: [ETSEIB, "Universitat Politècnica de Catalunya. Facultat de Matemàtiques i Estadística"],
         exam_count: 1,
+        match: "name",
       },
       {
         code: "240761",
@@ -87,6 +90,7 @@ describe("find_subjects: matching the way students write", () => {
         degree_plans: ["GRAU EN TECNOLOGIES INDUSTRIALS I ANÀLISI ECONÒMICA (Pla 2018)"],
         schools: [ETSEIB],
         exam_count: 1,
+        match: "name",
       },
     ]);
   });
@@ -117,7 +121,7 @@ describe("find_subjects: school and degree_plan filters", () => {
   it("matches a Degree Plan by its acronym, across plan versions", async () => {
     const colzes = await colzesWithEtseibSeed();
     const { subjects } = await colzes.callTool("find_subjects", { query: "fisica", degree_plan: "GETI" });
-    expect(labels(subjects)).toEqual(["FÍSICA DE FLUIDS - 230487", "FÍSICA I - 240016", "FÍSICA II - 240026"]);
+    expect(labels(subjects)).toEqual(["FÍSICA I - 240016", "FÍSICA II - 240026", "FÍSICA DE FLUIDS - 230487"]);
   });
 
   it("filters by School acronym or name", async () => {
