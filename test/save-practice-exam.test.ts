@@ -51,8 +51,6 @@ describe("save_practice_exam", () => {
     expect(html).toMatch(/katex@\d+\.\d+\.\d+\/dist\/katex\.min\.js/);
     expect(html).toMatch(/left:"\\\\\[",right:"\\\\\]",display:true/); // reaches the browser as "\\["
     expect(html).toContain("@media print");
-    expect(html).toContain("color-scheme:light dark");
-    expect(html).toContain("prefers-color-scheme:dark");
     expect(html).toContain("beforeprint");
     expect(stub.requestsOf("content")).toHaveLength(content);
   });
@@ -70,6 +68,28 @@ describe("save_practice_exam", () => {
       expect(html).toContain('role="timer"');
       expect(html).not.toContain("<details");
       expect(html).not.toContain('class="cz-solutions"');
+    }
+  });
+
+  it("has one set of dark rules, following the system until the light/dark button says otherwise", async () => {
+    const { colzes } = await setup();
+    for (const [language, dark, light] of [
+      ["ca", "Canvia al mode fosc", "Canvia al mode clar"],
+      ["es", "Cambiar al modo oscuro", "Cambiar al modo claro"],
+      ["en", "Switch to dark mode", "Switch to light mode"],
+    ]) {
+      const { path } = await colzes.callTool("save_practice_exam", exam({ language }));
+      const html = readFileSync(path, "utf8");
+      const button = /<button type="button" id="cz-mode".*?<\/button>/.exec(html)![0];
+      for (const label of [dark, light]) expect(button).toContain(`<span class="cz-vh">${label}</span>`);
+
+      expect(html.match(/prefers-color-scheme/g)).toHaveLength(1);
+      expect(html).toContain('<style id="cz-dark" media="screen and (prefers-color-scheme:dark)">:root{color-scheme:dark;');
+      // Applied before the first paint: ahead of the CDN and of everything the agent wrote.
+      const script = html.indexOf('localStorage.getItem(key)');
+      expect(script).toBeGreaterThan(html.indexOf('id="cz-dark"'));
+      expect(script).toBeLessThan(html.indexOf("cdn.jsdelivr.net/npm"));
+      expect(html).toContain("html:not(.cz-modes) .cz-mode{display:none!important}"); // no script, no button
     }
   });
 

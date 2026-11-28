@@ -44,6 +44,8 @@ interface Labels {
   previous: string;
   next: string;
   done: string;
+  toDark: string;
+  toLight: string;
 }
 
 const LABELS: Record<PageLanguage, Labels> = {
@@ -51,16 +53,19 @@ const LABELS: Record<PageLanguage, Labels> = {
     question: "Pregunta", solution: "Solució", solutions: "Solucions", based: "Basada en", sources: "Exàmens consultats",
     note: "Examen de pràctica escrit per una IA a partir d'exàmens reals. No és un examen oficial de la UPC.",
     timer: "Temps", start: "Comença", pause: "Pausa", resume: "Continua", previous: "Anterior", next: "Següent", done: "Feta",
+    toDark: "Canvia al mode fosc", toLight: "Canvia al mode clar",
   },
   es: {
     question: "Pregunta", solution: "Solución", solutions: "Soluciones", based: "Basada en", sources: "Exámenes consultados",
     note: "Examen de práctica escrito por una IA a partir de exámenes reales. No es un examen oficial de la UPC.",
     timer: "Tiempo", start: "Empezar", pause: "Pausa", resume: "Continuar", previous: "Anterior", next: "Siguiente", done: "Hecha",
+    toDark: "Cambiar al modo oscuro", toLight: "Cambiar al modo claro",
   },
   en: {
     question: "Question", solution: "Solution", solutions: "Solutions", based: "Based on", sources: "Source Exams",
     note: "Practice Exam written by an AI from real past Exams. Not an official UPC Exam.",
     timer: "Time", start: "Start", pause: "Pause", resume: "Resume", previous: "Previous", next: "Next", done: "Done",
+    toDark: "Switch to dark mode", toLight: "Switch to light mode",
   },
 };
 
@@ -87,9 +92,8 @@ function longDate(date: string, language: PageLanguage): string {
  * must leave those alone (`:not(.katex svg)`). HTML matches [type=a] and
  * [type=A] alike, so the script marks the capital ones with `cz-upper`.
  */
-const CSS = `:root{color-scheme:light dark;--bg:#eef1f6;--card:#fff;--ink:#172033;--soft:#56617a;--line:#d7dde8;--accent:#2747c7;--tint:#e8edff;--on:#fff;--code:#f3f5f9;--ok:#0b6b4b;
+const CSS = `:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#172033;--soft:#56617a;--line:#d7dde8;--accent:#2747c7;--tint:#e8edff;--on:#fff;--code:#f3f5f9;--ok:#0b6b4b;
 --sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Noto Sans",sans-serif;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--pad:clamp(1.15rem,4vw,2.75rem)}
-@media screen and (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2d;--ink:#e5e9f2;--soft:#9ba7bf;--line:#2b3549;--accent:#9db2ff;--tint:#222d4b;--on:#0f1420;--code:#10182a;--ok:#62d3a6}}
 *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.06rem/1.65 var(--sans);overflow-wrap:break-word}
 a{color:inherit;text-underline-offset:2px}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}summary{cursor:pointer}
@@ -97,6 +101,7 @@ html:not(.js) .cz-js{display:none!important}.cz-vh{position:absolute;width:1px;h
 .cz-app{display:grid;grid-template-columns:18rem minmax(0,1fr);min-height:100vh}
 .cz-rail{position:sticky;top:0;height:100vh;overflow:auto;padding:2rem 1.25rem 1.5rem 1.75rem;display:flex;flex-direction:column;gap:1.5rem;border-right:1px solid var(--line)}
 h1{font-size:1.2rem;line-height:1.3;letter-spacing:-.01em;margin:0 0 .5rem;font-weight:650;text-wrap:balance}.cz-meta{margin:0;color:var(--soft);font-size:.86rem;line-height:1.5}.cz-meta span{display:block}
+.cz-sub{display:flex;align-items:flex-start;gap:.75rem}.cz-sub>.cz-meta{flex:1;min-width:0}html:not(.cz-modes) .cz-mode{display:none!important}.cz-app .cz-mode{flex:none;width:2.5rem;height:2.5rem;padding:0}.cz-mode>span{display:grid;place-items:center;height:100%}.cz-mode svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cz-mode>.cz-sun{display:none}
 .cz-timer{display:flex;align-items:center;gap:.75rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.55rem .6rem .55rem 1rem}.cz-timer>span{font-size:1.55rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;flex:1;line-height:1.2}
 .cz-app button,.cz-bar button{font:600 .9rem/1.2 var(--sans);color:var(--accent);background:var(--tint);border:0;border-radius:7px;padding:.6rem .85rem;cursor:pointer}.cz-bar button[aria-disabled=true]{opacity:.4;cursor:default}
 .cz-list{list-style:none;margin:0 -.65rem;padding:0;display:grid;gap:2px}.cz-list a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.65rem;padding:.5rem .65rem;border-radius:8px;text-decoration:none;font-size:.95rem}.cz-list a:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}.cz-list a[aria-current]{background:var(--card);font-weight:600;box-shadow:0 0 0 1px var(--line)}
@@ -115,13 +120,35 @@ h1{font-size:1.2rem;line-height:1.3;letter-spacing:-.01em;margin:0 0 .5rem;font-
 .cz-body .katex{font-size:1.1em}.cz-body .katex-display{overflow-x:auto;overflow-y:hidden;padding:.15em 0}
 .cz-cite,.cz-sources{font-size:.84rem;color:var(--soft);line-height:1.5}.cz-cite{margin:2rem 0 0}.cz-sources{padding:.5rem clamp(0rem,4vw,2.75rem) 0}.cz-sources h2{font-size:.9rem;color:var(--ink);margin:1.2rem 0 .3rem}.cz-sources ul{padding-left:1.1rem;margin:0}.cz-solutions>h2{font-size:1.5rem;margin:2rem 0 1rem}
 .cz-bar{position:fixed;bottom:0;left:18rem;right:0;background:var(--bg);border-top:1px solid var(--line);padding:.7rem clamp(1rem,5vw,4.5rem)}.cz-bar>div{display:flex;gap:.8rem;align-items:center}.cz-bar output{flex:1;color:var(--soft);font-size:.92rem;font-variant-numeric:tabular-nums;text-align:center}.cz-bar button.cz-next{background:var(--accent);color:var(--on)}.cz-bar label{display:flex;gap:.5rem;align-items:center;font-size:.92rem;cursor:pointer}.cz-bar input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--ok)}
-@media screen and (prefers-color-scheme:dark){.cz-body :is([style*="background"],[bgcolor]){color:#172033}.cz-body :is([style*="color"],[color]):not([style*="background"],[bgcolor],svg *,.katex *){color:inherit!important}.cz-body img{background:#fff}}
 @media screen and (max-width:56rem){.cz-app{display:block}.cz-rail{position:static;height:auto;border-right:0;padding:1.25rem 1rem .25rem;gap:1rem}.cz-list{margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.cz-list a{display:block;padding:0;background:none!important;box-shadow:none!important;border-radius:1.2rem}.cz-t,.cz-m{display:none}.cz-n{min-width:2.4rem;height:2.4rem;border-radius:1.2rem;font-size:.95rem}a[aria-current]>.cz-n{border-width:2px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}.cz-stage{padding:1rem 1rem 6rem}.cz-bar{left:0}.cz-timer{padding-block:.35rem}.cz-timer>span{font-size:1.25rem}}
 @media screen and (max-width:34rem){body{font-size:1.02rem}.cz-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cz-bar button{min-width:3rem}}
 @page{size:A4;margin:18mm 18mm 20mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#666}}
-@media print{body{background:#fff;font-size:10.5pt;line-height:1.5}.cz-app{display:block}.cz-rail{position:static;height:auto;border:0;padding:0 0 8mm;overflow:visible}.cz-list,.cz-timer,.cz-bar{display:none!important}h1{font-size:18pt}.cz-stage{padding:0}.cz-col{max-width:none}.js .cz-item:not(.cz-on){display:block}
+@media print{body{background:#fff;font-size:10.5pt;line-height:1.5}.cz-app{display:block}.cz-rail{position:static;height:auto;border:0;padding:0 0 8mm;overflow:visible}.cz-list,.cz-timer,.cz-mode,.cz-bar{display:none!important}h1{font-size:18pt}.cz-stage{padding:0}.cz-col{max-width:none}.js .cz-item:not(.cz-on){display:block}
 .cz-q,.cz-sol{background:none;border:0;border-radius:0;padding:0;margin:0 0 9mm}.cz-q{border-top:1.5pt solid var(--ink);padding-top:4mm;break-inside:avoid}.cz-solutions{break-before:page}.cz-solutions>h2{margin-top:0}.cz-sol>summary{padding:0 0 2mm;color:inherit}.cz-sol>summary::after{content:none!important}.cz-sol>.cz-body{padding:0}.cz-sources{padding:0;break-inside:avoid}
 .cz-body,.cz-body table{overflow:visible}.cz-body ol>li{padding-block:.45rem}.cz-body ol>li::before{top:.42rem}.cz-body li ol>li::before{top:.2rem}.cz-body svg:not(.katex svg){padding:0}.cz-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.5pt;padding:3mm}h2,summary{break-after:avoid}.cz-body pre,.cz-body table,.cz-body li,.cz-body svg,.katex-display{break-inside:avoid}p{orphans:3;widows:3}}`;
+
+/**
+ * Everything dark mode changes, in a sheet of its own after CSS. Its `media`
+ * alone decides whether it applies: SYSTEM_DARK in the file, "screen" or
+ * "not all" once the student chooses. All three leave print light.
+ */
+const DARK_CSS = `:root{color-scheme:dark;--bg:#0f1420;--card:#171e2d;--ink:#e5e9f2;--soft:#9ba7bf;--line:#2b3549;--accent:#9db2ff;--tint:#222d4b;--on:#0f1420;--code:#10182a;--ok:#62d3a6}
+.cz-mode>.cz-sun{display:grid}.cz-mode>.cz-moon{display:none}
+.cz-body :is([style*="background"],[bgcolor]){color:#172033}.cz-body :is([style*="color"],[color]):not([style*="background"],[bgcolor],svg *,.katex *){color:inherit!important}.cz-body img{background:#fff}`;
+const SYSTEM_DARK = "screen and (prefers-color-scheme:dark)";
+
+/**
+ * The light/dark button. Runs in the head, before anything is painted or
+ * fetched, so a remembered mode doesn't flash and no fragment can break it. The
+ * choice is one localStorage key saying "dark" or "light". The icon and the
+ * label need no script: DARK_CSS swaps them.
+ */
+const MODE_JS = `(()=>{const sheet=document.getElementById("cz-dark"),scheme=document.querySelector("meta[name=color-scheme]"),key="colzes:mode";
+const set=(mode)=>{sheet.media=mode==="dark"?"screen":"not all";scheme.content=mode};
+try{const mode=localStorage.getItem(key);if(mode==="dark"||mode==="light")set(mode)}catch{}
+document.documentElement.classList.add("cz-modes");
+document.addEventListener("click",e=>{if(!e.target.closest("#cz-mode"))return;const mode=matchMedia(sheet.media).matches?"light":"dark";set(mode);try{localStorage.setItem(key,mode)}catch{}});
+})()`;
 
 /**
  * Shows one question at a time with its solution under it, and runs the timer.
@@ -157,6 +184,17 @@ addEventListener("afterprint",()=>{shut.forEach(d=>{d.open=false});place(false)}
 all(".cz-body ol").forEach(e=>{if(/^[AI]$/.test(e.getAttribute("type")||""))e.classList.add("cz-upper")});
 place(false);document.documentElement.classList.add("js");if(state.running)since=Date.now();show(state.at);tick();setInterval(()=>{if(since)tick()},500);
 })()`;
+
+const modeButton = (t: Labels) => {
+  const face = (name: string, label: string, icon: string) =>
+    `<span class="cz-${name}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span class="cz-vh">${label}</span></span>`;
+  return (
+    `<button type="button" id="cz-mode" class="cz-mode">` +
+    face("moon", t.toDark, `<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>`) +
+    face("sun", t.toLight, `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`) +
+    `</button>`
+  );
+};
 
 /**
  * The whole HTML page. The agent supplies only the questions and solutions;
@@ -199,19 +237,22 @@ export function renderPracticeExam(page: PracticeExamPage): string {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${escape(page.title)}</title>
+<style>${CSS}</style>
+<style id="cz-dark" media="${SYSTEM_DARK}">${DARK_CSS}</style>
+<script nonce="${nonce}">${MODE_JS}</script>
 <link rel="stylesheet" href="${KATEX}/katex.min.css">
 <script nonce="${nonce}" defer src="${KATEX}/katex.min.js"></script>
 <script nonce="${nonce}" defer src="${KATEX}/contrib/auto-render.min.js"></script>
 <script nonce="${nonce}">
 addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:"\\\\[",right:"\\\\]",display:true},{left:"\\\\(",right:"\\\\)",display:false}]})});
 </script>
-<style>${CSS}</style>
 </head>
 <body>
 <div class="cz-app">
 <div class="cz-rail">
-<header><h1>${escape(page.title)}</h1><p class="cz-meta">${meta.join("")}</p></header>
+<header><h1>${escape(page.title)}</h1><div class="cz-sub"><p class="cz-meta">${meta.join("")}</p>${modeButton(t)}</div></header>
 <div class="cz-timer cz-js"><span id="cz-clock" role="timer" aria-label="${t.timer}">0:00:00</span><button type="button" id="cz-run" data-start="${t.start}" data-pause="${t.pause}" data-resume="${t.resume}">${t.start}</button></div>
 <nav class="cz-js" aria-label="${t.question}"><ol class="cz-list">${links}</ol></nav>
 </div>
