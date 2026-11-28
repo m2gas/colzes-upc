@@ -406,3 +406,19 @@ Record a decision whenever you chose between real options. That includes interpr
 
 - **The Practice Exam page's new look is chosen by the maintainer from 5 mockups before anything is built.** Asked for by the maintainer. The mockups use invented content, so no restricted Exam text is needed to compare them. (ticket 16)
 - **One layout, not a theme option.** They asked to choose one; an option would be another argument for the agent and five layouts to keep working. The inputs of `save_practice_exam` stay as they are, so the page gets no slower to make.
+
+## 2026-11-28 · Ticket 16: Practice Exam layout · `ticket/16-practice-exam-layout`
+
+- **The maintainer chose layout 2, "Escriptori", from 5 mockups, liking its timer.** It shows one question at a time in a workspace with a timer. Not chosen: 1 "Full d'examen" (printed exam paper), 3 "Marge" (textbook page with notes in the margin; the thread's recommendation), 4 "Quadern" (squared notebook with room to answer), 5 "Dues cares" (question beside its covered solution). The mockups used invented content and aren't in the repo. (`src/practice-exam-page.ts`)
+- **One question at a time is done by script, not by the markup.** The file holds every question, then the solutions. The script hides the other questions and moves each solution under its own. Without the script everything shows, solutions last. The script sits at the end of the page and adds `.js` itself, so a page it can't run on is never blank. Cost: the browser's find only sees the current question.
+- **Printing moves the solutions back to the end, opened, and restores the page afterwards.** A printed exam shouldn't show answers between questions. Supersedes, for the screen only, solutions after all the questions (ADR 0003's page).
+- **The timer counts up and starts when the student clicks.** `info` is free text, so there is no duration to count down from, and a new input would cost the agent output. It's measured from the clock, not by counting ticks, because browsers slow down background tabs.
+- **Time, Done boxes and the current question are kept in `sessionStorage`, per file and tab.** The mockup lost them on reload. Rejected: `localStorage`, which would leave traces of every Practice Exam in the browser and reopen an old one half done. Time with the page closed isn't counted. If storage is blocked the page works without it.
+- **All classes and ids are prefixed `cz-`.** Agent fragments can carry their own `class` and `id`, for example inside an SVG.
+- **Rules for diagrams skip `.katex svg`.** KaTeX draws root signs as SVG, and `svg{height:auto}`, which the old page had too, makes them disappear (seen in the mockups).
+- **Sub-question numbers are drawn with the `list-item` counter.** It respects `type` and `start`, and plain `<ol>` keeps its numbers. `[type=a s]` would tell `a` from `A`, but Brave ignores that rule, so the script marks capital lists.
+- **In dark mode diagrams sit on a white plate with dark `currentColor`, and cells with their own background get dark text.** Agents draw black on white; inverting could break colours that mean something. Print is always light.
+- **No `color` fix for other inline styles the agent may write** (say `style="color:#000"` in dark mode). Fragments rarely set it.
+- **Dates are written out in the page's language.** The file name keeps the ISO date.
+- **The tool and prompt texts say the solution is collapsed, not where.** The inputs and what the agent writes are the same. The README and manual say what the page now does. (`src/tools/save-practice-exam.ts`, `src/prompts/practice-exam-text.ts`)
+- **Not checked: Firefox, Safari, Mac and Windows fonts, or a run with a real agent.** Checks were in headless Brave. Contrast measured on the main text colours is at least 5.5:1, light and dark.

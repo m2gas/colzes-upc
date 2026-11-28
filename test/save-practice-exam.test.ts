@@ -40,16 +40,35 @@ describe("save_practice_exam", () => {
     expect(html).toContain('<html lang="ca">');
     expect(html).toContain("<title>Física I &lt;pràctica&gt;</title>");
     expect(html).toContain("<p>Calcula \\(v_f\\).</p>");
-    expect(html).toMatch(/Pregunta 1 <span class="marks">\(2 punts\)/);
-    expect(html.match(/<details>/g)).toHaveLength(1);
-    expect(html.indexOf("<details>")).toBeGreaterThan(html.indexOf("Segona."));
+    expect(html).toMatch(/<h2>Pregunta 1<\/h2><span class="cz-marks">2 punts<\/span>/);
+    expect(html).toContain("<h2>Pregunta 2</h2></header>"); // no marks, no empty label
+    expect(html.match(/<details[^>]*>/g)).toEqual(['<details class="cz-sol" data-q="1">']);
+    expect(html.indexOf("<details")).toBeGreaterThan(html.indexOf("Segona.")); // the script moves it under its question
+    expect(html).toMatch(/<span>240016<\/span><span>\d{1,2} (de |d’|d')\S+ del? \d{4}<\/span>/);
+    expect(html).toContain("No és un examen oficial de la UPC.");
     expect(html).toMatch(/<a href="https:\/\/hdl\.handle\.net\/2117\/\d+">FÍSICA I \(Examen final, 1r quadrimestre\), \d{4}<\/a>/);
-    expect(html.slice(html.indexOf('class="sources"')).match(/<li>/g)).toHaveLength(2);
+    expect(html.slice(html.indexOf('class="cz-sources"')).match(/<li>/g)).toHaveLength(2);
     expect(html).toMatch(/katex@\d+\.\d+\.\d+\/dist\/katex\.min\.js/);
     expect(html).toMatch(/left:"\\\\\[",right:"\\\\\]",display:true/); // reaches the browser as "\\["
     expect(html).toContain("@media print");
     expect(html).toContain("beforeprint");
     expect(stub.requestsOf("content")).toHaveLength(content);
+  });
+
+  it("has one nav link per question, a timer and labels in the page's language, and no solutions section when there are none", async () => {
+    const { colzes } = await setup();
+    const questions = Array.from({ length: 12 }, () => ({ html: "<p>x</p>", source_exam_ids: [OPEN_WITH_TEXT] }));
+    for (const [language, start, next] of [["ca", "Comença", "Següent"], ["es", "Empezar", "Siguiente"], ["en", "Start", "Next"]]) {
+      const { path } = await colzes.callTool("save_practice_exam", exam({ language, questions }));
+      const html = readFileSync(path, "utf8");
+      expect(html.match(/<a href="#cz-q\d+">/g)).toHaveLength(12);
+      for (let n = 1; n <= 12; n++) expect(html).toContain(`id="cz-q${n}"`);
+      expect(html).toContain(`>${start}</button>`);
+      expect(html).toContain(`>${next}</span>`);
+      expect(html).toContain('role="timer"');
+      expect(html).not.toContain("<details");
+      expect(html).not.toContain('class="cz-solutions"');
+    }
   });
 
   it("runs no script but its own", async () => {
