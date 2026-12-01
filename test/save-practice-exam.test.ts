@@ -88,9 +88,23 @@ describe("save_practice_exam", () => {
       // Applied before the first paint: ahead of the CDN and of everything the agent wrote.
       const script = html.indexOf('localStorage.getItem(key)');
       expect(script).toBeGreaterThan(html.indexOf('id="cz-dark"'));
-      expect(script).toBeLessThan(html.indexOf("cdn.jsdelivr.net/npm"));
+      expect(script).toBeLessThan(html.indexOf("<link"));
       expect(html).toContain("html:not(.cz-modes) .cz-mode{display:none!important}"); // no script, no button
     }
+  });
+
+  it("loads pinned files from the CDN only, with a font that never swaps under the reader", async () => {
+    const { colzes } = await setup();
+    const { path } = await colzes.callTool("save_practice_exam", exam());
+    const html = readFileSync(path, "utf8");
+    const loaded = [...html.matchAll(/(?:<link[^>]* href="|<script[^>]* src="|url\("?)(?!data:)([^")]+)/g)].map((m) => m[1]);
+    expect(loaded).toHaveLength(5); // the font (preloaded, then used), KaTeX's stylesheet and its two scripts
+    for (const url of loaded) expect(url).toMatch(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(@[a-z-]+\/)?[a-z-]+@\d+\.\d+\.\d+\//);
+    const face = /@font-face\{[^}]*\}/.exec(html)![0];
+    expect(face).toContain("font-display:optional");
+    const font = /url\(([^)]+)\)/.exec(face)![1];
+    expect(html).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}">`);
+    expect(html).toMatch(/--sans:"National Park",[^;]*sans-serif;/);
   });
 
   it("runs no script but its own", async () => {
