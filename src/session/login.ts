@@ -1,9 +1,14 @@
-import { UpcommonsError, type UpcommonsClient } from "../upcommons/client.js";
+import {
+  createHttpUpcommonsClient,
+  DEFAULT_UPCOMMONS_API,
+  UpcommonsError,
+  type UpcommonsClient,
+} from "../upcommons/client.js";
 import { tokenExpiry } from "./session.js";
 import { deleteSessionToken, readSessionToken, writeSessionToken } from "./token-file.js";
 
 /**
- * `colzes login` and `colzes logout` (ADR 0001).
+ * `npx colzes login`, `colzes logout`, and the `login` MCP tool (ADR 0001).
  *
  * Login opens a browser window at UPCommons, the student signs in there through
  * UPC's SSO (password and two-factor go to `login.upc.edu`, never to Colzes),
@@ -38,6 +43,9 @@ export interface PageAuthState {
 
 /** Where the UPCommons web app (DSpace Angular) keeps its auth token. */
 export const AUTH_INFO_KEY = "dsAuthInfo";
+
+/** Default interval between page auth-state polls during interactive login. */
+export const DEFAULT_POLL_MS = 250;
 
 /**
  * The UPCommons session token in the page state, if the student has signed in:
@@ -90,7 +98,7 @@ export interface LoginOptions {
   browser: LoginBrowser;
   /** The UPCommons login page to open (`loginPageFor`). */
   loginUrl: string;
-  /** How often to look at the page state. Default 1 s. */
+  /** How often to look at the page state. Default 250 ms. */
   pollMs?: number;
   /** Give up after this long without a login. Default 10 minutes. */
   timeoutMs?: number;
@@ -102,6 +110,33 @@ export interface LoginResult {
   expiresAt: Date;
 }
 
+/** Structured outcome returned by `runInteractiveLogin()` and consumed by the `login` MCP tool. */
+export interface LoginToolResult {
+  logged_in: boolean;
+  expires_at: string | null;
+  message: string;
+}
+
+export interface InteractiveLoginOptions {
+  /** UPCommons client used to check the captured token (`authn/status`). Defaults to a fresh HTTP client for `apiUrl`. */
+  upcommons?: Pick<UpcommonsClient, "sessionStatus">;
+  /** UPCommons REST API root. Defaults to `COLZES_UPCOMMONS_URL` or `DEFAULT_UPCOMMONS_API`. */
+  apiUrl?: string;
+  /** Override the UPCommons login page URL directly. */
+  loginUrl?: string;
+  /** Override the browser driver (tests inject a fake). Defaults to lazy-loaded `localLoginBrowser()`. */
+  browser?: LoginBrowser;
+  /** Environment variables (defaults to `process.env`). Used for headless checks and `COLZES_BROWSER`. */
+  env?: NodeJS.ProcessEnv;
+  /** Platform override for headless detection (defaults to `process.platform`). */
+  platform?: NodeJS.Platform;
+  /** How often to look at the page state. Default 250 ms. */
+  pollMs?: number;
+  /** Give up after this long without a login. Default 10 minutes. */
+  timeoutMs?: number;
+  log?: (line: string) => void;
+}
+
 /**
  * Opens the browser, waits until the student has signed in to UPCommons,
  * checks the token with UPCommons, stores it and closes the browser (always,
@@ -109,7 +144,7 @@ export interface LoginResult {
  */
 export async function login(options: LoginOptions): Promise<LoginResult> {
   const { dataDir, upcommons, browser, loginUrl } = options;
-  const pollMs = options.pollMs ?? 1000;
+  const pollMs = options.pollMs ?? DEFAULT_POLL_MS;
   const timeoutMs = options.timeoutMs ?? 10 * 60_000;
   const log = options.log ?? (() => {});
 
@@ -121,7 +156,7 @@ export async function login(options: LoginOptions): Promise<LoginResult> {
     const refused = new Set<string>();
     for (;;) {
       const state = await window.readAuthState();
-      if (state === null) throw new LoginError("The browser window was closed before the login finished. Run `colzes login` again.");
+      if (state === null) throw new LoginError("The browser window was closed before the login finished. Run `npx colzes login` again.");
       const token = extractUpcommonsToken(state);
       if (token && !refused.has(token)) {
         const expiresAt = tokenExpiry(token);
@@ -133,12 +168,72 @@ export async function login(options: LoginOptions): Promise<LoginResult> {
         log("UPCommons did not accept the session found in the browser yet; still waiting for the login to finish.");
       }
       if (Date.now() >= deadline) {
-        throw new LoginError(`No UPCommons login within ${duration(timeoutMs)}. Run \`colzes login\` again.`);
+        throw new LoginError(`No UPCommons login within ${duration(timeoutMs)}. Run \`npx colzes login\` again.`);
       }
       await sleep(pollMs);
     }
   } finally {
     await window.close();
+  }
+}
+
+/**
+ * Runs the ADR 0001 interactive browser login flow (throwaway profile, no saved
+ * password or SSO cookie) and returns a structured result instead of throwing.
+ * Safe to invoke from the MCP `login` tool even in headless or browserless
+ * environments.
+ */
+export async function runInteractiveLogin(
+  dataDir: string,
+  options: InteractiveLoginOptions = {},
+): Promise<LoginToolResult> {
+  const env = options.env ?? process.env;
+  const platform = options.platform ?? process.platform;
+  try {
+    let browser = options.browser;
+    if (!browser) {
+      if (platform === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY) {
+        return {
+          logged_in: false,
+          expires_at: null,
+          message:
+            "Cannot open a browser window in a headless environment (neither DISPLAY nor WAYLAND_DISPLAY is set). " +
+            "Run `npx colzes login` on a machine with a graphical desktop, then try again.",
+        };
+      }
+      // Lazy-import to avoid a circular ESM initialization error with
+      // `src/session/browser/auth-state.ts` importing `AUTH_INFO_KEY` from this module.
+      const { localLoginBrowser } = await import("./browser/index.js");
+      browser = localLoginBrowser({ env, log: options.log });
+    }
+    const apiUrl = options.apiUrl ?? (env.COLZES_UPCOMMONS_URL || DEFAULT_UPCOMMONS_API);
+    const upcommons = options.upcommons ?? createHttpUpcommonsClient({ baseUrl: apiUrl });
+    const loginUrl = options.loginUrl ?? loginPageFor(apiUrl);
+    const { expiresAt } = await login({
+      dataDir,
+      upcommons,
+      browser,
+      loginUrl,
+      pollMs: options.pollMs,
+      timeoutMs: options.timeoutMs,
+      log: options.log,
+    });
+    const expires_at = expiresAt.toISOString();
+    return {
+      logged_in: true,
+      expires_at,
+      message: `Logged in to UPCommons. The session expires at ${expires_at} and renews automatically while Colzes runs.`,
+    };
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    const message = /npx colzes login/.test(detail)
+      ? detail
+      : `${detail} Run \`npx colzes login\` in a terminal as a fallback.`;
+    return {
+      logged_in: false,
+      expires_at: null,
+      message,
+    };
   }
 }
 

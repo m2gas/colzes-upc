@@ -1,5 +1,6 @@
+import { watch, type FSWatcher } from "node:fs";
 import { UpcommonsError, type SessionAuth } from "../upcommons/client.js";
-import { readSessionToken, sessionFileMtime, writeSessionToken } from "./token-file.js";
+import { SESSION_FILE, readSessionToken, sessionFileMtime, writeSessionToken } from "./token-file.js";
 
 /** What `status()` reports about the student's UPCommons session. */
 export interface SessionStatus {
@@ -14,7 +15,7 @@ export interface SessionStatus {
 export type RenewToken = (token: string) => Promise<string>;
 
 export interface SessionOptions {
-  /** Renew this long before the token expires. Default 5 minutes (tokens last 30). */
+  /** Renew this long before the token expires. Default 15 minutes (tokens last 30). */
   renewBeforeMs?: number;
   /** After a renewal fails for a passing reason (network, 5xx), try again this much later. Default 1 minute. */
   retryDelayMs?: number;
@@ -23,7 +24,11 @@ export interface SessionOptions {
   log?: (line: string) => void;
 }
 
-const LOGIN = "Ask the student to run `colzes login` in a terminal, then try again.";
+/** Default renewal lead time: 15 minutes before the 30-minute UPCommons token expires. */
+export const DEFAULT_RENEW_BEFORE_MS = 15 * 60_000;
+
+const LOGIN =
+  "Call the `login` tool to sign in via browser, or ask the student to run `npx colzes login` in a terminal, then try again.";
 /** Never renew more often than this, whatever the margin (a guard against a renewal loop). */
 const MIN_RENEW_GAP_MS = 1000;
 
@@ -34,12 +39,13 @@ type State =
   | { kind: "rejected"; token: string; expiresAt: number | null };
 
 /**
- * The student's UPCommons session: the token `colzes login` stored in the data
- * directory, kept alive while the server runs.
+ * The student's UPCommons session: the token `npx colzes login` (or the `login`
+ * MCP tool) stored in the data directory, kept alive while the server runs.
  *
  * - `bearer()` gives the HTTP client the token to send, only while it's usable.
- * - The token file is re-read whenever it changes on disk, so a `colzes login`
- *   or `colzes logout` takes effect without restarting the server.
+ * - The token file is re-read whenever it changes on disk (and watched via a
+ *   best-effort unref'd `fs.watch`), so an external login or logout takes effect
+ *   immediately without restarting the server.
  * - `keepAlive()` renews the token `renewBeforeMs` before it expires and saves
  *   the fresh one, so the next run starts with it too.
  *
@@ -51,6 +57,8 @@ export class Session implements SessionAuth {
   private loadedMtime: number | undefined;
   private renew: RenewToken | undefined;
   private timer: NodeJS.Timeout | undefined;
+  private watcher: FSWatcher | undefined;
+  private readonly loginListeners = new Set<() => void>();
   private renewing = false;
   private stopped = false;
   /** `performance.now()` before which no renewal is attempted (gap after a renewal, wait after a failure). */
@@ -64,7 +72,7 @@ export class Session implements SessionAuth {
     private readonly dataDir: string,
     options: SessionOptions,
   ) {
-    this.renewBeforeMs = options.renewBeforeMs ?? 5 * 60_000;
+    this.renewBeforeMs = options.renewBeforeMs ?? DEFAULT_RENEW_BEFORE_MS;
     this.retryDelayMs = options.retryDelayMs ?? 60_000;
     this.idleCheckMs = options.idleCheckMs ?? 60_000;
     this.log = options.log ?? (() => {});
@@ -73,13 +81,14 @@ export class Session implements SessionAuth {
   /** The session stored in `dataDir` (possibly none). */
   static open(dataDir: string, options: SessionOptions = {}): Session {
     const session = new Session(dataDir, options);
-    session.refresh();
+    session.sync(false);
+    session.startWatching();
     return session;
   }
 
   /** The token to send with a request to UPCommons, or undefined when there's no usable session. */
   bearer(): string | undefined {
-    this.refresh();
+    this.sync(false);
     return this.state.kind === "active" ? this.state.token : undefined;
   }
 
@@ -87,12 +96,12 @@ export class Session implements SessionAuth {
   rejected(token: string): void {
     if (this.state.kind !== "active" || this.state.token !== token) return;
     this.state = { kind: "rejected", token, expiresAt: this.state.expiresAt };
-    this.log("UPCommons no longer accepts the stored session; the student needs to run `colzes login` again.");
+    this.log("UPCommons no longer accepts the stored session; the student needs to use the `login` tool or run `npx colzes login` again.");
     this.schedule();
   }
 
   status(): SessionStatus {
-    this.refresh();
+    this.sync(false);
     const s = this.state;
     const expires_at = "expiresAt" in s && s.expiresAt !== null ? new Date(s.expiresAt).toISOString() : null;
     return { logged_in: s.kind === "active", expires_at, message: s.kind === "active" ? null : this.problem() };
@@ -100,19 +109,38 @@ export class Session implements SessionAuth {
 
   /**
    * Why a restricted read can't be authorised right now and what to do about
-   * it, written for the agent. Includes the `colzes login` instruction.
+   * it, written for the agent. Recommends the `login` tool or `npx colzes login`.
    */
   loginInstruction(): string {
-    this.refresh();
+    this.sync(false);
     return this.state.kind === "active"
       ? `UPCommons refused the stored session. ${LOGIN}`
       : this.problem();
+  }
+
+  /** Re-reads the token file from disk immediately (e.g. right after the `login` tool finishes). */
+  refresh(): void {
+    this.sync(true);
+  }
+
+  /**
+   * Registers a callback invoked on non-active → active session transitions
+   * (from external `npx colzes login`, the `login` tool, or `refresh()`).
+   * Returns an unsubscribe function.
+   */
+  onLogin(fn: () => void): () => void {
+    this.loginListeners.add(fn);
+    if (!this.stopped) this.startWatching();
+    return () => {
+      this.loginListeners.delete(fn);
+    };
   }
 
   /** Starts renewing the token before it expires, for as long as the server runs. */
   keepAlive(renew: RenewToken): void {
     this.renew = renew;
     this.stopped = false;
+    this.startWatching();
     this.schedule();
   }
 
@@ -120,6 +148,7 @@ export class Session implements SessionAuth {
     this.stopped = true;
     clearTimeout(this.timer);
     this.timer = undefined;
+    this.closeWatcher();
   }
 
   private problem(): string {
@@ -137,16 +166,71 @@ export class Session implements SessionAuth {
     }
   }
 
+  private startWatching(): void {
+    if (this.watcher || this.stopped) return;
+    try {
+      const watcher = watch(this.dataDir, { persistent: false }, (_event, filename) => {
+        if (this.stopped) return;
+        const name = filename === null || filename === undefined ? null : String(filename);
+        if (name !== null && name !== SESSION_FILE) return;
+        this.sync(true);
+      });
+      watcher.unref();
+      watcher.on("error", () => {
+        this.closeWatcher();
+      });
+      this.watcher = watcher;
+    } catch {
+      // Best-effort: dataDir may not exist yet or watching may be unavailable.
+    }
+  }
+
+  private closeWatcher(): void {
+    if (!this.watcher) return;
+    try {
+      this.watcher.close();
+    } catch {
+      // Ignore cleanup errors.
+    }
+    this.watcher = undefined;
+  }
+
   /** Re-reads the token file if it changed on disk, and marks an expired token as such. */
-  private refresh(): void {
+  private sync(force: boolean): void {
+    if (!this.watcher && !this.stopped) this.startWatching();
+    const now = Date.now();
+    const wasActive = this.state.kind === "active" && this.state.expiresAt > now;
     const mtime = sessionFileMtime(this.dataDir);
     if (mtime !== this.loadedMtime) {
       this.loadedMtime = mtime;
       const stored = mtime === undefined ? undefined : readSessionToken(this.dataDir);
       this.state = stored ? classify(stored.token) : { kind: "none" };
       this.schedule();
-    } else if (this.state.kind === "active" && this.state.expiresAt <= Date.now()) {
+      if (!wasActive && this.state.kind === "active") this.notifyLogin();
+    } else if (force) {
+      // Re-read on watch events / explicit refresh in case two writes share a coarse mtime,
+      // while avoiding un-rejecting the exact token UPCommons already refused.
+      const stored = mtime === undefined ? undefined : readSessionToken(this.dataDir);
+      const currentToken = "token" in this.state ? this.state.token : undefined;
+      if (stored?.token !== currentToken) {
+        this.state = stored ? classify(stored.token) : { kind: "none" };
+        this.schedule();
+        if (!wasActive && this.state.kind === "active") this.notifyLogin();
+      } else if (this.state.kind === "active" && this.state.expiresAt <= now) {
+        this.state = { ...this.state, kind: "expired" };
+      }
+    } else if (this.state.kind === "active" && this.state.expiresAt <= now) {
       this.state = { ...this.state, kind: "expired" };
+    }
+  }
+
+  private notifyLogin(): void {
+    for (const listener of [...this.loginListeners]) {
+      try {
+        listener();
+      } catch {
+        // Listener errors must never disrupt session state transitions.
+      }
     }
   }
 
@@ -167,7 +251,7 @@ export class Session implements SessionAuth {
 
   private async tick(): Promise<void> {
     this.timer = undefined;
-    this.refresh();
+    this.sync(false);
     if (this.state.kind !== "active") return this.schedule();
     if (this.renewing) return;
     this.renewing = true;
@@ -176,7 +260,7 @@ export class Session implements SessionAuth {
       const fresh = await this.renew!(token);
       this.notBefore = performance.now() + MIN_RENEW_GAP_MS;
       if (this.stopped) return;
-      this.refresh();
+      this.sync(false);
       // A login or logout while we were renewing wins over our renewal.
       if (!("token" in this.state) || this.state.token !== token) return;
       this.loadedMtime = writeSessionToken(this.dataDir, fresh);

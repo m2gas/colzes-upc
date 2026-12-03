@@ -2,9 +2,12 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ExamReader } from "../exams/reader.js";
 import type { LiveLookup } from "../live-lookup.js";
 import type { OpenFile } from "../open-file.js";
+import type { LoginToolResult } from "../session/login.js";
 import type { Session } from "../session/session.js";
 import type { Store } from "../store/store.js";
 import type { UpcommonsClient } from "../upcommons/client.js";
+
+export type { LoginToolResult };
 
 /** What every tool may use. Add dependencies here, not as module globals. */
 export interface ToolContext {
@@ -21,6 +24,8 @@ export interface ToolContext {
   liveLookup: LiveLookup;
   /** Where save_practice_exam saves by default, and how it opens the file. */
   practiceExams: { defaultDir: string; open: OpenFile };
+  /** Runs the interactive browser login flow (ADR 0001). Optional when unavailable or unwired. */
+  login?: () => Promise<LoginToolResult>;
 }
 
 /** One tool per file: `export const registerX: RegisterTool = (server, ctx) => server.registerTool(...)`. */
