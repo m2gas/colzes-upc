@@ -21,6 +21,8 @@ export interface PracticeExamPage {
   language: PageLanguage;
   date: string;
   questions: PracticeQuestion[];
+  /** When true and no solutions are present yet, shows a subtle localized on-demand solutions note (hidden in print). */
+  solutionsOnDemand?: boolean;
 }
 
 /** Pinned so every Practice Exam renders the same; loaded from a CDN, so formulas need a connection. */
@@ -34,6 +36,7 @@ interface Labels {
   question: string;
   solution: string;
   solutions: string;
+  solutionsOnDemand: string;
   based: string;
   sources: string;
   note: string;
@@ -50,19 +53,25 @@ interface Labels {
 
 const LABELS: Record<PageLanguage, Labels> = {
   ca: {
-    question: "Pregunta", solution: "Solució", solutions: "Solucions", based: "Basada en", sources: "Exàmens consultats",
+    question: "Pregunta", solution: "Solució", solutions: "Solucions",
+    solutionsOnDemand: "Solucions disponibles sota demanda: demana-les al xat quan vulguis i recarrega aquesta pàgina (el temporitzador i el progrés es conserven).",
+    based: "Basada en", sources: "Exàmens consultats",
     note: "Examen de pràctica escrit per una IA a partir d'exàmens reals. No és un examen oficial de la UPC.",
     timer: "Temps", start: "Comença", pause: "Pausa", resume: "Continua", previous: "Anterior", next: "Següent", done: "Feta",
     toDark: "Canvia al mode fosc", toLight: "Canvia al mode clar",
   },
   es: {
-    question: "Pregunta", solution: "Solución", solutions: "Soluciones", based: "Basada en", sources: "Exámenes consultados",
+    question: "Pregunta", solution: "Solución", solutions: "Soluciones",
+    solutionsOnDemand: "Soluciones disponibles bajo demanda: pídelas en el chat cuando quieras y recarga esta página (el temporizador y el progreso se conservan).",
+    based: "Basada en", sources: "Exámenes consultados",
     note: "Examen de práctica escrito por una IA a partir de exámenes reales. No es un examen oficial de la UPC.",
     timer: "Tiempo", start: "Empezar", pause: "Pausa", resume: "Continuar", previous: "Anterior", next: "Siguiente", done: "Hecha",
     toDark: "Cambiar al modo oscuro", toLight: "Cambiar al modo claro",
   },
   en: {
-    question: "Question", solution: "Solution", solutions: "Solutions", based: "Based on", sources: "Source Exams",
+    question: "Question", solution: "Solution", solutions: "Solutions",
+    solutionsOnDemand: "Solutions are available on demand: ask for them in chat whenever you're ready, then reload this page (your timer and progress are preserved).",
+    based: "Based on", sources: "Source Exams",
     note: "Practice Exam written by an AI from real past Exams. Not an official UPC Exam.",
     timer: "Time", start: "Start", pause: "Pause", resume: "Resume", previous: "Previous", next: "Next", done: "Done",
     toDark: "Switch to dark mode", toLight: "Switch to light mode",
@@ -76,7 +85,8 @@ export const forbiddenElement = (html: string): string | undefined => FORBIDDEN.
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const cite = (e: ExamCitation) => `<a href="${escape(e.uri)}">${escape(e.title)}${e.year === null ? "" : `, ${e.year}`}</a>`;
+const cite = (e: ExamCitation, newTab = false) =>
+  `<a href="${escape(e.uri)}"${newTab ? ' target="_blank" rel="noopener"' : ""}>${escape(e.title)}${e.year === null ? "" : `, ${e.year}`}</a>`;
 
 /** "2026-11-28" as the page's language writes dates; anything else as it is. */
 function longDate(date: string, language: PageLanguage): string {
@@ -118,12 +128,12 @@ h1{font-size:1.2rem;line-height:1.3;letter-spacing:-.01em;margin:0 0 .5rem;font-
 .cz-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:1.4rem auto;font-variant-numeric:tabular-nums}.cz-body td,.cz-body th{border:1px solid var(--line);padding:.45rem .95rem;text-align:center;font-weight:400}.cz-body th{background:var(--code);font-weight:600}
 .cz-body pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;font:.9rem/1.6 var(--mono)}.cz-body code{font-family:var(--mono);font-size:.9em}.cz-body pre code{font-size:1em}
 .cz-body .katex{font-size:1.1em}.cz-body .katex-display{overflow-x:auto;overflow-y:hidden;padding:.15em 0}
-.cz-cite,.cz-sources{font-size:.84rem;color:var(--soft);line-height:1.5}.cz-cite{margin:2rem 0 0}.cz-sources{padding:.5rem clamp(0rem,4vw,2.75rem) 0}.cz-sources h2{font-size:.9rem;color:var(--ink);margin:1.2rem 0 .3rem}.cz-sources ul{padding-left:1.1rem;margin:0}.cz-solutions>h2{font-size:1.5rem;margin:2rem 0 1rem}
+.cz-cite,.cz-sources{font-size:.84rem;color:var(--soft);line-height:1.5}.cz-cite{margin:2rem 0 0}.cz-sources{padding:.5rem clamp(0rem,4vw,2.75rem) 0}.cz-sources h2{font-size:.9rem;color:var(--ink);margin:1.2rem 0 .3rem}.cz-sources ul{padding-left:1.1rem;margin:0}.cz-solutions>h2{font-size:1.5rem;margin:2rem 0 1rem}.cz-ondemand{margin:0 0 1.25rem;padding:.75rem 1rem;border:1px dashed var(--line);border-radius:10px;color:var(--soft);font-size:.88rem;line-height:1.5;background:color-mix(in srgb,var(--card) 60%,transparent)}
 .cz-bar{position:fixed;bottom:0;left:18rem;right:0;background:var(--bg);border-top:1px solid var(--line);padding:.7rem clamp(1rem,5vw,4.5rem)}.cz-bar>div{display:flex;gap:.8rem;align-items:center}.cz-bar output{flex:1;color:var(--soft);font-size:.92rem;font-variant-numeric:tabular-nums;text-align:center}.cz-bar button.cz-next{background:var(--accent);color:var(--on)}.cz-bar label{display:flex;gap:.5rem;align-items:center;font-size:.92rem;cursor:pointer}.cz-bar input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--ok)}
 @media screen and (max-width:56rem){.cz-app{display:block}.cz-rail{position:static;height:auto;border-right:0;padding:1.25rem 1rem .25rem;gap:1rem}.cz-list{margin:0;display:flex;flex-wrap:wrap;gap:.5rem}.cz-list a{display:block;padding:0;background:none!important;box-shadow:none!important;border-radius:1.2rem}.cz-t,.cz-m{display:none}.cz-n{min-width:2.4rem;height:2.4rem;border-radius:1.2rem;font-size:.95rem}a[aria-current]>.cz-n{border-width:2px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}.cz-stage{padding:1rem 1rem 6rem}.cz-bar{left:0}.cz-timer{padding-block:.35rem}.cz-timer>span{font-size:1.25rem}}
 @media screen and (max-width:34rem){body{font-size:1.02rem}.cz-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cz-bar button{min-width:3rem}}
 @page{size:A4;margin:18mm 18mm 20mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#666}}
-@media print{body{background:#fff;font-size:10.5pt;line-height:1.5}.cz-app{display:block}.cz-rail{position:static;height:auto;border:0;padding:0 0 8mm;overflow:visible}.cz-list,.cz-timer,.cz-mode,.cz-bar{display:none!important}h1{font-size:18pt}.cz-stage{padding:0}.cz-col{max-width:none}.js .cz-item:not(.cz-on){display:block}
+@media print{body{background:#fff;font-size:10.5pt;line-height:1.5}.cz-app{display:block}.cz-rail{position:static;height:auto;border:0;padding:0 0 8mm;overflow:visible}.cz-list,.cz-timer,.cz-mode,.cz-bar,.cz-ondemand{display:none!important}h1{font-size:18pt}.cz-stage{padding:0}.cz-col{max-width:none}.js .cz-item:not(.cz-on){display:block}
 .cz-q,.cz-sol{background:none;border:0;border-radius:0;padding:0;margin:0 0 9mm}.cz-q{border-top:1.5pt solid var(--ink);padding-top:4mm;break-inside:avoid}.cz-solutions{break-before:page}.cz-solutions>h2{margin-top:0}.cz-sol>summary{padding:0 0 2mm;color:inherit}.cz-sol>summary::after{content:none!important}.cz-sol>.cz-body{padding:0}.cz-sources{padding:0;break-inside:avoid}
 .cz-body,.cz-body table{overflow:visible}.cz-body ol>li{padding-block:.45rem}.cz-body ol>li::before{top:.42rem}.cz-body li ol>li::before{top:.2rem}.cz-body svg:not(.katex svg){padding:0}.cz-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.5pt;padding:3mm}h2,summary{break-after:avoid}.cz-body pre,.cz-body table,.cz-body li,.cz-body svg,.katex-display{break-inside:avoid}p{orphans:3;widows:3}}`;
 
@@ -182,6 +192,7 @@ document.addEventListener("toggle",reach,true);addEventListener("resize",reach);
 let shut=[];addEventListener("beforeprint",()=>{place(true);shut=all("details:not([open])");shut.forEach(d=>{d.open=true})});
 addEventListener("afterprint",()=>{shut.forEach(d=>{d.open=false});place(false)});
 all(".cz-body ol").forEach(e=>{if(/^[AI]$/.test(e.getAttribute("type")||""))e.classList.add("cz-upper")});
+all(".cz-sources a").forEach(a=>{a.target="_blank";a.rel="noopener"});
 place(false);document.documentElement.classList.add("js");if(state.running)since=Date.now();show(state.at);tick();setInterval(()=>{if(since)tick()},500);
 })()`;
 
@@ -211,7 +222,7 @@ export function renderPracticeExam(page: PracticeExamPage): string {
     .map(
       (q, i) => `<div class="cz-item"><section class="cz-q" id="cz-q${i + 1}"><header><h2>${t.question} ${i + 1}</h2>${q.marks ? `<span class="cz-marks">${escape(q.marks)}</span>` : ""}</header>
 <div class="cz-body">${q.html}</div>
-<p class="cz-cite">${t.based}: ${q.sources.map(cite).join("; ")}</p></section></div>`,
+<p class="cz-cite">${t.based}: ${q.sources.map((s) => cite(s, true)).join("; ")}</p></section></div>`,
     )
     .join("\n");
   const links = page.questions
@@ -229,6 +240,7 @@ export function renderPracticeExam(page: PracticeExamPage): string {
     )
     .filter(Boolean)
     .join("\n");
+  const onDemandNote = !solutions && page.solutionsOnDemand ? `<p class="cz-ondemand">${t.solutionsOnDemand}</p>` : "";
   const sources = [...new Map(page.questions.flatMap((q) => q.sources).map((s) => [s.uri, s])).values()];
   const meta = [page.subjectCode, longDate(page.date, page.language), page.info].filter(Boolean).map((s) => `<span>${escape(s!)}</span>`);
   return `<!doctype html>
@@ -246,7 +258,7 @@ export function renderPracticeExam(page: PracticeExamPage): string {
 <script nonce="${nonce}" defer src="${KATEX}/katex.min.js"></script>
 <script nonce="${nonce}" defer src="${KATEX}/contrib/auto-render.min.js"></script>
 <script nonce="${nonce}">
-addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:"\\\\[",right:"\\\\]",display:true},{left:"\\\\(",right:"\\\\)",display:false}]})});
+addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:"$$",right:"$$",display:true},{left:"\\\\[",right:"\\\\]",display:true},{left:"$",right:"$",display:false},{left:"\\\\(",right:"\\\\)",display:false}]})});
 </script>
 </head>
 <body>
@@ -260,7 +272,7 @@ addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMat
 <main>
 ${questions}
 </main>
-${solutions ? `<section class="cz-solutions"><h2>${t.solutions}</h2>\n${solutions}</section>` : ""}
+${solutions ? `<section class="cz-solutions"><h2>${t.solutions}</h2>\n${solutions}</section>` : onDemandNote}
 <section class="cz-sources"><h2>${t.sources}</h2><ul>${sources.map((s) => `<li>${cite(s)}</li>`).join("")}</ul><p>${t.note}</p></section>
 </div></div>
 </div>
