@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Store } from "../store/store.js";
-import { acronymOf, foldForSearch, matchName, NameMatch } from "../store/search-text.js";
+import { foldForSearch, matchName, NameMatch } from "../store/search-text.js";
 import { applicable, DefaultFields, describeDefault } from "../student-default.js";
 import { structured, type RegisterTool } from "./context.js";
 
@@ -30,7 +30,7 @@ export const registerSetDefault: RegisterTool = (server, { store }) => {
           .trim()
           .min(1)
           .optional()
-          .describe('The student\'s Degree Plan: its name or part of it, with its plan, e.g. "GRAU EN ENGINYERIA FÍSICA (Pla 2011)".'),
+          .describe('The student\'s Degree Plan: its name, shorthand like "GETI 2022" or "MEI", or part of it, e.g. "GRAU EN ENGINYERIA FÍSICA (Pla 2011)".'),
         clear: z.boolean().optional().describe("true: forget the default and stop asking for one."),
       },
       outputSchema: {
@@ -108,12 +108,12 @@ function decide(
   });
 }
 
-/** The names a student's words mean: the exact name, else those with that acronym, else those containing them. */
+/** The names a student's words mean: the exact name, else acronym / shorthand matches, else fragment matches. */
 function pick(names: string[], words: string): string[] {
   const folded = foldForSearch(words);
   const exact = names.filter((n) => foldForSearch(n) === folded);
   if (exact.length) return exact;
-  const matching = names.filter((n) => matchName(n, words) !== NameMatch.None);
-  const acronym = matching.filter((n) => acronymOf(n) === folded.replace(/[^\p{L}\p{N}]+/gu, ""));
-  return acronym.length ? acronym : matching;
+  const scored = names.map((name) => ({ name, match: matchName(name, words) })).filter((x) => x.match !== NameMatch.None);
+  const acronym = scored.filter((x) => x.match === NameMatch.Acronym);
+  return (acronym.length ? acronym : scored).map((x) => x.name);
 }

@@ -1,4 +1,6 @@
-import { acronymOf, foldForSearch } from "./search-text.js";
+import { acronymOf, foldForSearch, romanValue } from "./search-text.js";
+
+export { romanValue };
 
 /**
  * How a Subject matched a `find_subjects` query, best first. The agent sees it
@@ -25,20 +27,8 @@ interface Token {
 }
 
 const TOKEN = /[\p{L}\p{N}]+/gu;
-const ROMAN = /^(?=[ivx]+$)x{0,3}(ix|iv|v?i{0,3})$/;
-const ROMAN_VALUE: Record<string, number> = { i: 1, v: 5, x: 10 };
-
-/** The value of a lowercase Roman numeral (i–xxxix), or null. */
-export function romanValue(text: string): number | null {
-  if (!ROMAN.test(text)) return null;
-  let total = 0;
-  for (let k = 0; k < text.length; k++) {
-    const v = ROMAN_VALUE[text[k]!]!;
-    const next = ROMAN_VALUE[text[k + 1] ?? ""] ?? 0;
-    total += v < next ? -v : v;
-  }
-  return total;
-}
+/** Max Roman numeral split from the end of an attached single-word query (covers I–VIII, avoids "baix" → ba+ix). */
+const MAX_ATTACHED_ROMAN = 8;
 
 function tokensOf(text: string): Token[] {
   const words = foldForSearch(text).match(TOKEN) ?? [];
@@ -50,14 +40,22 @@ function tokensOf(text: string): Token[] {
   });
 }
 
-/** Names repeat across queries; tokenising each once keeps a query over ~10k Subjects cheap. */
-const nameCache = new Map<string, { tokens: Token[]; acronym: string; length: number }>();
+interface PreparedName {
+  tokens: Token[];
+  acronym: string;
+  numerals: number[];
+  length: number;
+}
 
-function preparedName(name: string) {
+/** Names repeat across queries; tokenising each once keeps a query over ~10k Subjects cheap. */
+const nameCache = new Map<string, PreparedName>();
+
+function preparedName(name: string): PreparedName {
   let p = nameCache.get(name);
   if (!p) {
     const tokens = tokensOf(name);
-    p = { tokens, acronym: acronymOf(name), length: tokens.reduce((n, t) => n + t.text.length, 0) };
+    const numerals = tokens.filter((t) => t.num != null).map((t) => t.num!);
+    p = { tokens, acronym: acronymOf(name), numerals, length: tokens.reduce((n, t) => n + t.text.length, 0) };
     nameCache.set(name, p);
   }
   return p;
@@ -104,6 +102,77 @@ function matchesFragment(q: Token[], n: Token[]): boolean {
       tokenMatches(t, n[start + k]!, k === 0 ? "suffix" : k === q.length - 1 ? "prefix" : "exact"),
     );
     if (ok) return true;
+  }
+  return false;
+}
+
+/**
+ * Acronym+numeral or prefix+numeral shorthand parsed from a query:
+ * "F1" → { stem: "f", num: 1, allowPrefix: true },
+ * "PRO1" → { stem: "pro", num: 1, allowPrefix: true },
+ * "MMI" → { stem: "mm", num: 1, allowPrefix: false },
+ * "MM2" → { stem: "mm", num: 2, allowPrefix: true }.
+ */
+interface Shorthand {
+  stem: string;
+  num: number;
+  /** Whether `stem` may match a word prefix (not only a full acronym). */
+  allowPrefix: boolean;
+}
+
+function parseShorthands(tokens: Token[]): { shorthands: Shorthand[]; arabicSplit: Token[] | null } {
+  // Two-token query like "MM 1", "MM I", "F 1", "PRO 2".
+  if (tokens.length === 2 && tokens[0]!.num == null && /^\p{L}+$/u.test(tokens[0]!.text) && tokens[1]!.num != null) {
+    return { shorthands: [{ stem: tokens[0]!.text, num: tokens[1]!.num, allowPrefix: true }], arabicSplit: null };
+  }
+  if (tokens.length !== 1 || tokens[0]!.num != null) return { shorthands: [], arabicSplit: null };
+
+  const word = tokens[0]!.text;
+  // Attached Arabic numeral: "F1", "M2", "PRO1", "MM2", "Q2" — unambiguous in Catalan/Spanish/English.
+  const arabic = word.match(/^(\p{L}+)(\p{N}+)$/u);
+  if (arabic) {
+    const stem = arabic[1]!;
+    const num = Number(arabic[2]!);
+    return {
+      shorthands: [{ stem, num, allowPrefix: true }],
+      arabicSplit: [
+        { text: stem, num: null },
+        { text: arabic[2]!, num },
+      ],
+    };
+  }
+
+  // Attached Roman numeral suffix: "MMI", "MMII", "FII", "QII". Try every valid Roman tail
+  // (longest first so "MMII" yields mm+2, and "QII" yields both q+2 and qi+1).
+  const tail = word.match(/([ivx]+)$/u);
+  if (!tail) return { shorthands: [], arabicSplit: null };
+  const tailStart = word.length - tail[1]!.length;
+  const shorthands: Shorthand[] = [];
+  for (let split = Math.max(1, tailStart); split < word.length; split++) {
+    const stem = word.slice(0, split);
+    const roman = word.slice(split);
+    const num = romanValue(roman);
+    if (num == null || num > MAX_ATTACHED_ROMAN) continue;
+    // A single trailing "i" on a multi-letter stem ("medi", "analisi", "quimi") only matches
+    // acronyms ("MMI", "FFI"), never word prefixes, so ordinary Catalan prefixes don't false-hit.
+    shorthands.push({ stem, num, allowPrefix: roman.length >= 2 || stem.length === 1 });
+  }
+  return { shorthands, arabicSplit: null };
+}
+
+function matchesShorthandWords(sh: Shorthand, n: PreparedName): boolean {
+  if (sh.stem.length === 1) {
+    // Single-letter stems ("F1", "M2") anchor on the first word so "F1" matches
+    // "FÍSICA FONAMENTAL I" without matching unrelated names like "QUÍMICA FÍSICA 1".
+    return n.tokens[0]?.num == null && n.tokens[0]!.text.startsWith(sh.stem) && n.numerals.includes(sh.num);
+  }
+  for (let i = 0; i < n.tokens.length; i++) {
+    const t = n.tokens[i]!;
+    if (t.num == null && t.text.startsWith(sh.stem)) {
+      for (let j = i + 1; j < n.tokens.length; j++) {
+        if (n.tokens[j]!.num === sh.num) return true;
+      }
+    }
   }
   return false;
 }
@@ -176,17 +245,22 @@ export interface PreparedQuery {
   tokens: Token[];
   compact: string;
   length: number;
+  shorthands: Shorthand[];
+  arabicSplit: Token[] | null;
   /** Edit distances already measured for this query. */
   memo: Map<string, number>;
 }
 
 export function prepareQuery(query: string): PreparedQuery {
   const tokens = tokensOf(query);
+  const { shorthands, arabicSplit } = parseShorthands(tokens);
   return {
     code: query.trim().toLowerCase(),
     tokens,
     compact: tokens.map((t) => t.text).join(""),
     length: tokens.reduce((n, t) => n + t.text.length, 0),
+    shorthands,
+    arabicSplit,
     memo: new Map(),
   };
 }
@@ -207,14 +281,32 @@ export function strictMatch(q: PreparedQuery, code: string, name: string): Subje
   const qt = q.tokens;
   if (qt.length === 0) return null;
   if (qt.length === n.tokens.length && qt.every((t, k) => tokenMatches(t, n.tokens[k]!, "exact"))) return score("name");
-  if (q.compact.length >= 2 && n.acronym === q.compact) return score("acronym");
   if (
-    qt.length <= n.tokens.length &&
-    qt.every((t, k) => tokenMatches(t, n.tokens[k]!, k === qt.length - 1 ? "prefix" : "exact"))
+    (q.compact.length >= 2 && n.acronym === q.compact) ||
+    q.shorthands.some((sh) => sh.stem.length >= 2 && n.acronym === sh.stem && n.numerals.includes(sh.num))
+  ) {
+    return score("acronym");
+  }
+  if (
+    (qt.length <= n.tokens.length &&
+      qt.every((t, k) => tokenMatches(t, n.tokens[k]!, k === qt.length - 1 ? "prefix" : "exact"))) ||
+    q.shorthands.some(
+      (sh) =>
+        sh.allowPrefix &&
+        n.tokens.length >= 2 &&
+        n.tokens[0]!.num == null &&
+        n.tokens[0]!.text.startsWith(sh.stem) &&
+        n.tokens[1]!.num === sh.num,
+    )
   ) {
     return score("prefix");
   }
-  if (matchesWordStarts(qt, n.tokens)) return score("words");
+  if (
+    matchesWordStarts(qt, n.tokens) ||
+    q.shorthands.some((sh) => sh.allowPrefix && matchesShorthandWords(sh, n))
+  ) {
+    return score("words");
+  }
   if (matchesFragment(qt, n.tokens)) return score("fragment");
   return null;
 }
@@ -223,7 +315,9 @@ export function strictMatch(q: PreparedQuery, code: string, name: string): Subje
 export function fuzzyMatch(q: PreparedQuery, name: string): SubjectScore | null {
   if (q.tokens.length === 0) return null;
   const n = preparedName(name);
-  const edits = fuzzyDistance(q.tokens, n.tokens, q.memo);
+  // Keep attached Arabic numerals ("PRO3", "CALC3") strict in fuzzy fallback so digits never bend.
+  const tokens = q.arabicSplit ?? q.tokens;
+  const edits = fuzzyDistance(tokens, n.tokens, q.memo);
   return edits == null ? null : { match: "fuzzy", edits, coverage: n.length ? Math.min(1, q.length / n.length) : 0 };
 }
 
