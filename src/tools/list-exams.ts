@@ -65,7 +65,10 @@ export const ExamSchema = z.object({
   kind_source: KindFields.kind_source,
 });
 
-export const registerListExams: RegisterTool = (server, { store }) => {
+/** Number of newest uncached Exams to speculatively prefetch (TEXT-only) after `list_exams`. */
+const LIST_EXAMS_PREFETCH_COUNT = 5;
+
+export const registerListExams: RegisterTool = (server, { store, prefetch }) => {
   server.registerTool(
     "list_exams",
     {
@@ -122,6 +125,10 @@ export const registerListExams: RegisterTool = (server, { store }) => {
           isError: true,
           content: [{ type: "text" as const, text: `No Subject with code "${subject_code}". Use find_subjects to look up its code.` }],
         };
+      }
+      if (prefetch) {
+        const uncached = listing.exams.filter((e) => !e.cached).slice(0, LIST_EXAMS_PREFETCH_COUNT).map((e) => e.id);
+        if (uncached.length > 0) prefetch.texts(uncached);
       }
       const note = langNote && listing.exams.length === 0 ? langNote : undefined;
       return structured(note ? { ...listing, note } : { ...listing });

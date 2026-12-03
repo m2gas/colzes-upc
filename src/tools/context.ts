@@ -10,6 +10,14 @@ import type { UpcommonsClient } from "../upcommons/client.js";
 
 export type { LoginToolResult };
 
+/** Speculative background TEXT-only prefetch hooks (disabled under VITEST unless enabled). */
+export interface PrefetchHooks {
+  /** Fire-and-forget TEXT-only background prefetch for candidate Exam IDs. */
+  texts(examIds: string[]): void;
+  /** Remember restricted Exam IDs blocked while logged out so `session.onLogin` prefetches them after login. */
+  queueOnLogin(examIds: string[]): void;
+}
+
 /** What every tool may use. Add dependencies here, not as module globals. */
 export interface ToolContext {
   store: Store;
@@ -27,6 +35,8 @@ export interface ToolContext {
   practiceExams: { defaultDir: string; open: OpenFile; registry?: PracticeExamSessionStore };
   /** Runs the interactive browser login flow (ADR 0001). Optional when unavailable or unwired. */
   login?: () => Promise<LoginToolResult>;
+  /** Speculative TEXT-only background prefetch hooks; omitted when prefetching is disabled. */
+  prefetch?: PrefetchHooks;
 }
 
 /** One tool per file: `export const registerX: RegisterTool = (server, ctx) => server.registerTool(...)`. */

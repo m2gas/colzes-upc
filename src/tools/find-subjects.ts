@@ -1,15 +1,29 @@
 import { z } from "zod";
-import type { LiveLookupOutcome } from "../live-lookup.js";
-import type { SubjectSummary } from "../store/store.js";
-import { FUZZY_WHEN_FEWER_THAN, SUBJECT_MATCHES } from "../store/subject-match.js";
+import type { LiveLookup, LiveLookupOutcome } from "../live-lookup.js";
+import type { Store, SubjectSummary } from "../store/store.js";
+import { FUZZY_WHEN_FEWER_THAN, SUBJECT_MATCHES, type SubjectMatch } from "../store/subject-match.js";
 import { applicable, missingNote, SET_DEFAULT_HINT } from "../student-default.js";
 import { structured, type RegisterTool } from "./context.js";
 
 /** Local matches plus `live`: just fetched from UPCommons because the index had nothing sure. */
 const MATCHES = [...SUBJECT_MATCHES, "live"] as const;
-type FoundSubject = Omit<SubjectSummary, "match"> & { match: (typeof MATCHES)[number] };
+export type FoundSubject = Omit<SubjectSummary, "match"> & { match: (typeof MATCHES)[number] };
 
-const SubjectSchema = z.object({
+export interface DefaultReport {
+  applied: boolean;
+  school: string | null;
+  degree_plan: string | null;
+  note: string;
+}
+
+export const DefaultReportSchema = z.object({
+  applied: z.boolean().describe("Whether the results are narrowed to the student's full default (School and Degree Plan)."),
+  school: z.string().nullable(),
+  degree_plan: z.string().nullable(),
+  note: z.string(),
+});
+
+export const SubjectSchema = z.object({
   code: z.string().describe("Official UPC Subject code, e.g. 240016. Use it with the other tools."),
   name: z.string().describe("Subject name as published in UPCommons."),
   degree_plans: z.array(z.string()).describe("Degree Plans this Subject's Exams are tagged with."),
@@ -25,7 +39,68 @@ const SubjectSchema = z.object({
     ),
 });
 
-export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }) => {
+export interface SearchSubjectsInput {
+  query: string;
+  school?: string;
+  degree_plan?: string;
+  use_default?: boolean;
+}
+
+export interface SearchSubjectsResult {
+  subjects: FoundSubject[];
+  /** Underlying local match tier for each subject (preserving tier before `"live"` relabelling). */
+  rawMatches: SubjectMatch[];
+  default?: DefaultReport;
+  note?: string;
+}
+
+/**
+ * Resolves a Subject query using the 3-tier default strategy (`school+plan` → `school` → `all`)
+ * with `liveLookup` fallback when the local index has no non-fuzzy match.
+ * Shared by `find_subjects` and `prepare_practice_exam`.
+ */
+export async function searchSubjects(
+  deps: { store: Store; liveLookup: LiveLookup },
+  { query, school, degree_plan, use_default }: SearchSubjectsInput,
+): Promise<SearchSubjectsResult> {
+  const { store, liveLookup } = deps;
+  const find = (): Found => {
+    if (school !== undefined || degree_plan !== undefined || use_default === false) {
+      return { subjects: store.findSubjects({ query, school, degreePlan: degree_plan }) };
+    }
+    return findWithDefault(store, query);
+  };
+  const local = find();
+  // A strong local match keeps the search offline.
+  if (local.subjects.some((s) => s.match !== "fuzzy")) {
+    return { ...local, rawMatches: local.subjects.map((s) => s.match) };
+  }
+
+  const outcome = await liveLookup.lookup(query);
+  if (outcome.state !== "added") {
+    const note = noteFor(outcome, 0);
+    return {
+      ...local,
+      rawMatches: local.subjects.map((s) => s.match),
+      ...(note ? { note } : {}),
+    };
+  }
+  const added = new Set(outcome.codes);
+  const now = find();
+  const rawMatches = now.subjects.map((s) => s.match);
+  const subjects: FoundSubject[] = now.subjects.map((s) => (added.has(s.code) ? { ...s, match: "live" } : s));
+  return {
+    ...now,
+    subjects,
+    rawMatches,
+    note: noteFor(outcome, subjects.filter((s) => s.match === "live").length),
+  };
+}
+
+/** Number of newest uncached Exams to speculatively prefetch (TEXT-only) on a single-match `find_subjects`. */
+const FIND_SUBJECTS_PREFETCH_COUNT = 3;
+
+export const registerFindSubjects: RegisterTool = (server, { store, liveLookup, prefetch }) => {
   server.registerTool(
     "find_subjects",
     {
@@ -82,13 +157,7 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
           .string()
           .optional()
           .describe("Present when Colzes asked UPCommons for Subjects missing from the index: what it found, or why it couldn't."),
-        default: z
-          .object({
-            applied: z.boolean().describe("Whether the results are narrowed to the student's full default (School and Degree Plan)."),
-            school: z.string().nullable(),
-            degree_plan: z.string().nullable(),
-            note: z.string(),
-          })
+        default: DefaultReportSchema
           .optional()
           .describe("The student's default School and Degree Plan and what it did here. Absent when school, degree_plan or use_default: false was passed, or the student wants none."),
       },
@@ -96,88 +165,87 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     async ({ query, school, degree_plan, use_default }) => {
-      const find = (): Found => {
-        if (school !== undefined || degree_plan !== undefined || use_default === false) {
-          return { subjects: store.findSubjects({ query, school, degreePlan: degree_plan }) };
+      const { rawMatches: _raw, ...result } = await searchSubjects(
+        { store, liveLookup },
+        { query, school, degree_plan, use_default },
+      );
+      if (prefetch) {
+        const strong = result.subjects.filter((s) => s.match !== "fuzzy");
+        if (strong.length === 1) {
+          const listing = store.listExams({ subjectCode: strong[0]!.code, limit: 10 });
+          if (listing) {
+            const uncached = listing.exams
+              .filter((e) => !e.cached)
+              .slice(0, FIND_SUBJECTS_PREFETCH_COUNT)
+              .map((e) => e.id);
+            if (uncached.length > 0) prefetch.texts(uncached);
+          }
         }
-        return findWithDefault(query);
-      };
-      const local = find();
-      // A strong local match keeps the search offline.
-      if (local.subjects.some((s) => s.match !== "fuzzy")) return structured({ ...local });
-
-      const outcome = await liveLookup.lookup(query);
-      if (outcome.state !== "added") {
-        const note = noteFor(outcome, 0);
-        return structured(note ? { ...local, note } : { ...local });
       }
-      const added = new Set(outcome.codes);
-      const now = find();
-      const subjects: FoundSubject[] = now.subjects.map((s) => (added.has(s.code) ? { ...s, match: "live" } : s));
-      return structured({ ...now, subjects, note: noteFor(outcome, subjects.filter((s) => s.match === "live").length) });
+      return structured(result);
     },
   );
-
-  /** The student's own Subjects when the query matches them well enough, else their default School's, else everyone's, saying which. */
-  function findWithDefault(query: string): Found {
-    const stored = store.studentDefault();
-    const all = store.findSubjects({ query });
-    if (stored.state === "cleared") return { subjects: all };
-    const { school, degreePlan } = applicable(stored);
-    const report = (applied: boolean, note: string) => ({
-      applied,
-      school: stored.school,
-      degree_plan: stored.degree_plan,
-      note: [missingNote(stored), note].filter(Boolean).join(" "),
-    });
-    if (school === undefined && degreePlan === undefined) {
-      // Nothing usable. Only nudge when there is a Subject for the student to choose.
-      if (stored.state === "unset" && all.length === 0) return { subjects: all };
-      return { subjects: all, default: report(false, SET_DEFAULT_HINT) };
-    }
-    const exact = (name: string | undefined) => (name === undefined ? undefined : { exact: name });
-    const own = store.findSubjects({ query, school: exact(school), degreePlan: exact(degreePlan) });
-    const ownCodes = new Set(own.map((s) => s.code));
-    if (all[0]?.match === "code" && !ownCodes.has(all[0].code)) {
-      return { subjects: all, default: report(false, "Not applied: the query is the exact code of a Subject outside the default.") };
-    }
-    if (!settles(own, all)) {
-      if (school !== undefined && degreePlan !== undefined) {
-        const bySchool = store.findSubjects({ query, school: exact(school) });
-        if (settles(bySchool, all)) {
-          const schoolCodes = new Set(bySchool.map((s) => s.code));
-          const elsewhere = all.some((s) => !schoolCodes.has(s.code) && (s.match !== "fuzzy" || bySchool[0]?.match === "fuzzy"));
-          return {
-            subjects: bySchool,
-            default: report(
-              false,
-              "Not applied in full: nothing matches well in the default Degree Plan, so these are Subjects from the default School" +
-                (elsewhere ? "; other Subjects match in other Schools (use_default: false shows them)." : "."),
-            ),
-          };
-        }
-      }
-      const note = all.length
-        ? "Not applied: nothing matches well under the default, so these are Subjects from every School."
-        : "Nothing matches, under the default or in any other School.";
-      return { subjects: all, default: report(false, note) };
-    }
-    const elsewhere = all.some((s) => !ownCodes.has(s.code) && (s.match !== "fuzzy" || own[0]?.match === "fuzzy"));
-    return {
-      subjects: own,
-      default: report(
-        true,
-        "Applied the student's default" +
-          (elsewhere ? "; other Subjects match outside it (use_default: false shows them)." : "."),
-      ),
-    };
-  }
 };
 
 type Found = {
   subjects: SubjectSummary[];
-  default?: { applied: boolean; school: string | null; degree_plan: string | null; note: string };
+  default?: DefaultReport;
 };
+
+/** The student's own Subjects when the query matches them well enough, else their default School's, else everyone's, saying which. */
+function findWithDefault(store: Store, query: string): Found {
+  const stored = store.studentDefault();
+  const all = store.findSubjects({ query });
+  if (stored.state === "cleared") return { subjects: all };
+  const { school, degreePlan } = applicable(stored);
+  const report = (applied: boolean, note: string): DefaultReport => ({
+    applied,
+    school: stored.school,
+    degree_plan: stored.degree_plan,
+    note: [missingNote(stored), note].filter(Boolean).join(" "),
+  });
+  if (school === undefined && degreePlan === undefined) {
+    // Nothing usable. Only nudge when there is a Subject for the student to choose.
+    if (stored.state === "unset" && all.length === 0) return { subjects: all };
+    return { subjects: all, default: report(false, SET_DEFAULT_HINT) };
+  }
+  const exact = (name: string | undefined) => (name === undefined ? undefined : { exact: name });
+  const own = store.findSubjects({ query, school: exact(school), degreePlan: exact(degreePlan) });
+  const ownCodes = new Set(own.map((s) => s.code));
+  if (all[0]?.match === "code" && !ownCodes.has(all[0].code)) {
+    return { subjects: all, default: report(false, "Not applied: the query is the exact code of a Subject outside the default.") };
+  }
+  if (!settles(own, all)) {
+    if (school !== undefined && degreePlan !== undefined) {
+      const bySchool = store.findSubjects({ query, school: exact(school) });
+      if (settles(bySchool, all)) {
+        const schoolCodes = new Set(bySchool.map((s) => s.code));
+        const elsewhere = all.some((s) => !schoolCodes.has(s.code) && (s.match !== "fuzzy" || bySchool[0]?.match === "fuzzy"));
+        return {
+          subjects: bySchool,
+          default: report(
+            false,
+            "Not applied in full: nothing matches well in the default Degree Plan, so these are Subjects from the default School" +
+              (elsewhere ? "; other Subjects match in other Schools (use_default: false shows them)." : "."),
+          ),
+        };
+      }
+    }
+    const note = all.length
+      ? "Not applied: nothing matches well under the default, so these are Subjects from every School."
+      : "Nothing matches, under the default or in any other School.";
+    return { subjects: all, default: report(false, note) };
+  }
+  const elsewhere = all.some((s) => !ownCodes.has(s.code) && (s.match !== "fuzzy" || own[0]?.match === "fuzzy"));
+  return {
+    subjects: own,
+    default: report(
+      true,
+      "Applied the student's default" +
+        (elsewhere ? "; other Subjects match outside it (use_default: false shows them)." : "."),
+    ),
+  };
+}
 
 /**
  * Whether the default's matches answer the query. A `fragment` or `fuzzy` match

@@ -85,7 +85,7 @@ async function syncOne(
     return { ...base, outcome: "skipped", reason: "needs_login", message: NEEDS_LOGIN };
   }
   try {
-    await reader.read(exam.id);
+    await reader.read(exam.id, { priority: "background" });
     return { ...base, outcome: "downloaded", reason: null, message: null };
   } catch (err) {
     if (!(err instanceof ExamReadError)) throw err;

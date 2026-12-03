@@ -1,5 +1,11 @@
 import type { CachedExamContent, ExamRef, Store } from "../store/store.js";
-import { UpcommonsError, type ExamFiles, type UpcommonsClient } from "../upcommons/client.js";
+import {
+  UpcommonsError,
+  type ExamFiles,
+  type RequestOptions,
+  type RequestPriority,
+  type UpcommonsClient,
+} from "../upcommons/client.js";
 import type { DSpaceBitstream } from "../upcommons/types.js";
 import { extractPdfText } from "./pdf-text.js";
 
@@ -17,6 +23,13 @@ export interface ExamReaderOptions {
   prefetchCooldownMs?: number;
   /** Clock for cooldown checks (tests may override). */
   now?: () => number;
+}
+
+export interface ExamReadOptions {
+  /** UPCommons traffic lane. Defaults to `"interactive"` for user-facing reads. */
+  priority?: RequestPriority;
+  /** Optional abort signal for this read's HTTP requests. */
+  signal?: AbortSignal;
 }
 
 const DEFAULT_PREFETCH_COOLDOWN_MS = 10 * 60_000;
@@ -63,7 +76,8 @@ export class ExamReader {
   }
 
   /** The Exam's text, downloading and caching it on first read. */
-  async read(examId: string): Promise<ExamContent> {
+  async read(examId: string, options: ExamReadOptions = {}): Promise<ExamContent> {
+    const reqOptions: RequestOptions = { priority: options.priority ?? "interactive", signal: options.signal };
     const exam = this.store.getExam(examId);
     if (!exam) {
       throw new ExamReadError(`No Exam with id "${examId}" in the index. Get Exam ids from list_exams or search_exams.`, "not_found");
@@ -90,7 +104,7 @@ export class ExamReader {
 
     let pending = this.inFlight.get(exam.id);
     if (!pending) {
-      const created: Promise<ExamContent> = this.download(exam).finally(() => {
+      const created: Promise<ExamContent> = this.download(exam, reqOptions).finally(() => {
         if (this.inFlight.get(exam.id) === created) this.inFlight.delete(exam.id);
       });
       this.inFlight.set(exam.id, created);
@@ -98,12 +112,13 @@ export class ExamReader {
     }
     const content = await pending;
     if (content) return content;
-    return this.download(exam);
+    return this.download(exam, reqOptions);
   }
 
   /** The Exam's PDF, downloading and keeping it the first time it is asked for. */
-  async readPdf(examId: string): Promise<{ exam: ExamRef; pdf: Uint8Array }> {
-    const { exam } = await this.read(examId);
+  async readPdf(examId: string, options: ExamReadOptions = {}): Promise<{ exam: ExamRef; pdf: Uint8Array }> {
+    const reqOptions: RequestOptions = { priority: options.priority ?? "interactive", signal: options.signal };
+    const { exam } = await this.read(examId, options);
     const kept = this.store.readExamPdf(exam.id);
     if (kept) return { exam, pdf: kept };
 
@@ -113,7 +128,7 @@ export class ExamReader {
 
     let pending = this.pdfInFlight.get(exam.id);
     if (!pending) {
-      pending = this.downloadPdf(exam).finally(() => this.pdfInFlight.delete(exam.id));
+      pending = this.downloadPdf(exam, reqOptions).finally(() => this.pdfInFlight.delete(exam.id));
       this.pdfInFlight.set(exam.id, pending);
     }
     return { exam, pdf: await pending };
@@ -152,21 +167,26 @@ export class ExamReader {
   }
 
   private async prefetchOne(exam: ExamRef, signal?: AbortSignal): Promise<ExamContent | null> {
+    const reqOptions: RequestOptions = { priority: "background", signal };
     try {
-      const files = await this.upcommons.listFiles(exam.id);
+      const files = await this.upcommons.listFiles(exam.id, reqOptions);
       if (signal?.aborted) {
         this.prefetchAttemptedAt.delete(exam.id);
         return null;
       }
       const pdfFile = this.pdfOf(files, exam);
-      const text = await this.upcommonsText(files, pdfFile.name);
+      const text = await this.upcommonsText(files, pdfFile.name, reqOptions);
+      if (signal?.aborted) {
+        this.prefetchAttemptedAt.delete(exam.id);
+        return null;
+      }
       if (!text.trim()) return null;
       const pdfSize = pdfFile.sizeBytes ?? 0;
       this.store.saveExamContent(exam.id, { text, textSource: "upcommons", pdfSize });
       return { exam, text, text_source: "upcommons", pdf_size: pdfSize };
     } catch (err) {
-      // If the session was revoked mid-prefetch, let a post-login prefetch retry immediately.
-      if (err instanceof UpcommonsError && (err.status === 401 || err.status === 403)) {
+      // If aborted or session was revoked mid-prefetch, let a later prefetch retry immediately.
+      if (signal?.aborted || (err instanceof UpcommonsError && (err.status === 401 || err.status === 403))) {
         this.prefetchAttemptedAt.delete(exam.id);
       }
       return null;
@@ -178,15 +198,15 @@ export class ExamReader {
    * most of an Exam's bytes. The PDF is fetched when there's no text without
    * it, or later by `readPdf`.
    */
-  private async download(exam: ExamRef): Promise<ExamContent> {
+  private async download(exam: ExamRef, reqOptions: RequestOptions): Promise<ExamContent> {
     try {
-      const files = await this.upcommons.listFiles(exam.id);
+      const files = await this.upcommons.listFiles(exam.id, reqOptions);
       const pdfFile = this.pdfOf(files, exam);
-      let text = await this.upcommonsText(files, pdfFile.name);
+      let text = await this.upcommonsText(files, pdfFile.name, reqOptions);
       let textSource: CachedExamContent["text_source"] = "upcommons";
       let pdfSize = pdfFile.sizeBytes ?? 0;
       if (!text.trim()) {
-        const { bytes: pdf } = await this.upcommons.downloadBitstream(pdfFile.uuid);
+        const { bytes: pdf } = await this.upcommons.downloadBitstream(pdfFile.uuid, reqOptions);
         this.store.saveExamPdf(exam.id, pdf);
         pdfSize = pdf.byteLength;
         text = await extractPdfText(pdf);
@@ -199,13 +219,13 @@ export class ExamReader {
     }
   }
 
-  private async downloadPdf(exam: ExamRef): Promise<Uint8Array> {
+  private async downloadPdf(exam: ExamRef, reqOptions: RequestOptions): Promise<Uint8Array> {
     try {
       let bitstreamId = this.pdfBitstreamIds.get(exam.id);
       if (!bitstreamId) {
-        bitstreamId = this.pdfOf(await this.upcommons.listFiles(exam.id), exam).uuid;
+        bitstreamId = this.pdfOf(await this.upcommons.listFiles(exam.id, reqOptions), exam).uuid;
       }
-      const { bytes } = await this.upcommons.downloadBitstream(bitstreamId);
+      const { bytes } = await this.upcommons.downloadBitstream(bitstreamId, reqOptions);
       this.store.saveExamPdf(exam.id, bytes);
       return bytes;
     } catch (err) {
@@ -221,10 +241,10 @@ export class ExamReader {
   }
 
   /** UPCommons' extracted text for the PDF in the TEXT bundle, skipping 0-byte files. */
-  private async upcommonsText(files: ExamFiles, pdfName: string): Promise<string> {
+  private async upcommonsText(files: ExamFiles, pdfName: string, reqOptions: RequestOptions): Promise<string> {
     const file = pickTextBitstream(files.get("TEXT") ?? [], pdfName);
     if (!file) return "";
-    const { bytes } = await this.upcommons.downloadBitstream(file.uuid);
+    const { bytes } = await this.upcommons.downloadBitstream(file.uuid, reqOptions);
     return new TextDecoder("utf-8").decode(bytes);
   }
 }

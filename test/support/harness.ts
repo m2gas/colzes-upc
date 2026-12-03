@@ -127,6 +127,12 @@ export async function startColzes(options: {
   sessionToken?: string;
   /** How long before expiry the server renews the session (default: production's). */
   renewBeforeMs?: number;
+  /** Override topUpMinAgeMs (default under VITEST is 0). */
+  topUpMinAgeMs?: number;
+  /** Override speculative prefetching (default under VITEST is false). */
+  prefetch?: boolean;
+  /** Inject a fake interactive login runner for the `login` tool. */
+  login?: () => Promise<import("../../src/session/login.js").LoginToolResult>;
   /** find_subjects' live lookup settings (timeout, cooldown, page size); default: production's. */
   liveLookup?: LiveLookupOptions;
   /** Stands in for the system's file opener. Default: refuses, so no test ever opens a browser. */
@@ -143,6 +149,9 @@ export async function startColzes(options: {
     upcommons: createHttpUpcommonsClient({ ...FAST_CLIENT, ...options.client, baseUrl: options.stub.apiUrl, session }),
     session,
     topUpPageSize: options.topUpPageSize,
+    topUpMinAgeMs: options.topUpMinAgeMs,
+    prefetch: options.prefetch,
+    login: options.login,
     liveLookup: options.liveLookup,
     practiceExams: { defaultDir: useTempDir("colzes-practice-"), open: options.openFile ?? (async () => false) },
     log,
