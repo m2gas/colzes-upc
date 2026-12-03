@@ -119,11 +119,17 @@ export interface ExamFilters {
   kind?: ExamKind;
   /** ISO 639-2 code as tagged in UPCommons (`cat`, `spa`, `eng`). */
   language?: string;
+  /** Maximum Exams to return, newest first; undefined or 0 means unlimited. */
+  limit?: number;
 }
 
 export interface ExamListing {
   subject: { code: string; name: string };
   exams: ExamSummary[];
+  /** Total matching Exams under every filter, before `limit`. */
+  total_exams: number;
+  /** How many of those matching Exams are already cached locally. */
+  cached_count: number;
   /** Exams per kind under every filter except `kind`, so a kind filter's misses stay visible. */
   kind_counts: Record<ExamKind, number>;
 }
@@ -546,24 +552,27 @@ export class Store {
     const kind_counts = Object.fromEntries(EXAM_KINDS.map((k) => [k, 0])) as Record<ExamKind, number>;
     for (const r of rows) kind_counts[r.kind]++;
 
-    const languages = this.db.prepare("SELECT language AS v FROM exam_languages WHERE exam_id = ? ORDER BY 1");
-    const exams = rows
-      .filter((r) => !filters.kind || r.kind === filters.kind)
-      .map((r) => ({
-        id: r.id,
-        title: r.title,
-        year: r.year === null ? null : Number(r.year),
-        kind: r.kind,
-        sequence: r.sequence === null ? null : Number(r.sequence),
-        includes_solutions: Boolean(r.includes_solutions),
-        languages: (languages.all(r.id) as { v: string }[]).map((l) => l.v),
-        access: r.access,
-        url: r.uri,
-        cached: Boolean(r.cached),
-        kind_source: r.kind_source,
-      }));
+    const matching = rows.filter((r) => !filters.kind || r.kind === filters.kind);
+    const total_exams = matching.length;
+    const cached_count = matching.reduce((n, r) => n + (r.cached ? 1 : 0), 0);
+    const shown = filters.limit && filters.limit > 0 ? matching.slice(0, filters.limit) : matching;
 
-    return { subject, exams, kind_counts };
+    const languages = this.db.prepare("SELECT language AS v FROM exam_languages WHERE exam_id = ? ORDER BY 1");
+    const exams = shown.map((r) => ({
+      id: r.id,
+      title: r.title,
+      year: r.year === null ? null : Number(r.year),
+      kind: r.kind,
+      sequence: r.sequence === null ? null : Number(r.sequence),
+      includes_solutions: Boolean(r.includes_solutions),
+      languages: (languages.all(r.id) as { v: string }[]).map((l) => l.v),
+      access: r.access,
+      url: r.uri,
+      cached: Boolean(r.cached),
+      kind_source: r.kind_source,
+    }));
+
+    return { subject, exams, total_exams, cached_count, kind_counts };
   }
 
   /** One Exam from the index, or undefined if no Exam has that id. */

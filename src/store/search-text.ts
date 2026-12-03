@@ -20,20 +20,47 @@ const ACRONYM_STOPWORDS = new Set([
   "l", "la", "las", "les", "lo", "los", "o", "of", "para", "per", "pla", "plan", "the", "to", "u", "y",
 ]);
 const ROMAN_NUMERAL = /^(?=[ivx]+$)x{0,3}(ix|iv|v?i{0,3})$/;
+const ROMAN_VALUE: Record<string, number> = { i: 1, v: 5, x: 10 };
+/** Dropped in common UPC master acronyms ("Màster Universitari en Enginyeria Industrial" → MEI). */
+const MASTER_UNIVERSITARI = new Set(["universitari", "universitario"]);
+
+/** The value of a lowercase Roman numeral (i–xxxix), or null. */
+export function romanValue(text: string): number | null {
+  if (!ROMAN_NUMERAL.test(text)) return null;
+  let total = 0;
+  for (let k = 0; k < text.length; k++) {
+    const v = ROMAN_VALUE[text[k]!]!;
+    const next = ROMAN_VALUE[text[k + 1] ?? ""] ?? 0;
+    total += v < next ? -v : v;
+  }
+  return total;
+}
 
 /**
- * The acronym students use for a name, from the initials of its significant
- * words: "ESTRUCTURES DE DADES I ALGORISMES" → "eda". UPCommons has no acronym
- * field, so this is derived. Stopwords, numbers and roman numerals are skipped
- * ("MÈTODES MATEMÀTICS I-II" → "mm"). Returns "" when fewer than two initials
- * remain, since a one-letter acronym would match too much.
+ * Acronyms students use for a name, from the initials of its significant words:
+ * "ESTRUCTURES DE DADES I ALGORISMES" → ["eda"]. For "Màster Universitari …",
+ * also includes the common shorter form dropping "universitari" ("MÀSTER
+ * UNIVERSITARI EN ENGINYERIA INDUSTRIAL" → ["muei", "mei"]). Stopwords, numbers
+ * and roman numerals are skipped ("MÈTODES MATEMÀTICS I-II" → ["mm"]).
+ */
+export function acronymsOf(name: string): string[] {
+  const words = foldForSearch(name)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w && !ACRONYM_STOPWORDS.has(w) && !/^\p{N}+$/u.test(w) && !ROMAN_NUMERAL.test(w));
+  if (words.length < 2) return [];
+  const out = [words.map((w) => w[0]).join("")];
+  if (words[0] === "master" && MASTER_UNIVERSITARI.has(words[1]!) && words.length >= 3) {
+    out.push(words.filter((_, i) => i !== 1).map((w) => w[0]).join(""));
+  }
+  return out;
+}
+
+/**
+ * The primary acronym students use for a name, or "" when fewer than two
+ * initials remain, since a one-letter acronym would match too much.
  */
 export function acronymOf(name: string): string {
-  const initials = foldForSearch(name)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((w) => w && !ACRONYM_STOPWORDS.has(w) && !/^\p{N}+$/u.test(w) && !ROMAN_NUMERAL.test(w))
-    .map((w) => w[0]);
-  return initials.length >= 2 ? initials.join("") : "";
+  return acronymsOf(name)[0] ?? "";
 }
 
 /** How well a name matches a query: by acronym, by a fragment of the name, or not at all. */
@@ -42,7 +69,8 @@ export type NameMatch = (typeof NameMatch)[keyof typeof NameMatch];
 
 /**
  * Matches a user query against a name (Subject, Degree Plan, School): the query
- * is its acronym ("EDA", "e.d.a.") or a fragment of it, ignoring case and accents.
+ * is its acronym ("EDA", "e.d.a.", "MEI"), acronym + plan year ("GETI 2022"),
+ * or a fragment of it, ignoring case and accents.
  */
 export function matchName(name: string, query: string): NameMatch {
   // SQL filters call this once per tagged row (tens of thousands with every
@@ -50,30 +78,64 @@ export function matchName(name: string, query: string): NameMatch {
   const memo = memoFor(query);
   let match = memo.names.get(name);
   if (match === undefined) {
-    match = matchFolded(name, memo.folded, memo.compact);
+    match = matchFolded(name, memo);
     memo.names.set(name, match);
   }
   return match;
 }
 
-function matchFolded(name: string, q: string, compact: string): NameMatch {
-  if (!q) return NameMatch.None;
-  if (compact.length >= 2 && acronymOf(name) === compact) return NameMatch.Acronym;
-  return foldForSearch(name).includes(q) ? NameMatch.Fragment : NameMatch.None;
+interface ParsedNameQuery {
+  folded: string;
+  compact: string;
+  withYear: { base: string; baseCompact: string; year: string } | null;
+  names: Map<string, NameMatch>;
+}
+
+/** Splits an optional trailing 4-digit plan year ("geti 2022", "geti (pla 2022)", "geti2022") from a folded query. */
+function parseNameWithYear(folded: string): { base: string; baseCompact: string; year: string } | null {
+  const m = folded.match(/^(.*?)(?:[\s(\[-]+(?:(?:pla|plan)\s+)?|(?<=\p{L}))(\d{4})\)?$/u);
+  if (!m) return null;
+  const base = m[1]!.trim();
+  if (!base) return null;
+  return { base, baseCompact: base.replace(/[^\p{L}\p{N}]+/gu, ""), year: m[2]! };
+}
+
+function hasYearToken(foldedName: string, year: string): boolean {
+  return foldedName.match(/\p{N}+/gu)?.includes(year) ?? false;
+}
+
+function matchFolded(name: string, q: ParsedNameQuery): NameMatch {
+  if (!q.folded) return NameMatch.None;
+  const acronyms = acronymsOf(name);
+  if (q.compact.length >= 2 && acronyms.includes(q.compact)) return NameMatch.Acronym;
+  const foldedName = foldForSearch(name);
+  if (q.withYear && q.withYear.baseCompact.length >= 2 && acronyms.includes(q.withYear.baseCompact) && hasYearToken(foldedName, q.withYear.year)) {
+    return NameMatch.Acronym;
+  }
+  if (foldedName.includes(q.folded)) return NameMatch.Fragment;
+  if (q.withYear && q.withYear.base.length >= 2 && foldedName.includes(q.withYear.base) && hasYearToken(foldedName, q.withYear.year)) {
+    return NameMatch.Fragment;
+  }
+  return NameMatch.None;
 }
 
 /** The most recent queries' answers; bounded, since queries come from users. */
 const MATCH_MEMO_QUERIES = 32;
-const matchMemo = new Map<string, { folded: string; compact: string; names: Map<string, NameMatch> }>();
+const matchMemo = new Map<string, ParsedNameQuery>();
 
-function memoFor(query: string) {
+function memoFor(query: string): ParsedNameQuery {
   let memo = matchMemo.get(query);
   if (memo) {
     // Most recently used last, so the oldest query is the first to go.
     matchMemo.delete(query);
   } else {
     const folded = foldForSearch(query);
-    memo = { folded, compact: folded.replace(/[^\p{L}\p{N}]+/gu, ""), names: new Map() };
+    memo = {
+      folded,
+      compact: folded.replace(/[^\p{L}\p{N}]+/gu, ""),
+      withYear: parseNameWithYear(folded),
+      names: new Map(),
+    };
     if (matchMemo.size >= MATCH_MEMO_QUERIES) matchMemo.delete(matchMemo.keys().next().value!);
   }
   matchMemo.set(query, memo);
@@ -144,9 +206,32 @@ function matchSpans(text: string, words: SearchWord[]): { start: number; end: nu
   return spans.sort((a, b) => a.start - b.start || b.end - a.end);
 }
 
-/** True when the text contains at least one of the words (accent- and case-insensitive). */
+/**
+ * True when the text contains at least one of the words (accent- and case-insensitive).
+ * Folds the text in one pass and scans tokens directly, short-circuiting on the
+ * first hit instead of building character offset maps.
+ */
 export function containsAnyWord(text: string, words: SearchWord[]): boolean {
-  return matchSpans(text, words).length > 0;
+  if (!text || words.length === 0) return false;
+  const tokens = foldForSearch(text).match(TOKEN);
+  if (!tokens) return false;
+  for (let t = 0; t < tokens.length; t++) {
+    for (const w of words) {
+      const n = w.tokens.length;
+      if (t + n > tokens.length) continue;
+      let hit = true;
+      for (let k = 0; k < n; k++) {
+        const tok = tokens[t + k]!;
+        const q = w.tokens[k]!;
+        if (k === n - 1 && w.prefix ? !tok.startsWith(q) : tok !== q) {
+          hit = false;
+          break;
+        }
+      }
+      if (hit) return true;
+    }
+  }
+  return false;
 }
 
 const SNIPPET_CHARS = 200;

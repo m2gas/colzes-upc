@@ -44,7 +44,7 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
         'come back as match "live", are added to the index, and work with the other tools right away; `note` ' +
         "says what happened, including when UPCommons couldn't be reached. " +
         "Without school or degree_plan, results are the Subjects of the student's default School and Degree Plan " +
-        "(see set_default); if none matches well there, every School's. `default` says which happened. " +
+        "(see set_default); if none matches well there, the default School's, and if still none, every School's. `default` says which happened. " +
         "Pass school or degree_plan (list_degree_plans has exact names) to search elsewhere for this call only. " +
         "The same course under a new code in a later plan is a different Subject, so a name search can return " +
         "several Subjects with similar names: use their Degree Plans to tell them apart, or ask the student.",
@@ -53,7 +53,7 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
           .string()
           .trim()
           .min(1)
-          .describe('Subject name (or part of it), e.g. "física", an acronym, e.g. "EDA", or an official code, e.g. "240016".'),
+          .describe('Subject name (or part of it), e.g. "física", an acronym or shorthand, e.g. "EDA", "F1", "PRO1", or an official code, e.g. "240016".'),
         school: z
           .string()
           .trim()
@@ -67,7 +67,7 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
           .optional()
           .describe(
             'Only Subjects with Exams tagged with this Degree Plan: its exact name from list_degree_plans, ' +
-              'e.g. "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)", or part of it.',
+              'e.g. "GRAU EN ENGINYERIA EN TECNOLOGIES INDUSTRIALS (Pla 2022)", shorthand like "GETI 2022" or "MEI", or part of it.',
           ),
         use_default: z
           .boolean()
@@ -84,7 +84,7 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
           .describe("Present when Colzes asked UPCommons for Subjects missing from the index: what it found, or why it couldn't."),
         default: z
           .object({
-            applied: z.boolean().describe("Whether the results are narrowed to the student's default."),
+            applied: z.boolean().describe("Whether the results are narrowed to the student's full default (School and Degree Plan)."),
             school: z.string().nullable(),
             degree_plan: z.string().nullable(),
             note: z.string(),
@@ -118,7 +118,7 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
     },
   );
 
-  /** The student's own Subjects when the query matches them well enough, else everyone's, saying which. */
+  /** The student's own Subjects when the query matches them well enough, else their default School's, else everyone's, saying which. */
   function findWithDefault(query: string): Found {
     const stored = store.studentDefault();
     const all = store.findSubjects({ query });
@@ -142,6 +142,21 @@ export const registerFindSubjects: RegisterTool = (server, { store, liveLookup }
       return { subjects: all, default: report(false, "Not applied: the query is the exact code of a Subject outside the default.") };
     }
     if (!settles(own, all)) {
+      if (school !== undefined && degreePlan !== undefined) {
+        const bySchool = store.findSubjects({ query, school: exact(school) });
+        if (settles(bySchool, all)) {
+          const schoolCodes = new Set(bySchool.map((s) => s.code));
+          const elsewhere = all.some((s) => !schoolCodes.has(s.code) && (s.match !== "fuzzy" || bySchool[0]?.match === "fuzzy"));
+          return {
+            subjects: bySchool,
+            default: report(
+              false,
+              "Not applied in full: nothing matches well in the default Degree Plan, so these are Subjects from the default School" +
+                (elsewhere ? "; other Subjects match in other Schools (use_default: false shows them)." : "."),
+            ),
+          };
+        }
+      }
       const note = all.length
         ? "Not applied: nothing matches well under the default, so these are Subjects from every School."
         : "Nothing matches, under the default or in any other School.";

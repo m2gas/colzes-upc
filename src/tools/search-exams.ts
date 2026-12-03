@@ -2,7 +2,7 @@ import { z } from "zod";
 import { EXAM_KINDS } from "../seed/title-parser.js";
 import { searchWords } from "../store/search-text.js";
 import { structured, type RegisterTool } from "./context.js";
-import { ExamSchema, KindSchema, LANGUAGE_ALIASES } from "./list-exams.js";
+import { ExamSchema, KindSchema, resolveLanguage } from "./list-exams.js";
 
 const HitSchema = ExamSchema.extend({
   subject: z
@@ -47,16 +47,18 @@ export const registerSearchExams: RegisterTool = (server, { store }) => {
         kind_counts: z
           .object(Object.fromEntries(EXAM_KINDS.map((k) => [k, z.number().int()])) as Record<(typeof EXAM_KINDS)[number], z.ZodNumber>)
           .describe("Matching Exams per kind under every filter except kind."),
+        note: z.string().optional().describe("Present when a filter value was unrecognized (e.g. an unsupported language)."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ query, subject_code, year_from, year_to, kind, language }) => {
       const words = searchWords(query);
       if (words.length === 0) return errorResult("The query needs at least one word (letters or digits).");
-      const lang = language === undefined ? undefined : (LANGUAGE_ALIASES[language.toLowerCase()] ?? language.toLowerCase());
+      const { code: lang, note: langNote } = resolveLanguage(language);
       const results = store.searchExams({ words, subjectCode: subject_code, yearFrom: year_from, yearTo: year_to, kind, language: lang });
       if (!results) return errorResult(`No Subject with code "${subject_code}". Use find_subjects to look up its code.`);
-      return structured({ ...results });
+      const note = langNote && results.exams.length === 0 ? langNote : undefined;
+      return structured(note ? { ...results, note } : { ...results });
     },
   );
 };

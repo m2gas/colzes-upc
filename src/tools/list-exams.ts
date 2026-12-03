@@ -10,6 +10,29 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
   en: "eng", angles: "eng", "anglès": "eng", english: "eng",
 };
 
+/** ISO 639-2 language codes used across UPCommons Exams. */
+export const SUPPORTED_LANGUAGES = ["cat", "spa", "eng"] as const;
+const SUPPORTED_LANGUAGE_SET = new Set<string>(SUPPORTED_LANGUAGES);
+
+/** Default cap for `list_exams` to keep responses compact; pass `limit: 0` for all. */
+export const DEFAULT_LIST_LIMIT = 30;
+
+/**
+ * Normalizes a user-supplied language filter to an ISO 639-2 code.
+ * When the input isn't a recognized code or alias, returns a helpful `note` naming the supported codes.
+ */
+export function resolveLanguage(language: string | undefined): { code: string | undefined; note?: string } {
+  if (language === undefined) return { code: undefined };
+  const lower = language.toLowerCase();
+  const alias = LANGUAGE_ALIASES[lower];
+  if (alias) return { code: alias };
+  if (SUPPORTED_LANGUAGE_SET.has(lower)) return { code: lower };
+  return {
+    code: lower,
+    note: `Unrecognized language "${language}". Supported codes are cat (Catalan), spa (Spanish), and eng (English).`,
+  };
+}
+
 export const KindSchema = z.enum(EXAM_KINDS);
 
 /** An Exam's kind fields, as list_exams, search_exams and get_exam all report them. */
@@ -49,7 +72,8 @@ export const registerListExams: RegisterTool = (server, { store }) => {
       title: "List a Subject's Exams",
       description:
         "List the past Exams of one Subject (get its code from find_subjects), newest first, optionally filtered " +
-        "by year range, kind and language. Each Exam has its original title plus its kind (final, partial, resit, " +
+        `by year range, kind and language (capped at ${DEFAULT_LIST_LIMIT} by default; pass limit: 0 for all). ` +
+        "Each Exam has its original title plus its kind (final, partial, resit, " +
         "quiz), Partial/Quiz number and whether solutions are included, read from the title, or, when the title " +
         "names no kind, from the header of the Exam's downloaded text; kind_source says which (title, text or none). " +
         "Warning: about half of all Exams (54%; 77% at ETSEIB) have kind 'unknown' by title alone, because their title names only the " +
@@ -63,26 +87,44 @@ export const registerListExams: RegisterTool = (server, { store }) => {
         year_to: z.number().int().optional().describe("Latest year to include (inclusive)."),
         kind: KindSchema.optional().describe("Only Exams of this kind. See the warning about 'unknown'."),
         language: z.string().trim().min(1).optional().describe('Exam language: "cat", "spa" or "eng".'),
+        limit: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe(`Maximum Exams to return, newest first. Defaults to ${DEFAULT_LIST_LIMIT}; pass 0 for all.`),
       },
       outputSchema: {
         subject: z.object({ code: z.string(), name: z.string() }).describe("The Subject listed."),
-        exams: z.array(ExamSchema).describe("Matching Exams, newest first. Exams without a year come last."),
+        exams: z.array(ExamSchema).describe("Matching Exams, newest first (capped by limit). Exams without a year come last."),
+        total_exams: z.number().int().describe("Total matching Exams under every filter, before limit."),
+        cached_count: z.number().int().describe("How many of those matching Exams are already downloaded on this machine."),
         kind_counts: z
           .object(Object.fromEntries(EXAM_KINDS.map((k) => [k, z.number().int()])) as Record<(typeof EXAM_KINDS)[number], z.ZodNumber>)
           .describe("Exams per kind matching every filter except kind."),
+        note: z.string().optional().describe("Present when a filter value was unrecognized (e.g. an unsupported language)."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async ({ subject_code, year_from, year_to, kind, language }) => {
-      const lang = language === undefined ? undefined : (LANGUAGE_ALIASES[language.toLowerCase()] ?? language.toLowerCase());
-      const listing = store.listExams({ subjectCode: subject_code, yearFrom: year_from, yearTo: year_to, kind, language: lang });
+    async ({ subject_code, year_from, year_to, kind, language, limit }) => {
+      const { code: lang, note: langNote } = resolveLanguage(language);
+      const cap = limit ?? DEFAULT_LIST_LIMIT;
+      const listing = store.listExams({
+        subjectCode: subject_code,
+        yearFrom: year_from,
+        yearTo: year_to,
+        kind,
+        language: lang,
+        limit: cap,
+      });
       if (!listing) {
         return {
           isError: true,
           content: [{ type: "text" as const, text: `No Subject with code "${subject_code}". Use find_subjects to look up its code.` }],
         };
       }
-      return structured({ ...listing });
+      const note = langNote && listing.exams.length === 0 ? langNote : undefined;
+      return structured(note ? { ...listing, note } : { ...listing });
     },
   );
 };
