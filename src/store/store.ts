@@ -39,6 +39,14 @@ export interface SubjectSummary {
   match: SubjectMatch;
 }
 
+/** Another Subject in the same School with the same folded name (typically an older Degree Plan code). */
+export interface RelatedSubjectSummary {
+  code: string;
+  name: string;
+  exam_count: number;
+  degree_plans: string[];
+}
+
 /**
  * The student's default School and Degree Plan (ticket 15), exact names as tagged
  * in UPCommons. `unset`: never stored. `cleared`: the student wants none, so
@@ -425,6 +433,52 @@ export class Store {
       schools: column(schools, r.code),
       exam_count: r.exam_count,
       match: r.match,
+    }));
+  }
+
+  /**
+   * Other Subjects in the same School(s) with the exact same folded name (typically
+   * older Degree Plan codes of the same course), newest Exams first.
+   */
+  findRelatedSubjects(subjectCode: string): RelatedSubjectSummary[] {
+    const primary = this.db
+      .prepare("SELECT code, name FROM subjects WHERE code = ? COLLATE NOCASE")
+      .get(subjectCode.trim()) as { code: string; name: string } | undefined;
+    if (!primary) return [];
+
+    const rows = this.db
+      .prepare(
+        `SELECT s.code, s.name, COUNT(e.id) AS exam_count, MAX(e.year) AS newest_year
+           FROM subjects s
+           JOIN exams e ON e.subject_code = s.code
+          WHERE s.code <> ?1 COLLATE NOCASE
+            AND colzes_fold(s.name) = ?2
+            AND EXISTS (
+                  SELECT 1
+                    FROM exam_schools xs
+                    JOIN exams xe ON xe.id = xs.exam_id
+                   WHERE xe.subject_code = s.code
+                     AND xs.school IN (
+                           SELECT DISTINCT ps.school
+                             FROM exam_schools ps
+                             JOIN exams pe ON pe.id = ps.exam_id
+                            WHERE pe.subject_code = ?1
+                         )
+                )
+          GROUP BY s.code, s.name
+          ORDER BY newest_year IS NULL, newest_year DESC, exam_count DESC, s.code`,
+      )
+      .all(primary.code, foldForSearch(primary.name)) as { code: string; name: string; exam_count: number }[];
+
+    const plans = this.db.prepare(
+      `SELECT DISTINCT d.degree_plan AS v FROM exam_degree_plans d JOIN exams e ON e.id = d.exam_id
+        WHERE e.subject_code = ? ORDER BY 1`,
+    );
+    return rows.map((r) => ({
+      code: r.code,
+      name: r.name,
+      exam_count: Number(r.exam_count),
+      degree_plans: (plans.all(r.code) as { v: string }[]).map((p) => p.v),
     }));
   }
 

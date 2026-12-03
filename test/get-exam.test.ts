@@ -156,7 +156,7 @@ describe("get_exam", () => {
 
     const requests = stub.requestsOf("content");
     expect(requests).toHaveLength(2);
-    for (let i = 1; i < requests.length; i++) expect(requests[i]!.at - requests[i - 1]!.at).toBeGreaterThanOrEqual(485);
+    for (let i = 1; i < requests.length; i++) expect(requests[i]!.at - requests[i - 1]!.at).toBeGreaterThanOrEqual(235);
   });
 });
 

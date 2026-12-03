@@ -98,7 +98,10 @@ export class LiveLookup {
     let found: ExamRecord[];
     try {
       const search = (q: string) =>
-        this.client.searchExams({ scope: EXAMS_COMMUNITY, page: 0, size: this.pageSize, query: q, signal });
+        this.client.searchExams(
+          { scope: EXAMS_COMMUNITY, page: 0, size: this.pageSize, query: q, signal },
+          { priority: "interactive" },
+        );
       const first = await search(courseQuery(query));
       found = first.items.map(toExamRecord).filter(matches);
       const codes = unique(found.map((r) => r.subject!.code));
