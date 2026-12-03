@@ -4,6 +4,7 @@ import { ExamReader } from "./exams/reader.js";
 import { LiveLookup, type LiveLookupOptions } from "./live-lookup.js";
 import { openWithSystem, type OpenFile } from "./open-file.js";
 import { defaultPracticeExamDir } from "./paths.js";
+import { PracticeExamLiveServer } from "./practice-exam-live.js";
 import { PracticeExamRegistry } from "./practice-exam-session.js";
 import { runInteractiveLogin, type LoginToolResult } from "./session/login.js";
 import type { Session } from "./session/session.js";
@@ -108,7 +109,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
         "For a Practice Exam request, follow the fast 2-step flow: " +
         "(1) Call prepare_practice_exam with the Subject name, shorthand, or code — it resolves the Subject, checks login, and reads & cleans the top Exams concurrently in one call. " +
         "If it returns needs_login, call the login tool (or ask the student to run `npx colzes login`), then retry prepare_practice_exam; if needs_disambiguation, ask the student which Subject they want. " +
-        "(2) Compose the Practice Exam and call save_practice_exam using concise Markdown (`body` with `$...$`/`$$...$$` math) and top-level `source_exam_ids` + 1-based `source_indices`; omit solutions by default so the page opens fast, and call add_practice_exam_solutions with the returned `exam_handle` when the student asks for solutions. " +
+        "(2) Compose the Practice Exam and call save_practice_exam using concise Markdown (`body` with `$...$`/`$$...$$` math) and top-level `source_exam_ids` + 1-based `source_indices`; omit `solution` here so the page opens fast, then immediately follow up in the same turn with add_practice_exam_solutions(exam_handle, ...) (unless the student asked for no solutions) so worked solutions stream live into the open page without returning to chat. " +
         "For ad-hoc browsing use find_subjects, list_exams, search_exams, and get_exam. " +
         "Remember the student's School and Degree Plan with set_default once known.",
     },
@@ -136,6 +137,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
     reader.prefetchTexts(ids, stopping.signal);
   });
 
+  const liveSolutions = new PracticeExamLiveServer();
   const ctx: ToolContext = {
     store,
     upcommons: options.upcommons,
@@ -146,6 +148,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
       defaultDir: options.practiceExams?.defaultDir ?? defaultPracticeExamDir(),
       open: options.practiceExams?.open ?? openWithSystem,
       registry: new PracticeExamRegistry(),
+      live: liveSolutions,
     },
     login: options.login ?? (() => runInteractiveLogin(options.dataDir, { upcommons: options.upcommons, log })),
     prefetch,
@@ -175,6 +178,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
       stopping.abort();
       unsubscribeLogin();
       options.session.stop();
+      await liveSolutions.close();
       await server.close();
       store.close();
     },

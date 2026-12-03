@@ -19,8 +19,9 @@ export const registerAddPracticeExamSolutions: RegisterTool = (server, { practic
       title: "Add solutions to a saved Practice Exam",
       description:
         "Adds or updates worked solutions on a Practice Exam saved earlier in this session using its `exam_handle`. " +
-        "Atomically rewrites only the session-owned HTML file on disk; when the student reloads the tab, their timer, " +
-        "current question, and Done checkboxes are preserved.",
+        "Streams them live into the open Practice Exam page so the student can click each question's Solution panel " +
+        "directly in the browser without returning to chat or reloading, and atomically rewrites the session-owned HTML " +
+        "file on disk so reloads and offline opens have them permanently (preserving timer, current question, and Done checkboxes).",
       inputSchema: {
         exam_handle: z
           .string()
@@ -105,10 +106,12 @@ export const registerAddPracticeExamSolutions: RegisterTool = (server, { practic
         updatedNumbers.add(n);
       }
 
+      const allSolved = nextQuestions.every((q) => Boolean(q.solution_html));
       const updatedPage: PracticeExamPage = {
         ...record.page,
         questions: nextQuestions,
         solutionsOnDemand: false,
+        liveSolutions: allSolved ? undefined : record.page.liveSolutions,
       };
       const html = renderPracticeExam(updatedPage);
 
@@ -119,6 +122,13 @@ export const registerAddPracticeExamSolutions: RegisterTool = (server, { practic
       }
 
       registry.update(exam_handle, updatedPage);
+      if (practiceExams.live) {
+        const published = new Map<number, string>();
+        for (const [idx, q] of nextQuestions.entries()) {
+          if (q.solution_html) published.set(idx + 1, q.solution_html);
+        }
+        practiceExams.live.publishSolutions(exam_handle, published);
+      }
       const opened = open === true ? await practiceExams.open(record.path) : false;
 
       return structured({
@@ -129,7 +139,7 @@ export const registerAddPracticeExamSolutions: RegisterTool = (server, { practic
         opened,
         message:
           `Added solutions for ${updatedNumbers.size} of ${totalQuestions} questions. ` +
-          "Reload the Practice Exam page in your browser to view them — your timer, current question, and Done checkboxes are preserved.",
+          "They appear live inside the open Practice Exam page automatically (or reload the tab if reopened — your timer, current question, and Done checkboxes are preserved).",
         ...(warnings.length > 0 ? { warnings } : {}),
       });
     },

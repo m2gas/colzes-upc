@@ -8,9 +8,14 @@ export interface SavedPracticeExamRecord {
   page: PracticeExamPage;
 }
 
+/** Generates a URL-safe opaque session handle for a saved Practice Exam. */
+export function createPracticeExamHandle(): string {
+  return randomBytes(12).toString("base64url");
+}
+
 /** Session-scoped registry mapping opaque `exam_handle` tokens to saved Practice Exams. */
 export interface PracticeExamSessionStore {
-  register(record: SavedPracticeExamRecord): string;
+  register(record: SavedPracticeExamRecord, handle?: string): string;
   get(handle: string): SavedPracticeExamRecord | undefined;
   update(handle: string, page: PracticeExamPage): SavedPracticeExamRecord | undefined;
 }
@@ -20,6 +25,7 @@ const DEFAULT_MAX_ENTRIES = 50;
 function clonePage(page: PracticeExamPage): PracticeExamPage {
   return {
     ...page,
+    ...(page.liveSolutions ? { liveSolutions: { ...page.liveSolutions } } : {}),
     questions: page.questions.map((q) => ({
       ...q,
       sources: q.sources.map((s) => ({ ...s })),
@@ -44,8 +50,8 @@ export class PracticeExamRegistry implements PracticeExamSessionStore {
     return this.entries.size;
   }
 
-  register(record: SavedPracticeExamRecord): string {
-    const handle = randomBytes(12).toString("base64url");
+  register(record: SavedPracticeExamRecord, providedHandle?: string): string {
+    const handle = providedHandle && providedHandle.length > 0 ? providedHandle : createPracticeExamHandle();
     this.entries.set(handle, {
       path: record.path,
       url: record.url,

@@ -4,6 +4,7 @@ import { isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { markdownToHtml, sanitizeHtmlFragment } from "../practice-exam-markdown.js";
+import type { LiveSolutionsConfig } from "../practice-exam-live.js";
 import {
   renderPracticeExam,
   type ExamCitation,
@@ -11,6 +12,7 @@ import {
   type PracticeExamPage,
   type PracticeQuestion,
 } from "../practice-exam-page.js";
+import { createPracticeExamHandle } from "../practice-exam-session.js";
 import { structured, type RegisterTool } from "./context.js";
 
 const failure = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
@@ -64,8 +66,9 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
         "Saves a Practice Exam you composed as an HTML file and opens it in the student's browser. Prefer concise " +
         "Markdown (`body`, optional `solution`) with `$...$`/`$$...$$` math and top-level `source_exam_ids` + 1-based " +
         "`source_indices`; raw HTML (`html`, `solution_html`) is also accepted. Colzes adds the layout, formula rendering, " +
-        "numbering, citations, source list and print styles. Solutions can be omitted and added later via " +
-        "`add_practice_exam_solutions` using the returned `exam_handle`. Never overwrites a file.",
+        "numbering, citations, source list and print styles. Omit `solution` here so the page opens fast, then immediately " +
+        "call `add_practice_exam_solutions` in the same turn with the returned `exam_handle` (unless the student asked for " +
+        "no solutions) so answers stream live into the open page without returning to chat. Never overwrites a file.",
       inputSchema: {
         title: z.string().trim().min(1).describe('Page title, e.g. "Física I: Practice Exam".'),
         subject_code: z.string().trim().min(1).describe("The Subject's official code, e.g. 240016."),
@@ -257,6 +260,15 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
       const solutionsIncluded = renderedQuestions.some((q) => Boolean(q.solution_html));
       const solutionsOnDemand = solutionsIncluded ? false : (solutions_on_demand ?? true);
       const date = localDate(new Date());
+      const preHandle = practiceExams.registry ? createPracticeExamHandle() : undefined;
+      let liveSolutions: LiveSolutionsConfig | undefined;
+      if (solutionsOnDemand && preHandle && practiceExams.live) {
+        try {
+          liveSolutions = await practiceExams.live.prepareExam(preHandle, renderedQuestions.length);
+        } catch {
+          // Graceful fallback: static on-demand page if loopback port cannot be bound.
+        }
+      }
       const page: PracticeExamPage = {
         title,
         subjectCode: subject_code,
@@ -265,6 +277,7 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
         date,
         questions: renderedQuestions,
         solutionsOnDemand,
+        ...(liveSolutions ? { liveSolutions } : {}),
       };
       const html = renderPracticeExam(page);
 
@@ -276,7 +289,7 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
       }
 
       const url = pathToFileURL(path).href;
-      const examHandle = practiceExams.registry?.register({ path, url, page });
+      const examHandle = practiceExams.registry?.register({ path, url, page }, preHandle);
       const opened = open === false ? false : await practiceExams.open(path);
 
       return structured({

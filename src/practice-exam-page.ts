@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { LiveSolutionsConfig } from "./practice-exam-live.js";
 
 /** One question as the agent composed it, with the Exams it was based on. */
 export interface PracticeQuestion {
@@ -23,6 +24,8 @@ export interface PracticeExamPage {
   questions: PracticeQuestion[];
   /** When true and no solutions are present yet, shows a subtle localized on-demand solutions note (hidden in print). */
   solutionsOnDemand?: boolean;
+  /** Loopback live-solutions bridge details while solutions are still arriving. */
+  liveSolutions?: LiveSolutionsConfig;
 }
 
 /** Pinned so every Practice Exam renders the same; loaded from a CDN, so formulas need a connection. */
@@ -39,6 +42,8 @@ interface Labels {
   solution: string;
   solutions: string;
   solutionsOnDemand: string;
+  solutionLoading: string;
+  solutionOffline: string;
   based: string;
   sources: string;
   note: string;
@@ -57,6 +62,8 @@ const LABELS: Record<PageLanguage, Labels> = {
   ca: {
     question: "Pregunta", solution: "Solució", solutions: "Solucions",
     solutionsOnDemand: "Solucions disponibles sota demanda: demana-les al xat quan vulguis i recarrega aquesta pàgina (el temporitzador i el progrés es conserven).",
+    solutionLoading: "Preparant les solucions…",
+    solutionOffline: "Les solucions encara no han arribat. Demana-les al xat i recarrega aquesta pàgina.",
     based: "Basada en", sources: "Exàmens consultats",
     note: "Examen de pràctica escrit per una IA a partir d'exàmens reals. No és un examen oficial de la UPC.",
     timer: "Temps", start: "Comença", pause: "Pausa", resume: "Continua", previous: "Anterior", next: "Següent", done: "Feta",
@@ -65,6 +72,8 @@ const LABELS: Record<PageLanguage, Labels> = {
   es: {
     question: "Pregunta", solution: "Solución", solutions: "Soluciones",
     solutionsOnDemand: "Soluciones disponibles bajo demanda: pídelas en el chat cuando quieras y recarga esta página (el temporizador y el progreso se conservan).",
+    solutionLoading: "Preparando las soluciones…",
+    solutionOffline: "Las soluciones todavía no han llegado. Pídelas en el chat y recarga esta página.",
     based: "Basada en", sources: "Exámenes consultados",
     note: "Examen de práctica escrito por una IA a partir de exámenes reales. No es un examen oficial de la UPC.",
     timer: "Tiempo", start: "Empezar", pause: "Pausa", resume: "Continuar", previous: "Anterior", next: "Siguiente", done: "Hecha",
@@ -73,6 +82,8 @@ const LABELS: Record<PageLanguage, Labels> = {
   en: {
     question: "Question", solution: "Solution", solutions: "Solutions",
     solutionsOnDemand: "Solutions are available on demand: ask for them in chat whenever you're ready, then reload this page (your timer and progress are preserved).",
+    solutionLoading: "Preparing solutions…",
+    solutionOffline: "Solutions haven't arrived yet. Ask for them in chat and reload this page.",
     based: "Based on", sources: "Source Exams",
     note: "Practice Exam written by an AI from real past Exams. Not an official UPC Exam.",
     timer: "Time", start: "Start", pause: "Pause", resume: "Resume", previous: "Previous", next: "Next", done: "Done",
@@ -147,14 +158,14 @@ html:not(.cz-modes) .cz-mode{display:none!important}.cz-mode{flex:none;width:3.4
 .cz-body table{display:block;width:max-content;max-width:100%;overflow-x:auto;border:2px solid var(--rule);border-collapse:collapse;margin:1.5rem auto;font-variant-numeric:tabular-nums}.cz-body td,.cz-body th{border:1px solid var(--line);padding:.42rem .95rem;text-align:center;font-weight:400}.cz-body th{font-weight:600}.cz-body tr:first-child>*{border-top:0}.cz-body tr:last-child>*{border-bottom:0}.cz-body tr>:first-child{border-left:0}.cz-body tr>:last-child{border-right:0}.cz-body thead tr:last-child>*{border-bottom:1px solid var(--rule)}
 .cz-body pre{overflow-x:auto;border:1px solid var(--rule);margin:1.4rem 0;padding:1rem 1.15rem;font:.92rem/1.6 var(--mono)}.cz-body code{font-family:var(--mono);font-size:.86em}.cz-body pre code{font-size:1em}
 .cz-body .katex{font-size:1.12em}.cz-body .katex-display{overflow-x:auto;overflow-y:hidden;padding:.2em 0}
-.cz-cite,.cz-sources{font-size:.92rem;color:var(--soft);line-height:1.5}.cz-cite{margin:2rem 0 0}.cz-sources{margin-top:2.6rem}.cz-sources h2{font-size:1rem;color:var(--ink);font-weight:600;margin-bottom:.3rem}.cz-sources ul{padding-left:1.1rem;margin:0}.cz-solutions>h2{font-size:1.9rem;font-weight:500}.cz-ondemand{margin:1.6rem 0 0;padding:.75rem 1rem;border:1px dashed var(--line);color:var(--soft);font-size:.92rem;line-height:1.5}
+.cz-cite,.cz-sources{font-size:.92rem;color:var(--soft);line-height:1.5}.cz-cite{margin:2rem 0 0}.cz-sources{margin-top:2.6rem}.cz-sources h2{font-size:1rem;color:var(--ink);font-weight:600;margin-bottom:.3rem}.cz-sources ul{padding-left:1.1rem;margin:0}.cz-solutions>h2{font-size:1.9rem;font-weight:500}.cz-ondemand{margin:1.6rem 0 0;padding:.75rem 1rem;border:1px dashed var(--line);color:var(--soft);font-size:.92rem;line-height:1.5}.cz-sol-status{margin:0;color:var(--soft);font-size:.95rem}
 @media screen and (max-width:64rem){:root{--f:8px;--block:3.6rem}.cz-app{padding:calc(var(--f) + 2px) calc(var(--f) + 2px) 0}.cz-head,.cz-timer,.cz-list{position:static;width:auto;height:auto;border:0;border-bottom:1px solid var(--rule)}html:not(.js) .cz-head{border-right:0}.cz-head>div{padding:.8rem 1rem}h1{font-size:1.25rem}.cz-mode{width:3rem}
 .cz-timer{display:flex;justify-content:space-between}.cz-timer>span{padding:0 1rem}.cz-timer button{min-height:2.9rem;padding:0 1.2rem;border:0;border-left:1px solid var(--rule)}.cz-list{flex-direction:row;flex-wrap:wrap}.cz-list li{flex:0 0 2.9rem;height:2.9rem;border:solid var(--rule);border-width:0 1px 1px 0!important;margin-bottom:-1px}.cz-list a[aria-current]::before,.cz-list a[aria-current]::after{left:calc(50% - 1px);top:0;width:2px;height:8px}.cz-list a[aria-current]::after{top:auto;bottom:0}.cz-n svg{left:72%;top:-.3rem;width:.85rem;height:.85rem}
 .cz-stage{margin:0;padding:1.7rem 1.1rem calc(var(--f) + var(--block) + 2.5rem)}.cz-bar{left:var(--f);width:auto;border-width:2px}.cz-bar>div{grid-template:1fr/4rem 1fr 1fr 8rem}.cz-bar label{grid-area:1/3;border:0;border-left:1px solid var(--rule)}#cz-prev{grid-area:1/1}#cz-next{grid-area:1/4}}
 @media screen and (max-width:34rem){body{font-size:1.06rem}.cz-q>header h2{font-size:1.65rem}.cz-bar .cz-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cz-bar>div{grid-template-columns:3.6rem 1fr 1.3fr 3.6rem}.cz-body .katex-display .katex{font-size:.95em}.cz-body ol>li{padding-left:2rem}}
 @media (forced-colors:active){body::before{forced-color-adjust:none;border-color:CanvasText;outline-color:Canvas}.cz-bar input{appearance:auto}.cz-bar input::after{content:none!important}.cz-list a[aria-current]{text-decoration:underline}.cz-n svg{stroke:CanvasText}}
 @page{size:A4;margin:18mm 18mm 20mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#555}}
-@media print{html{font-size:13px}:root{--ink:#111;--soft:#444;--rule:#111;--line:#aaa;--bg:#fff}body{font-size:10.5pt;line-height:1.45}body::before{content:none}.cz-list,.cz-timer,.cz-mode,.cz-bar,.cz-ondemand{display:none!important}.cz-head{position:static;height:auto;border-width:1.5pt!important;margin-bottom:8mm;break-after:avoid}.cz-head>div{display:block;padding:4mm 5mm}h1{font-size:17pt}.cz-meta{font-size:10pt}.cz-stage{margin:0;padding:0}.cz-stage>.cz-col{max-width:none}.js .cz-item:not(.cz-on){display:block}
+@media print{html{font-size:13px}:root{--ink:#111;--soft:#444;--rule:#111;--line:#aaa;--bg:#fff}body{font-size:10.5pt;line-height:1.45}body::before{content:none}.cz-list,.cz-timer,.cz-mode,.cz-bar,.cz-sol-live,.cz-ondemand{display:none!important}.cz-head{position:static;height:auto;border-width:1.5pt!important;margin-bottom:8mm;break-after:avoid}.cz-head>div{display:block;padding:4mm 5mm}h1{font-size:17pt}.cz-meta{font-size:10pt}.cz-stage{margin:0;padding:0}.cz-stage>.cz-col{max-width:none}.js .cz-item:not(.cz-on){display:block}
 .cz-q,html:not(.js) .cz-q{margin-bottom:9mm;break-inside:avoid}.cz-q>header{margin-bottom:3mm}.cz-q>header h2,.cz-solutions>h2{font-size:14pt;font-weight:600}.cz-solutions{break-before:page}.cz-solutions>h2{margin-bottom:5mm}.cz-sol{border:0;margin:0 0 7mm}.cz-sol>summary,.cz-sol[open]>summary{border:0;padding:0 0 2mm}.cz-sol>summary::after{content:none!important}.cz-sol>.cz-body{padding:0}.cz-cite{margin-top:4mm;font-size:8.5pt}.cz-sources{font-size:8.5pt;margin-top:5mm;break-inside:avoid;break-before:avoid}
 .cz-body,.cz-body table{overflow:visible}.cz-body svg:not(.katex svg){padding:0}.cz-body pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.5pt;padding:3mm}h2,summary{break-after:avoid}.cz-body pre,.cz-body table,.cz-body li,.cz-body svg,.katex-display{break-inside:avoid}p{orphans:3;widows:3}}`;
 
@@ -189,10 +200,11 @@ document.addEventListener("click",e=>{if(!e.target.closest("#cz-mode"))return;co
  */
 const PAGE_JS = String.raw`(()=>{
 const all=(s,r=document)=>[...r.querySelectorAll(s)],id=(n)=>document.getElementById("cz-"+n);
-const items=all(".cz-item"),links=all(".cz-list a"),solutions=document.querySelector(".cz-solutions"),clock=id("clock"),run=id("run"),done=id("done");
+const items=all(".cz-item"),links=all(".cz-list a"),clock=id("clock"),run=id("run"),done=id("done");
+let solutions=document.querySelector(".cz-solutions");
 const key="colzes:"+location.pathname;let state={at:0,done:[],ms:0,running:false};
 try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved&&Array.isArray(saved.done))state={...state,...saved}}catch{}
-const place=(end)=>{if(!solutions)return;all(".cz-sol").forEach(d=>(end?solutions:items[d.dataset.q-1]).append(d));solutions.hidden=!end};
+const place=(end)=>{if(!solutions)return;all(".cz-sol:not(.cz-sol-live)").forEach(d=>(end?solutions:items[d.dataset.q-1]).append(d));solutions.hidden=!end};
 let since=0;const elapsed=()=>state.ms+(since?Date.now()-since:0);
 const save=()=>{try{sessionStorage.setItem(key,JSON.stringify({...state,ms:elapsed(),running:!!since}))}catch{}};
 const two=(n)=>String(n).padStart(2,"0");
@@ -210,11 +222,38 @@ id("prev").addEventListener("click",()=>step(-1));id("next").addEventListener("c
 done.addEventListener("change",()=>{state.done[state.at]=done.checked;show(state.at)});run.addEventListener("click",toggle);
 addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("input,[tabindex]"))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 document.addEventListener("toggle",reach,true);addEventListener("resize",reach);addEventListener("load",reach);addEventListener("pagehide",save);
-let shut=[];addEventListener("beforeprint",()=>{place(true);shut=all("details:not([open])");shut.forEach(d=>{d.open=true})});
+let shut=[];addEventListener("beforeprint",()=>{place(true);shut=all("details:not([open]):not(.cz-sol-live)");shut.forEach(d=>{d.open=true})});
 addEventListener("afterprint",()=>{shut.forEach(d=>{d.open=false});place(false)});
-all(".cz-body ol").forEach(e=>{if(/^[AI]$/.test(e.getAttribute("type")||""))e.classList.add("cz-upper")});
+const upper=(r)=>all("ol",r).forEach(e=>{if(/^[AI]$/.test(e.getAttribute("type")||""))e.classList.add("cz-upper")});
+all(".cz-body").forEach(upper);
 all(".cz-sources a").forEach(a=>{a.target="_blank";a.rel="noopener"});
-place(false);document.documentElement.classList.add("js");if(state.running)since=Date.now();show(state.at);tick();setInterval(()=>{if(since)tick()},500);
+place(false);
+const main=document.querySelector("main"),liveRaw=main&&main.dataset.live;
+if(liveRaw){
+let live=null;try{live=JSON.parse(liveRaw)}catch{}
+if(live&&live.origin&&live.handle&&live.token){
+const pending=new Map();
+items.forEach((item,k)=>{if(item.querySelector(".cz-sol"))return;const n=k+1,d=document.createElement("details"),s=document.createElement("summary"),b=document.createElement("div"),p=document.createElement("p");
+d.className="cz-sol cz-sol-live";d.dataset.q=String(n);s.textContent=live.solution+" "+n;b.className="cz-body";p.className="cz-sol-status";p.textContent=live.loading;b.append(p);d.append(s,b);item.append(d);pending.set(n,d)});
+if(pending.size){
+const od=document.querySelector(".cz-ondemand");if(od)od.hidden=true;
+const katexOpts={throwOnError:false,delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}]};
+const ensureSection=()=>{if(solutions)return;solutions=document.createElement("section");solutions.className="cz-solutions";solutions.hidden=true;const h=document.createElement("h2");h.textContent=live.solutions;solutions.append(h);const src=document.querySelector(".cz-sources");if(src)src.before(solutions)};
+let es=null,finished=false,fails=0;
+const closeEs=()=>{if(es){es.close();es=null}};
+const markOffline=()=>{pending.forEach(d=>{const st=d.querySelector(".cz-sol-status");if(st)st.textContent=live.offline})};
+const apply=(payload)=>{if(!payload||typeof payload.solutions!=="object")return;let added=false;
+Object.entries(payload.solutions).forEach(([k,html])=>{const n=Number(k),d=pending.get(n);if(!d||typeof html!=="string"||!html)return;
+const b=d.querySelector(".cz-body");b.innerHTML=html;d.classList.remove("cz-sol-live");upper(b);if(window.renderMathInElement)window.renderMathInElement(b,katexOpts);pending.delete(n);added=true});
+if(added){ensureSection();reach()}
+if(payload.done||pending.size===0){finished=true;closeEs()}};
+const base=live.origin+"/exams/"+encodeURIComponent(live.handle);const qs="?token="+encodeURIComponent(live.token);
+const pull=()=>{if(finished||pending.size===0)return;fetch(base+"/solutions"+qs).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(apply).catch(()=>{if(!es)markOffline()})};
+pending.forEach((d,n)=>d.addEventListener("toggle",()=>{if(d.open&&pending.has(n))pull()}));
+if(typeof EventSource==="function"){es=new EventSource(base+"/events"+qs);es.addEventListener("solutions",e=>{fails=0;try{apply(JSON.parse(e.data))}catch{}});es.onerror=()=>{fails++;if(finished||pending.size===0){closeEs();return}if(fails>=2){closeEs();pull()}}}else pull();
+addEventListener("pagehide",closeEs);
+}}}
+document.documentElement.classList.add("js");if(state.running)since=Date.now();show(state.at);tick();setInterval(()=>{if(since)tick()},500);
 })()`;
 
 const modeButton = (t: Labels) => {
@@ -230,6 +269,8 @@ const modeButton = (t: Labels) => {
 
 const arrow = (path: string) => `<svg viewBox="0 0 24 16" aria-hidden="true"><path d="${path}"/></svg>`;
 
+const LOOPBACK_ORIGIN = /^http:\/\/127\.0\.0\.1:\d+$/;
+
 /**
  * The whole HTML page. The agent supplies only the questions and solutions;
  * the layout, KaTeX, citations and print rules are the same every time, so it
@@ -238,9 +279,28 @@ const arrow = (path: string) => `<svg viewBox="0 0 24 16" aria-hidden="true"><pa
 export function renderPracticeExam(page: PracticeExamPage): string {
   const t = LABELS[page.language];
   const nonce = randomBytes(16).toString("base64");
+  const hasPendingSolutions = page.questions.some((q) => !q.solution_html);
+  const liveOrigin =
+    hasPendingSolutions && page.liveSolutions && LOOPBACK_ORIGIN.test(page.liveSolutions.origin)
+      ? page.liveSolutions.origin
+      : undefined;
   const csp =
     `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline' ${CDN}; ` +
-    `font-src ${CDN}; img-src data:; base-uri 'none'; form-action 'none'`;
+    `font-src ${CDN}; img-src data:;${liveOrigin ? ` connect-src ${liveOrigin};` : ""} base-uri 'none'; form-action 'none'`;
+  const liveAttr =
+    liveOrigin && page.liveSolutions
+      ? ` data-live="${escape(
+          JSON.stringify({
+            origin: liveOrigin,
+            handle: page.liveSolutions.handle,
+            token: page.liveSolutions.token,
+            solution: t.solution,
+            solutions: t.solutions,
+            loading: t.solutionLoading,
+            offline: t.solutionOffline,
+          }),
+        )}"`
+      : "";
   const questions = page.questions
     .map(
       (q, i) => `<div class="cz-item"><section class="cz-q" id="cz-q${i + 1}"><header><h2>${t.question} ${i + 1}</h2>${q.marks ? `<span class="cz-marks">${escape(q.marks)}</span>` : ""}</header>
@@ -291,7 +351,7 @@ addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMat
 <div class="cz-timer cz-js"><span id="cz-clock" role="timer" aria-label="${t.timer}">0:00:00</span><button type="button" id="cz-run" data-start="${t.start}" data-pause="${t.pause}" data-resume="${t.resume}">${t.start}</button></div>
 <nav class="cz-js" aria-label="${t.question}"><ol class="cz-list">${links}</ol></nav>
 <div class="cz-stage"><div class="cz-col">
-<main>
+<main${liveAttr}>
 ${questions}
 </main>
 ${solutions ? `<section class="cz-solutions"><h2>${t.solutions}</h2>\n${solutions}</section>` : onDemandNote}
