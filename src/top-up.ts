@@ -17,12 +17,17 @@ import type { UpcommonsClient } from "./upcommons/client.js";
  * every scope was read to the end: a partial top-up would move the watermark
  * past Exams it never saw.
  */
-export async function topUp(
-  store: Store,
-  client: UpcommonsClient,
-  options: { pageSize?: number; signal?: AbortSignal } = {},
-): Promise<TopUpAttempt> {
+export interface TopUpOptions {
+  pageSize?: number;
+  signal?: AbortSignal;
+  /** Skip checking UPCommons when `last_sync_at` is newer than this many milliseconds. Default 0 (always check). */
+  minAgeMs?: number;
+}
+
+export async function topUp(store: Store, client: UpcommonsClient, options: TopUpOptions = {}): Promise<TopUpAttempt> {
+  options.signal?.throwIfAborted();
   const pageSize = options.pageSize ?? 100;
+  const minAgeMs = options.minAgeMs ?? 0;
   const started_at = new Date().toISOString();
   const finish = (rest: Omit<TopUpAttempt, "started_at" | "finished_at">): TopUpAttempt => ({
     started_at,
@@ -39,6 +44,22 @@ export async function topUp(
     });
     store.recordTopUp(skipped);
     return skipped;
+  }
+
+  if (minAgeMs > 0) {
+    const lastSyncAt = store.indexStatus().last_sync_at;
+    if (lastSyncAt) {
+      const ageMs = Date.now() - Date.parse(lastSyncAt);
+      if (ageMs >= 0 && ageMs < minAgeMs) {
+        const skipped = finish({
+          state: "skipped",
+          exams_added: 0,
+          message: `The index was synced recently (${lastSyncAt}); skipping top-up.`,
+        });
+        store.recordTopUp(skipped);
+        return skipped;
+      }
+    }
   }
 
   store.recordTopUp({ state: "running", started_at, finished_at: null, exams_added: null, message: null });
@@ -69,7 +90,10 @@ async function findNewerExams(
   const found = new Map<string, ExamRecord>();
   for (const scope of scopeIds) {
     scan: for (let page = 0, totalPages = 1; page < totalPages; page++) {
-      const result = await client.searchExams({ scope, page, size: pageSize, sort: "dc.date.accessioned,DESC" });
+      const result = await client.searchExams(
+        { scope, page, size: pageSize, sort: "dc.date.accessioned,DESC" },
+        { signal, priority: "background" },
+      );
       signal?.throwIfAborted();
       totalPages = result.page.totalPages;
       for (const item of result.items) {
