@@ -1,6 +1,16 @@
 import { VERSION } from "../version.js";
 import type { DSpaceBitstream, DSpaceBundle, DSpaceItem, ExamSearchPage } from "./types.js";
 
+/** Traffic lane for UPCommons requests: interactive jumps ahead of auth, which jumps ahead of background. */
+export type RequestPriority = "interactive" | "auth" | "background";
+
+export interface RequestOptions {
+  /** Traffic lane; defaults to `"background"` so background/bulk callers stay serialized at `minIntervalMs`. */
+  priority?: RequestPriority;
+  /** Gives up (while waiting in the queue, in flight, or retrying) once aborted; rejects with the signal's reason. */
+  signal?: AbortSignal;
+}
+
 /**
  * The only module that talks to UPCommons (DSpace 8.2 REST API).
  *
@@ -10,14 +20,14 @@ import type { DSpaceBitstream, DSpaceBundle, DSpaceItem, ExamSearchPage } from "
  */
 export interface UpcommonsClient {
   /** One page of Exams (items with `f.type=Examen`) inside a community or collection, optionally matching a query. */
-  searchExams(params: SearchExamsParams): Promise<ExamSearchPage>;
+  searchExams(params: SearchExamsParams, options?: RequestOptions): Promise<ExamSearchPage>;
   /** An item's files per bundle: ORIGINAL (the PDF), TEXT (UPCommons' extracted text), THUMBNAIL, LICENSE… One request. */
-  listFiles(itemId: string): Promise<ExamFiles>;
+  listFiles(itemId: string, options?: RequestOptions): Promise<ExamFiles>;
   /**
    * A file's content. Restricted content without a session fails with an
    * `UpcommonsError` whose status is 401 (or 403).
    */
-  downloadBitstream(bitstreamId: string): Promise<BitstreamContent>;
+  downloadBitstream(bitstreamId: string, options?: RequestOptions): Promise<BitstreamContent>;
   /**
    * Exchanges a live session token for a fresh 30-minute one (DSpace: POST
    * `authn/login` with the current bearer token and a CSRF token). Fails with
@@ -71,6 +81,8 @@ export interface SearchExamsParams {
   query?: string;
   /** Gives up (no more attempts or retries) once aborted; the call then rejects with the signal's reason. */
   signal?: AbortSignal;
+  /** Optional priority override; `options.priority` takes precedence when both are passed. */
+  priority?: RequestPriority;
 }
 
 export const DEFAULT_UPCOMMONS_API = "https://upcommons.upc.edu/server/api";
@@ -80,8 +92,12 @@ export const USER_AGENT = `colzes/${VERSION} (unofficial student-made UPC Exams 
 export interface HttpUpcommonsClientOptions {
   /** API root, e.g. `https://upcommons.upc.edu/server/api`. */
   baseUrl?: string;
-  /** Minimum pause after one response before the next request. Default 500 ms (at most 2 requests/second). */
+  /** Minimum pause after one response before the next background/auth request. Default 500 ms (at most 2 requests/second). */
   minIntervalMs?: number;
+  /** Maximum concurrent in-flight interactive requests. Default 2. */
+  interactiveConcurrency?: number;
+  /** Minimum start-to-start spacing for interactive requests (capped by `minIntervalMs` when lower). Default 250 ms. */
+  interactiveIntervalMs?: number;
   /** Retries after the first attempt on network errors, 429 and 5xx. Default 4. */
   maxRetries?: number;
   /** First backoff delay; doubles on each retry (capped at 30 s). Default 1000 ms. */
@@ -104,7 +120,7 @@ export class UpcommonsError extends Error {
 export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = {}): UpcommonsClient {
   const http = new PoliteHttp(options);
   return {
-    async searchExams({ scope, page, size, sort, query, signal }) {
+    async searchExams({ scope, page, size, sort, query, signal: paramSignal, priority: paramPriority }, reqOptions) {
       const body = (await http.getJson(
         "discover/search/objects",
         {
@@ -115,7 +131,10 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
           ...(sort ? { sort } : {}),
           ...(query ? { query } : {}),
         },
-        signal,
+        {
+          priority: reqOptions?.priority ?? paramPriority ?? "background",
+          signal: mergeSignals(paramSignal, reqOptions?.signal),
+        },
       )) as DiscoverResponse;
       const result = body._embedded?.searchResult;
       if (!result?.page) throw new UpcommonsError("Unexpected discover/search response shape");
@@ -125,16 +144,23 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
       return { items, page: result.page };
     },
 
-    async listFiles(itemId) {
+    async listFiles(itemId, reqOptions) {
       // Embedding the files saves one request per bundle.
-      const body = (await http.getJson(`core/items/${encodeURIComponent(itemId)}/bundles`, { embed: "bitstreams" })) as Embedded<"bundles", DSpaceBundle>;
+      const body = (await http.getJson(
+        `core/items/${encodeURIComponent(itemId)}/bundles`,
+        { embed: "bitstreams" },
+        { priority: reqOptions?.priority ?? "background", signal: reqOptions?.signal },
+      )) as Embedded<"bundles", DSpaceBundle>;
       const files: ExamFiles = new Map();
       for (const bundle of embedded(body, "bundles")) files.set(bundle.name, embedded(bundle._embedded?.bitstreams ?? {}, "bitstreams"));
       return files;
     },
 
-    downloadBitstream(bitstreamId) {
-      return http.getBytes(`core/bitstreams/${encodeURIComponent(bitstreamId)}/content`);
+    downloadBitstream(bitstreamId, reqOptions) {
+      return http.getBytes(`core/bitstreams/${encodeURIComponent(bitstreamId)}/content`, {
+        priority: reqOptions?.priority ?? "background",
+        signal: reqOptions?.signal,
+      });
     },
 
     async renewSession(token) {
@@ -143,6 +169,7 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
         method: "POST",
         accept: "application/json",
         anonymous: true,
+        priority: "auth",
         headers: { Authorization: `Bearer ${token}`, ...csrfHeaders(csrf) },
         read: async (res) => {
           await res.body?.cancel();
@@ -158,6 +185,7 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
         return await http.send("authn/status", {
           accept: "application/json",
           anonymous: true,
+          priority: "auth",
           headers: { Authorization: `Bearer ${token}` },
           read: async (res) => ({ authenticated: ((await res.json()) as { authenticated?: unknown }).authenticated === true }),
         });
@@ -174,6 +202,7 @@ export function createHttpUpcommonsClient(options: HttpUpcommonsClientOptions = 
         method: "POST",
         accept: "application/json",
         anonymous: true,
+        priority: "auth",
         headers: { Authorization: `Bearer ${token}`, ...csrfHeaders(csrf) },
         read: async (res) => void (await res.body?.cancel()),
       });
@@ -195,6 +224,7 @@ function fetchCsrf(http: PoliteHttp): Promise<Csrf> {
   return http.send("security/csrf", {
     accept: "application/json",
     anonymous: true,
+    priority: "auth",
     read: async (res) => {
       await res.body?.cancel();
       const value = res.headers.get(CSRF_RESPONSE_HEADER);
@@ -245,38 +275,77 @@ interface RequestSpec<T> {
   headers?: Record<string, string>;
   /** Don't add the session's token (requests that set their own, like renewal). */
   anonymous?: boolean;
+  /** Traffic lane; defaults to `"background"`. */
+  priority?: RequestPriority;
   /** Stop waiting, attempting and retrying once aborted. */
   signal?: AbortSignal;
   read: (res: Response) => Promise<T>;
 }
 
-/** Throttled, retrying HTTP with a descriptive user-agent. Requests are serialised, one in flight at a time. */
+const PRIORITY_ORDER: readonly RequestPriority[] = ["interactive", "auth", "background"];
+
+interface SlotWaiter {
+  priority: RequestPriority;
+  signal: AbortSignal | undefined;
+  resolve: (release: () => void) => void;
+  cleanup: () => void;
+}
+
+/**
+ * Throttled, retrying HTTP with a descriptive user-agent and priority lanes.
+ *
+ * Interactive requests run up to `interactiveConcurrency` in flight (default 2)
+ * with `interactiveIntervalMs` start-to-start (`lastStart`) spacing (default
+ * 250 ms, capped by `minIntervalMs`). Auth and background requests stay
+ * strictly serialized (1 in flight) and wait at least `minIntervalMs` (default
+ * 500 ms) after the previous request finished, so bulk/background traffic never
+ * compresses its server-observed gap after a slow TCP/TLS handshake.
+ */
 class PoliteHttp {
   private readonly baseUrl: string;
   private readonly minIntervalMs: number;
+  private readonly interactiveConcurrency: number;
+  private readonly interactiveIntervalMs: number;
   private readonly maxRetries: number;
   private readonly backoffBaseMs: number;
   private readonly userAgent: string;
   private readonly session: SessionAuth | undefined;
+  private inFlight = 0;
+  private lastStart = -Infinity;
   private lastFinish = -Infinity;
-  private queue: Promise<unknown> = Promise.resolve();
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private readonly queues: Record<RequestPriority, SlotWaiter[]> = {
+    interactive: [],
+    auth: [],
+    background: [],
+  };
 
   constructor(o: HttpUpcommonsClientOptions) {
     this.baseUrl = (o.baseUrl ?? DEFAULT_UPCOMMONS_API).replace(/\/+$/, "") + "/";
-    this.minIntervalMs = o.minIntervalMs ?? 500;
+    this.minIntervalMs = Math.max(0, o.minIntervalMs ?? 500);
+    this.interactiveConcurrency = Math.max(1, Math.floor(o.interactiveConcurrency ?? 2));
+    this.interactiveIntervalMs = Math.max(0, Math.min(o.interactiveIntervalMs ?? 250, this.minIntervalMs));
     this.maxRetries = o.maxRetries ?? 4;
     this.backoffBaseMs = o.backoffBaseMs ?? 1000;
     this.userAgent = o.userAgent ?? USER_AGENT;
     this.session = o.session;
   }
 
-  getJson(path: string, query: Record<string, string> = {}, signal?: AbortSignal): Promise<unknown> {
-    return this.send(path, { query, accept: "application/json", read: (res) => res.json(), signal });
+  getJson(path: string, query: Record<string, string> = {}, options: RequestOptions = {}): Promise<unknown> {
+    return this.send(path, {
+      query,
+      accept: "application/json",
+      read: (res) => res.json(),
+      priority: options.priority,
+      signal: options.signal,
+    });
   }
 
-  getBytes(path: string): Promise<BitstreamContent> {
+  getBytes(path: string, options: RequestOptions = {}): Promise<BitstreamContent> {
     return this.send(path, {
       accept: "*/*",
+      priority: options.priority,
+      signal: options.signal,
       read: async (res) => ({ bytes: new Uint8Array(await res.arrayBuffer()), contentType: res.headers.get("content-type") }),
     });
   }
@@ -284,20 +353,22 @@ class PoliteHttp {
   send<T>(path: string, spec: RequestSpec<T>): Promise<T> {
     const url = new URL(path, this.baseUrl);
     for (const [k, v] of Object.entries(spec.query ?? {})) url.searchParams.set(k, v);
-    const run = () => this.fetchWithRetry(url, spec);
-    const result = this.queue.then(run, run);
-    this.queue = result.catch(() => undefined);
-    return result;
+    return this.fetchWithRetry(url, spec);
   }
 
   private async fetchWithRetry<T>(url: URL, spec: RequestSpec<T>): Promise<T> {
+    const priority = spec.priority ?? "background";
     let reasked = false;
     for (let attempt = 0; ; attempt++) {
       spec.signal?.throwIfAborted();
-      await this.waitForSlot();
-      spec.signal?.throwIfAborted();
-      const outcome = await this.attempt(url, spec);
-      this.lastFinish = performance.now();
+      const release = await this.acquireSlot(priority, spec.signal);
+      let outcome: AttemptOutcome<T>;
+      try {
+        spec.signal?.throwIfAborted();
+        outcome = await this.attempt(url, spec);
+      } finally {
+        release();
+      }
       if (outcome.ok) return outcome.body;
       if (outcome.error.status === 401 && outcome.sentToken && !reasked) {
         // UPCommons no longer accepts the session. Drop it and ask once more
@@ -332,6 +403,7 @@ class PoliteHttp {
       try {
         return { ok: true, body: await spec.read(res) };
       } catch (err) {
+        if (spec.signal?.aborted) throw spec.signal.reason;
         return { ok: false, retryable: true, error: new UpcommonsError(`Broken response from UPCommons: ${String(err)}`) };
       }
     }
@@ -345,10 +417,84 @@ class PoliteHttp {
     };
   }
 
-  private async waitForSlot(): Promise<void> {
-    const wait = this.lastFinish + this.minIntervalMs - performance.now();
-    if (wait > 0) await sleep(wait);
+  private acquireSlot(priority: RequestPriority, signal?: AbortSignal): Promise<() => void> {
+    if (signal?.aborted) return Promise.reject(signal.reason);
+    return new Promise<() => void>((resolve, reject) => {
+      const queue = this.queues[priority];
+      const onAbort = () => {
+        const index = queue.indexOf(waiter);
+        if (index !== -1) queue.splice(index, 1);
+        reject(signal!.reason);
+        this.pump();
+      };
+      const waiter: SlotWaiter = {
+        priority,
+        signal,
+        resolve,
+        cleanup: () => signal?.removeEventListener("abort", onAbort),
+      };
+      signal?.addEventListener("abort", onAbort, { once: true });
+      queue.push(waiter);
+      this.pump();
+    });
   }
+
+  private peekNext(): SlotWaiter | undefined {
+    for (const priority of PRIORITY_ORDER) {
+      const queue = this.queues[priority];
+      while (queue.length > 0 && queue[0]!.signal?.aborted) {
+        queue.shift()!.cleanup();
+      }
+      if (queue.length > 0) return queue[0];
+    }
+    return undefined;
+  }
+
+  private pump(): void {
+    if (this.timer !== null) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+
+    while (true) {
+      const next = this.peekNext();
+      if (!next) return;
+
+      const isInteractive = next.priority === "interactive";
+      const maxConcurrency = isInteractive ? this.interactiveConcurrency : 1;
+      if (this.inFlight >= maxConcurrency) return;
+
+      const anchor = isInteractive ? this.lastStart : Math.max(this.lastStart, this.lastFinish);
+      const intervalMs = isInteractive ? this.interactiveIntervalMs : this.minIntervalMs;
+      const wait = anchor + intervalMs - performance.now();
+      if (wait > 0) {
+        this.timer = setTimeout(() => {
+          this.timer = null;
+          this.pump();
+        }, Math.ceil(wait));
+        return;
+      }
+
+      this.queues[next.priority].shift();
+      next.cleanup();
+      this.inFlight++;
+      this.lastStart = performance.now();
+      let released = false;
+      next.resolve(() => {
+        if (released) return;
+        released = true;
+        this.inFlight--;
+        this.lastFinish = performance.now();
+        this.pump();
+      });
+    }
+  }
+}
+
+function mergeSignals(a: AbortSignal | undefined, b: AbortSignal | undefined): AbortSignal | undefined {
+  if (!a) return b;
+  if (!b || a === b) return a;
+  return AbortSignal.any([a, b]);
 }
 
 function parseRetryAfter(header: string | null): number | undefined {
@@ -361,6 +507,7 @@ function parseRetryAfter(header: string | null): number | undefined {
 
 /** Resolves after `ms`, or as soon as `signal` aborts (the caller checks it next). */
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer);
