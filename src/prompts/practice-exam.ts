@@ -1,11 +1,22 @@
 import { z } from "zod";
 import type { RegisterPrompt } from "./index.js";
-import { MAX_PRACTICE_EXAMS, practiceExamText, type PracticeExamFormat } from "./practice-exam-text.js";
+import {
+  MAX_PRACTICE_EXAMS,
+  practiceExamText,
+  type PracticeExamFormat,
+  type PracticeExamSolutions,
+} from "./practice-exam-text.js";
 
-/** "yes"/"no" in the student's words. Prompt arguments are free text, so be lenient. */
+/** "on-demand" (default) / "yes" / "no" in the student's words. Prompt arguments are free text, so be lenient. */
 const NO = new Set(["no", "n", "false", "0", "sense", "sin", "without", "none"]);
-const wantsSolutions = (answer: string | undefined) =>
-  answer === undefined || answer.trim() === "" || !NO.has(answer.trim().toLowerCase());
+const YES = new Set(["yes", "y", "true", "1", "si", "sí", "s", "amb", "con", "with", "inline", "now", "all"]);
+const solutionsOf = (answer: string | undefined): PracticeExamSolutions => {
+  const text = (answer ?? "").trim().toLowerCase();
+  if (text === "") return "on-demand";
+  if (NO.has(text)) return "no";
+  if (YES.has(text)) return "yes";
+  return "on-demand";
+};
 
 /** The file format in the student's words; anything unrecognised gets the default, HTML. */
 const FORMAT_WORDS: Record<string, PracticeExamFormat> = {
@@ -28,7 +39,7 @@ const countOf = (answer: string | undefined): number => {
 };
 
 /** The "practice_exam" prompt (ADR 0002): guides the agent to compose a Practice Exam from Colzes' Exams. */
-export const registerPracticeExam: RegisterPrompt = (server, { store }) => {
+export const registerPracticeExam: RegisterPrompt = (server, { store, session }) => {
   server.registerPrompt(
     "practice_exam",
     {
@@ -43,7 +54,12 @@ export const registerPracticeExam: RegisterPrompt = (server, { store }) => {
           .string()
           .optional()
           .describe(`How many distinct Practice Exams to build, 1 to ${MAX_PRACTICE_EXAMS}, e.g. "3". Default: 1.`),
-        solutions: z.string().optional().describe('Include worked solutions: "yes" (default) or "no".'),
+        solutions: z
+          .string()
+          .optional()
+          .describe(
+            'Worked solutions: "on-demand" (default: questions first, solutions added when asked), "yes" (inline), or "no".',
+          ),
         format: z
           .string()
           .optional()
@@ -63,10 +79,11 @@ export const registerPracticeExam: RegisterPrompt = (server, { store }) => {
               subject,
               topics,
               length,
-              solutions: wantsSolutions(solutions),
+              solutions: solutionsOf(solutions),
               format: formatOf(format),
               count: countOf(count),
               studentDefault: store.studentDefault(),
+              session: session.status(),
             }),
           },
         },
