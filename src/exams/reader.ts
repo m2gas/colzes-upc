@@ -3,10 +3,23 @@ import { UpcommonsError, type ExamFiles, type UpcommonsClient } from "../upcommo
 import type { DSpaceBitstream } from "../upcommons/types.js";
 import { extractPdfText } from "./pdf-text.js";
 
-/** Explains why UPCommons refused a restricted read and how to fix it (`Session.loginInstruction`). */
+/**
+ * Session status and refusal wording (`Session` implements it): lets `ExamReader`
+ * fail fast locally when logged out and explain how to sign in.
+ */
 export interface LoginAdvice {
+  status(): { logged_in: boolean };
   loginInstruction(): string;
 }
+
+export interface ExamReaderOptions {
+  /** Minimum interval before re-attempting background prefetch for the same Exam. Default 10 minutes. */
+  prefetchCooldownMs?: number;
+  /** Clock for cooldown checks (tests may override). */
+  now?: () => number;
+}
+
+const DEFAULT_PREFETCH_COOLDOWN_MS = 10 * 60_000;
 
 /** A read that can't succeed, with a message written for the agent. */
 export class ExamReadError extends Error {
@@ -32,14 +45,22 @@ export interface ExamContent extends CachedExamContent {
  * (ticket 06) or swapping in a hosted variant changes nothing here.
  */
 export class ExamReader {
-  private readonly inFlight = new Map<string, Promise<ExamContent>>();
+  private readonly inFlight = new Map<string, Promise<ExamContent | null>>();
   private readonly pdfInFlight = new Map<string, Promise<Uint8Array>>();
+  private readonly pdfBitstreamIds = new Map<string, string>();
+  private readonly prefetchAttemptedAt = new Map<string, number>();
+  private readonly prefetchCooldownMs: number;
+  private readonly now: () => number;
 
   constructor(
     private readonly store: Store,
     private readonly upcommons: UpcommonsClient,
-    private readonly login: LoginAdvice,
-  ) {}
+    private readonly session: LoginAdvice,
+    options: ExamReaderOptions = {},
+  ) {
+    this.prefetchCooldownMs = options.prefetchCooldownMs ?? DEFAULT_PREFETCH_COOLDOWN_MS;
+    this.now = options.now ?? (() => Date.now());
+  }
 
   /** The Exam's text, downloading and caching it on first read. */
   async read(examId: string): Promise<ExamContent> {
@@ -50,13 +71,34 @@ export class ExamReader {
     const cached = this.store.getExamContent(exam.id);
     if (cached) return { exam, ...cached };
 
-    // Two simultaneous reads of the same Exam share one download.
+    if (exam.access === "restricted" && !this.session.status().logged_in) {
+      throw needsSessionError(exam, this.session);
+    }
+
+    // Two simultaneous reads (or a read joining a background prefetch) share one download.
+    const existing = this.inFlight.get(exam.id);
+    if (existing) {
+      const content = await existing;
+      if (content) return content;
+      // A TEXT-only prefetch found no TEXT (or was skipped/failed); re-check cache & auth before full download.
+      const cachedAfter = this.store.getExamContent(exam.id);
+      if (cachedAfter) return { exam, ...cachedAfter };
+      if (exam.access === "restricted" && !this.session.status().logged_in) {
+        throw needsSessionError(exam, this.session);
+      }
+    }
+
     let pending = this.inFlight.get(exam.id);
     if (!pending) {
-      pending = this.download(exam).finally(() => this.inFlight.delete(exam.id));
-      this.inFlight.set(exam.id, pending);
+      const created: Promise<ExamContent> = this.download(exam).finally(() => {
+        if (this.inFlight.get(exam.id) === created) this.inFlight.delete(exam.id);
+      });
+      this.inFlight.set(exam.id, created);
+      pending = created;
     }
-    return pending;
+    const content = await pending;
+    if (content) return content;
+    return this.download(exam);
   }
 
   /** The Exam's PDF, downloading and keeping it the first time it is asked for. */
@@ -65,12 +107,70 @@ export class ExamReader {
     const kept = this.store.readExamPdf(exam.id);
     if (kept) return { exam, pdf: kept };
 
+    if (exam.access === "restricted" && !this.session.status().logged_in) {
+      throw needsSessionError(exam, this.session);
+    }
+
     let pending = this.pdfInFlight.get(exam.id);
     if (!pending) {
       pending = this.downloadPdf(exam).finally(() => this.pdfInFlight.delete(exam.id));
       this.pdfInFlight.set(exam.id, pending);
     }
     return { exam, pdf: await pending };
+  }
+
+  /**
+   * Fire-and-forget speculative TEXT-only prefetch: caches UPCommons' TEXT
+   * bundle when available, skips PDF fallback, skips restricted Exams while
+   * logged out, deduplicates via `inFlight`, enforces a 10-minute per-Exam
+   * cooldown, and silently ignores all errors.
+   */
+  prefetchTexts(examIds: string[], signal?: AbortSignal): void {
+    if (signal?.aborted || examIds.length === 0) return;
+    void this.runPrefetch(examIds, signal).catch(() => {});
+  }
+
+  private async runPrefetch(examIds: string[], signal?: AbortSignal): Promise<void> {
+    for (const examId of examIds) {
+      if (signal?.aborted) return;
+      if (this.inFlight.has(examId)) continue;
+      const last = this.prefetchAttemptedAt.get(examId);
+      if (last !== undefined && this.now() - last < this.prefetchCooldownMs) continue;
+
+      const exam = this.store.getExam(examId);
+      if (!exam) continue;
+      if (this.store.getExamContent(exam.id)) continue;
+      if (exam.access === "restricted" && !this.session.status().logged_in) continue;
+
+      this.prefetchAttemptedAt.set(exam.id, this.now());
+      const task: Promise<ExamContent | null> = this.prefetchOne(exam, signal).finally(() => {
+        if (this.inFlight.get(exam.id) === task) this.inFlight.delete(exam.id);
+      });
+      this.inFlight.set(exam.id, task);
+      await task;
+    }
+  }
+
+  private async prefetchOne(exam: ExamRef, signal?: AbortSignal): Promise<ExamContent | null> {
+    try {
+      const files = await this.upcommons.listFiles(exam.id);
+      if (signal?.aborted) {
+        this.prefetchAttemptedAt.delete(exam.id);
+        return null;
+      }
+      const pdfFile = this.pdfOf(files, exam);
+      const text = await this.upcommonsText(files, pdfFile.name);
+      if (!text.trim()) return null;
+      const pdfSize = pdfFile.sizeBytes ?? 0;
+      this.store.saveExamContent(exam.id, { text, textSource: "upcommons", pdfSize });
+      return { exam, text, text_source: "upcommons", pdf_size: pdfSize };
+    } catch (err) {
+      // If the session was revoked mid-prefetch, let a post-login prefetch retry immediately.
+      if (err instanceof UpcommonsError && (err.status === 401 || err.status === 403)) {
+        this.prefetchAttemptedAt.delete(exam.id);
+      }
+      return null;
+    }
   }
 
   /**
@@ -84,44 +184,45 @@ export class ExamReader {
       const pdfFile = this.pdfOf(files, exam);
       let text = await this.upcommonsText(files, pdfFile.name);
       let textSource: CachedExamContent["text_source"] = "upcommons";
-      let pdfSize = pdfFile.sizeBytes;
-      if (!text.trim() || pdfSize === undefined) {
+      let pdfSize = pdfFile.sizeBytes ?? 0;
+      if (!text.trim()) {
         const { bytes: pdf } = await this.upcommons.downloadBitstream(pdfFile.uuid);
         this.store.saveExamPdf(exam.id, pdf);
         pdfSize = pdf.byteLength;
-        if (!text.trim()) {
-          text = await extractPdfText(pdf);
-          textSource = "extracted";
-        }
+        text = await extractPdfText(pdf);
+        textSource = "extracted";
       }
       this.store.saveExamContent(exam.id, { text, textSource, pdfSize });
       return { exam, text, text_source: textSource, pdf_size: pdfSize };
     } catch (err) {
-      throw toReadError(err, exam, this.login);
+      throw toReadError(err, exam, this.session);
     }
   }
 
   private async downloadPdf(exam: ExamRef): Promise<Uint8Array> {
     try {
-      const pdfFile = this.pdfOf(await this.upcommons.listFiles(exam.id), exam);
-      const { bytes } = await this.upcommons.downloadBitstream(pdfFile.uuid);
+      let bitstreamId = this.pdfBitstreamIds.get(exam.id);
+      if (!bitstreamId) {
+        bitstreamId = this.pdfOf(await this.upcommons.listFiles(exam.id), exam).uuid;
+      }
+      const { bytes } = await this.upcommons.downloadBitstream(bitstreamId);
       this.store.saveExamPdf(exam.id, bytes);
       return bytes;
     } catch (err) {
-      throw toReadError(err, exam, this.login);
+      throw toReadError(err, exam, this.session);
     }
   }
 
   private pdfOf(files: ExamFiles, exam: ExamRef): DSpaceBitstream {
     const file = pickPdf(files.get("ORIGINAL") ?? []);
     if (!file) throw new ExamReadError(`UPCommons has no PDF for Exam "${exam.title}". See ${exam.uri}`, "no_pdf");
+    this.pdfBitstreamIds.set(exam.id, file.uuid);
     return file;
   }
 
-  /** UPCommons' extracted text for the PDF: `<pdf name>.txt` in the TEXT bundle. */
+  /** UPCommons' extracted text for the PDF in the TEXT bundle, skipping 0-byte files. */
   private async upcommonsText(files: ExamFiles, pdfName: string): Promise<string> {
-    const texts = files.get("TEXT") ?? [];
-    const file = texts.find((f) => f.name === `${pdfName}.txt`) ?? (texts.length === 1 ? texts[0] : undefined);
+    const file = pickTextBitstream(files.get("TEXT") ?? [], pdfName);
     if (!file) return "";
     const { bytes } = await this.upcommons.downloadBitstream(file.uuid);
     return new TextDecoder("utf-8").decode(bytes);
@@ -133,14 +234,47 @@ function pickPdf(files: DSpaceBitstream[]): DSpaceBitstream | undefined {
   return files.find((f) => /\.pdf$/i.test(f.name)) ?? files[0];
 }
 
+/**
+ * Picks the best non-empty TEXT bitstream for `pdfName`, skipping 0-byte files:
+ * exact `${pdfName}.txt`, case-insensitive `${pdfName}.txt`, stem `.txt`,
+ * largest `.txt`, or the sole file if only one non-empty file exists.
+ */
+function pickTextBitstream(files: DSpaceBitstream[], pdfName: string): DSpaceBitstream | undefined {
+  const nonEmpty = files.filter((f) => f.sizeBytes !== 0);
+  if (nonEmpty.length === 0) return undefined;
+
+  const exactName = `${pdfName}.txt`;
+  const exact = nonEmpty.find((f) => f.name === exactName);
+  if (exact) return exact;
+
+  const lowerExact = exactName.toLowerCase();
+  const caseInsensitive = nonEmpty.find((f) => f.name.toLowerCase() === lowerExact);
+  if (caseInsensitive) return caseInsensitive;
+
+  const stemName = `${pdfName.replace(/\.pdf$/i, "")}.txt`.toLowerCase();
+  const stem = nonEmpty.find((f) => f.name.toLowerCase() === stemName);
+  if (stem) return stem;
+
+  const txts = nonEmpty.filter((f) => /\.txt$/i.test(f.name));
+  if (txts.length > 0) {
+    return txts.reduce((best, cur) => ((cur.sizeBytes ?? -1) > (best.sizeBytes ?? -1) ? cur : best));
+  }
+
+  return nonEmpty.length === 1 ? nonEmpty[0] : undefined;
+}
+
+function needsSessionError(exam: ExamRef, login: LoginAdvice): ExamReadError {
+  return new ExamReadError(
+    `Exam "${exam.title}" is restricted to the UPC community and needs the student's UPCommons session. ` +
+      `${login.loginInstruction()} Searching, listing and open-access Exams work without a session. See ${exam.uri}`,
+    "needs_session",
+  );
+}
+
 function toReadError(err: unknown, exam: ExamRef, login: LoginAdvice): Error {
   if (err instanceof ExamReadError) return err;
   if (err instanceof UpcommonsError && (err.status === 401 || err.status === 403)) {
-    return new ExamReadError(
-      `Exam "${exam.title}" is restricted to the UPC community and needs the student's UPCommons session. ` +
-        `${login.loginInstruction()} Searching, listing and open-access Exams work without a session. See ${exam.uri}`,
-      "needs_session",
-    );
+    return needsSessionError(exam, login);
   }
   const detail = err instanceof Error ? err.message : String(err);
   return new ExamReadError(`Could not download Exam "${exam.title}" from UPCommons: ${detail}`, "upcommons");

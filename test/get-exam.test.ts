@@ -118,7 +118,7 @@ describe("get_exam", () => {
     const read = () => colzes.client.readResource({ uri: `colzes://exams/${OPEN_WITH_TEXT}/pdf` });
     await Promise.all([read(), read()]);
     await read();
-    expect(stub.requestsOf("content").map((r) => r.path)).toEqual([bundles, text, bundles, pdf]);
+    expect(stub.requestsOf("content").map((r) => r.path)).toEqual([bundles, text, pdf]);
   });
 
   it("fails clearly for a restricted Exam without a session", async () => {
