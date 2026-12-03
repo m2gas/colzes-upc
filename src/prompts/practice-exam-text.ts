@@ -52,14 +52,14 @@ function normalizeSolutions(solutions: PracticeExamSolutions | boolean): Practic
 function htmlDelivery(solutions: PracticeExamSolutions, count: number): string {
   const solutionBullet =
     solutions === "on-demand"
-      ? "- Leave `solution` out so the Practice Exam opens right away (Colzes shows a subtle note that solutions are available on demand). Keep the returned `exam_handle`; when I ask for solutions, call add_practice_exam_solutions(exam_handle, ...) with telegraphic worked solutions in Markdown (key equations, substitutions and final answers, verified once) — Colzes updates the page in place and reloading preserves my timer and progress."
+      ? "- Leave `solution` out so the Practice Exam opens right away (each question shows a collapsed Solution panel in the browser). Right after save_practice_exam returns, immediately call add_practice_exam_solutions(exam_handle, ...) in the same turn with telegraphic worked solutions in Markdown (key equations, substitutions and final answers, verified once) — Colzes streams them live into the open page (no reload or return to chat needed) and saves them into the file on disk."
       : solutions === "yes"
         ? "- Put each question's telegraphic worked solution in its Markdown `solution` field (key equations, substitutions and final answers, verified once): Colzes shows it collapsed so I can try the question before I look."
         : "- Leave `solution` out and set `solutions_on_demand: false`.";
 
   const doneHint =
     solutions === "on-demand"
-      ? `tell me ${count > 1 ? "every file's full path" : "the file's full path"} briefly and let me know I can ask whenever I want the solutions.`
+      ? `tell me ${count > 1 ? "every file's full path" : "the file's full path"} briefly and let me know solutions are ready inside each question's collapsed Solution panel.`
       : `tell me ${count > 1 ? "every file's full path" : "the file's full path"}, briefly.`;
 
   return `How to deliver it:
@@ -124,9 +124,10 @@ function solutionsLine(mode: PracticeExamSolutions, format: PracticeExamFormat):
   if (mode === "on-demand") {
     if (format === "html") {
       return (
-        "Solutions: on demand — deliver the Practice Exam with questions first (omit solutions in save_practice_exam) " +
-        "so I can start right away. When I ask for solutions, call add_practice_exam_solutions with the returned " +
-        "exam_handle and telegraphic worked solutions (key equations, substitutions and final answers, verified once)."
+        "Solutions: on demand — open the Practice Exam with questions first (omit solutions in save_practice_exam) " +
+        "so I can start right away, then immediately follow up in the same turn with add_practice_exam_solutions " +
+        "using the returned exam_handle and telegraphic worked solutions (key equations, substitutions and final " +
+        "answers, verified once) so I can click each question's Solution panel directly in the HTML page."
       );
     }
     if (format === "pdf") {
