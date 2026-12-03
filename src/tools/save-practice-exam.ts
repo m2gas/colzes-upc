@@ -1,11 +1,58 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
-import { forbiddenElement, PAGE_LANGUAGES, renderPracticeExam, type ExamCitation } from "../practice-exam-page.js";
+import { markdownToHtml, sanitizeHtmlFragment } from "../practice-exam-markdown.js";
+import {
+  renderPracticeExam,
+  type ExamCitation,
+  type PageLanguage,
+  type PracticeExamPage,
+  type PracticeQuestion,
+} from "../practice-exam-page.js";
 import { structured, type RegisterTool } from "./context.js";
 
 const failure = (text: string) => ({ isError: true, content: [{ type: "text" as const, text }] });
+
+const LANGUAGE_ALIASES: Record<string, PageLanguage> = {
+  ca: "ca",
+  cat: "ca",
+  catala: "ca",
+  catalan: "ca",
+  "ca-es": "ca",
+  valencia: "ca",
+  es: "es",
+  spa: "es",
+  esp: "es",
+  castella: "es",
+  castellano: "es",
+  espanol: "es",
+  spanish: "es",
+  "es-es": "es",
+  en: "en",
+  eng: "en",
+  english: "en",
+  "en-gb": "en",
+  "en-us": "en",
+};
+
+/** Normalizes ISO codes and common language names/aliases to `"ca" | "es" | "en"`. */
+export function normalizePageLanguage(raw: string): PageLanguage | undefined {
+  const key = raw
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}+/gu, "");
+  return LANGUAGE_ALIASES[key];
+}
+
+/** Expands a leading `~` or `~/` (or `~\`) to the student's home directory. */
+export function expandTilde(dir: string): string {
+  if (dir === "~") return homedir();
+  if (dir.startsWith("~/") || dir.startsWith("~\\")) return join(homedir(), dir.slice(2));
+  return dir;
+}
 
 /** `save_practice_exam`: lays out what the agent composed, saves it and opens it (ADR 0003). */
 export const registerSavePracticeExam: RegisterTool = (server, { store, practiceExams }) => {
@@ -14,74 +61,232 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
     {
       title: "Save and open a Practice Exam",
       description:
-        "Saves a Practice Exam you composed as an HTML file and opens it in the student's browser. You write only the " +
-        "questions and solutions; Colzes adds the layout, formula rendering, numbering, citations, source list and print " +
-        "styles. Call it once per Practice Exam. Never overwrites a file.",
+        "Saves a Practice Exam you composed as an HTML file and opens it in the student's browser. Prefer concise " +
+        "Markdown (`body`, optional `solution`) with `$...$`/`$$...$$` math and top-level `source_exam_ids` + 1-based " +
+        "`source_indices`; raw HTML (`html`, `solution_html`) is also accepted. Colzes adds the layout, formula rendering, " +
+        "numbering, citations, source list and print styles. Solutions can be omitted and added later via " +
+        "`add_practice_exam_solutions` using the returned `exam_handle`. Never overwrites a file.",
       inputSchema: {
         title: z.string().trim().min(1).describe('Page title, e.g. "Física I: Practice Exam".'),
         subject_code: z.string().trim().min(1).describe("The Subject's official code, e.g. 240016."),
-        language: z.enum(PAGE_LANGUAGES).describe("Language the Practice Exam is written in: sets the page's labels."),
+        language: z
+          .string()
+          .trim()
+          .min(1)
+          .describe('Language the Practice Exam is written in ("ca", "es", "en", or aliases like "cat", "català", "spa", "english").'),
         info: z.string().optional().describe('Short line under the title, e.g. "2 hours, no notes".'),
+        source_exam_ids: z
+          .array(z.string())
+          .optional()
+          .describe("Top-level list of source Exam IDs, referenced from questions via 1-based `source_indices`."),
         questions: z
           .array(
             z.object({
+              body: z
+                .string()
+                .min(1)
+                .optional()
+                .describe(
+                  "The question in concise Markdown, without its number. Math with $…$ / $$…$$ (or \\(…\\) / \\[…\\]). " +
+                    "Inline <svg> diagrams pass through. Preferred over `html`.",
+                ),
               html: z
                 .string()
                 .min(1)
+                .optional()
                 .describe(
-                  "The question as an HTML fragment, without its number. Formulas in LaTeX between \\(…\\) and \\[…\\] " +
-                    "(write \\lt for <). Diagrams as inline <svg>. No <script>, <style>, forms or external images.",
+                  "Backwards-compatible HTML fragment for the question, without its number. At least one of `body` or `html` is required.",
                 ),
               marks: z.string().optional().describe('Marks, e.g. "2.5 points".'),
-              solution_html: z.string().optional().describe("Worked solution, same rules; shown collapsed."),
-              source_exam_ids: z.array(z.string()).min(1).describe("Ids of the Exams this question is based on."),
+              solution: z
+                .string()
+                .optional()
+                .describe("Worked solution in Markdown; shown collapsed. Omit for faster on-demand delivery."),
+              solution_html: z.string().optional().describe("Worked solution as an HTML fragment; shown collapsed."),
+              source_indices: z
+                .array(z.number().int().min(1))
+                .optional()
+                .describe("1-based indices into top-level `source_exam_ids` for this question."),
+              source_exam_ids: z
+                .array(z.string())
+                .optional()
+                .describe("IDs of the Exams this question is based on (alternative or addition to `source_indices`)."),
             }),
           )
           .min(1),
+        solutions_on_demand: z
+          .boolean()
+          .optional()
+          .describe("Show the subtle on-demand solutions note when no solutions are included. Default true when no question has a solution."),
         directory: z
           .string()
           .optional()
-          .describe("Absolute path of the folder to save in: the student's current folder. Default: a Colzes folder in their home."),
+          .describe("Absolute path (or `~/...`) of the folder to save in. Default: a Colzes folder in the student's home."),
         open: z.boolean().optional().describe("Open it in the browser. Default true."),
       },
       outputSchema: {
         path: z.string().describe("The file's full path: tell the student."),
         url: z.string().describe("file:// link to it."),
         opened: z.boolean().describe("Whether it was opened in the student's browser."),
+        exam_handle: z
+          .string()
+          .optional()
+          .describe("Opaque session handle for adding on-demand solutions later with `add_practice_exam_solutions`."),
+        solutions_included: z.boolean().describe("Whether any question includes a worked solution."),
+        warnings: z.array(z.string()).optional().describe("Non-fatal sanitization warnings, if any."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async ({ title, subject_code, language, info, questions, directory, open }) => {
-      if (directory !== undefined && !isAbsolute(directory)) return failure(`"${directory}" is not an absolute path.`);
-
-      const citations = new Map<string, ExamCitation>();
-      for (const id of new Set(questions.flatMap((q) => q.source_exam_ids))) {
-        const exam = store.getExamCitation(id);
-        if (!exam) return failure(`No Exam with id "${id}" in the index. Cite only Exams you read with get_exam.`);
-        citations.set(id, exam);
+    async ({ title, subject_code, language, info, source_exam_ids: topSourceIds, questions, solutions_on_demand, directory, open }) => {
+      const pageLanguage = normalizePageLanguage(language);
+      if (!pageLanguage) {
+        return failure(`Unsupported language "${language}". Use "ca", "es", or "en".`);
       }
+
+      let targetDir = practiceExams.defaultDir;
+      if (directory !== undefined) {
+        const expanded = expandTilde(directory);
+        if (!isAbsolute(expanded)) return failure(`"${directory}" is not an absolute path.`);
+        targetDir = expanded;
+      }
+
+      const topIds = topSourceIds ?? [];
+      const perQuestionRawIds: string[][] = [];
       for (const [i, q] of questions.entries()) {
-        const element = forbiddenElement(q.html) ?? forbiddenElement(q.solution_html ?? "");
-        if (element) return failure(`Question ${i + 1} contains <${element}>, which isn't allowed. Remove it and call again.`);
+        const ids: string[] = [];
+        if (q.source_indices !== undefined) {
+          if (topIds.length === 0) {
+            return failure(`Question ${i + 1} uses source_indices, which requires top-level source_exam_ids.`);
+          }
+          for (const idx of q.source_indices) {
+            const mapped = topIds[idx - 1];
+            if (mapped === undefined) {
+              return failure(`Question ${i + 1} has source_indices value ${idx} out of range (1..${topIds.length}).`);
+            }
+            ids.push(mapped);
+          }
+        }
+        if (q.source_exam_ids !== undefined) {
+          ids.push(...q.source_exam_ids);
+        }
+        if (ids.length === 0) {
+          return failure(`Question ${i + 1} must cite at least one source Exam via source_indices or source_exam_ids.`);
+        }
+        perQuestionRawIds.push(ids);
       }
 
+      const citations = new Map<string, { canonical: string; citation: ExamCitation }>();
+      const resolveCitation = (rawId: string): { canonical: string; citation: ExamCitation } | undefined => {
+        const trimmed = rawId.trim();
+        if (!trimmed) return undefined;
+        const cacheKey = trimmed.toLowerCase();
+        const cached = citations.get(cacheKey);
+        if (cached) return cached;
+        const exact = store.getExamCitation(trimmed);
+        if (exact) {
+          const entry = { canonical: trimmed, citation: exact };
+          citations.set(cacheKey, entry);
+          return entry;
+        }
+        const lowered = trimmed.toLowerCase();
+        if (lowered !== trimmed) {
+          const ci = store.getExamCitation(lowered);
+          if (ci) {
+            const entry = { canonical: lowered, citation: ci };
+            citations.set(cacheKey, entry);
+            return entry;
+          }
+        }
+        return undefined;
+      };
+
+      for (const rawId of [...topIds, ...perQuestionRawIds.flat()]) {
+        if (!resolveCitation(rawId)) {
+          return failure(`No Exam with id "${rawId}" in the index. Cite only Exams you read with get_exam.`);
+        }
+      }
+
+      const warnings: string[] = [];
+      const renderedQuestions: PracticeQuestion[] = [];
+
+      for (const [i, q] of questions.entries()) {
+        const rawQuestionHtml = q.body !== undefined ? markdownToHtml(q.body) : q.html;
+        if (!rawQuestionHtml || rawQuestionHtml.trim() === "") {
+          return failure(`Question ${i + 1} must provide non-empty \`body\` (Markdown) or \`html\`.`);
+        }
+        const qSanitized = sanitizeHtmlFragment(rawQuestionHtml);
+        if (qSanitized.forbidden) {
+          return failure(`Question ${i + 1} contains <${qSanitized.forbidden}>, which isn't allowed. Remove it and call again.`);
+        }
+        for (const w of qSanitized.warnings) warnings.push(`Question ${i + 1}: ${w}`);
+
+        let solutionHtml: string | undefined;
+        const rawSolutionHtml =
+          q.solution !== undefined && q.solution.trim() !== ""
+            ? markdownToHtml(q.solution)
+            : q.solution_html !== undefined && q.solution_html.trim() !== ""
+              ? q.solution_html
+              : undefined;
+        if (rawSolutionHtml !== undefined) {
+          const sSanitized = sanitizeHtmlFragment(rawSolutionHtml);
+          if (sSanitized.forbidden) {
+            return failure(`Question ${i + 1} contains <${sSanitized.forbidden}>, which isn't allowed. Remove it and call again.`);
+          }
+          for (const w of sSanitized.warnings) warnings.push(`Question ${i + 1} solution: ${w}`);
+          solutionHtml = sSanitized.html;
+        }
+
+        const seenSources = new Set<string>();
+        const sources: ExamCitation[] = [];
+        for (const rawId of perQuestionRawIds[i] ?? []) {
+          const resolved = resolveCitation(rawId)!;
+          if (!seenSources.has(resolved.canonical)) {
+            seenSources.add(resolved.canonical);
+            sources.push(resolved.citation);
+          }
+        }
+
+        renderedQuestions.push({
+          html: qSanitized.html,
+          marks: q.marks,
+          solution_html: solutionHtml,
+          sources,
+        });
+      }
+
+      const solutionsIncluded = renderedQuestions.some((q) => Boolean(q.solution_html));
+      const solutionsOnDemand = solutionsIncluded ? false : (solutions_on_demand ?? true);
       const date = localDate(new Date());
-      const html = renderPracticeExam({
+      const page: PracticeExamPage = {
         title,
         subjectCode: subject_code,
         info,
-        language,
+        language: pageLanguage,
         date,
-        questions: questions.map((q) => ({ ...q, sources: [...new Set(q.source_exam_ids)].map((id) => citations.get(id)!) })),
-      });
+        questions: renderedQuestions,
+        solutionsOnDemand,
+      };
+      const html = renderPracticeExam(page);
+
       let path: string;
       try {
-        path = writeNew(directory ?? practiceExams.defaultDir, `practice-exam-${subject_code.replace(/[^\w-]+/g, "_")}-${date}`, html);
+        path = writeNew(targetDir, `practice-exam-${subject_code.replace(/[^\w-]+/g, "_")}-${date}`, html);
       } catch (err) {
         return failure(`Could not save the Practice Exam: ${err instanceof Error ? err.message : String(err)}. Try another directory.`);
       }
+
+      const url = pathToFileURL(path).href;
+      const examHandle = practiceExams.registry?.register({ path, url, page });
       const opened = open === false ? false : await practiceExams.open(path);
-      return structured({ path, url: pathToFileURL(path).href, opened });
+
+      return structured({
+        path,
+        url,
+        opened,
+        ...(examHandle !== undefined ? { exam_handle: examHandle } : {}),
+        solutions_included: solutionsIncluded,
+        ...(warnings.length > 0 ? { warnings } : {}),
+      });
     },
   );
 };

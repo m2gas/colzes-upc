@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 export type OpenFile = (path: string) => Promise<boolean>;
 
 /** A launcher still running after this long counts as having opened the file (some wait for the browser). */
-const SETTLE_MS = 1500;
+const SETTLE_MS = 300;
 
 /**
  * Opens with the system's own launcher, without a shell. Its output is ignored:
