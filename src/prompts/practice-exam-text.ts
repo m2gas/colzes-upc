@@ -1,3 +1,4 @@
+import type { SessionStatus } from "../session/session.js";
 import type { StudentDefault } from "../store/store.js";
 import { applicable, missingNote } from "../student-default.js";
 
@@ -12,18 +13,28 @@ import { applicable, missingNote } from "../student-default.js";
 export const PRACTICE_EXAM_FORMATS = ["html", "pdf", "markdown"] as const;
 export type PracticeExamFormat = (typeof PRACTICE_EXAM_FORMATS)[number];
 
+/** Whether worked solutions are added on demand, included inline, or omitted. */
+export const PRACTICE_EXAM_SOLUTIONS = ["on-demand", "yes", "no"] as const;
+export type PracticeExamSolutions = (typeof PRACTICE_EXAM_SOLUTIONS)[number];
+
 export interface PracticeExamChoices {
   /** Subject as the student wrote it: name, acronym or official code. */
   subject: string;
   topics?: string;
   length?: string;
-  solutions: boolean;
+  /** `"on-demand"` (default), `"yes"`, `"no"`, or legacy boolean (`true` → `"yes"`, `false` → `"no"`). */
+  solutions: PracticeExamSolutions | boolean;
   format: PracticeExamFormat;
   /** How many distinct Practice Exams to build (1 to MAX_PRACTICE_EXAMS). */
   count: number;
   /** The student's stored School and Degree Plan, if any. */
   studentDefault: StudentDefault;
+  /** Current UPCommons session state from `session.status()`, if available. */
+  session?: SessionStatus;
 }
+
+/** Alias for `PracticeExamChoices`. */
+export type PracticeExamInput = PracticeExamChoices;
 
 /** More than this and the source Exams run out of material to vary, and the agent's context fills up. */
 export const MAX_PRACTICE_EXAMS = 5;
@@ -31,21 +42,40 @@ export const MAX_PRACTICE_EXAMS = 5;
 /** File name without extension; numbered when the student asked for several Practice Exams. */
 const fileStem = (count: number) => `practice-exam-<subject code>-<YYYY-MM-DD>${count > 1 ? "-<n>" : ""}`;
 
+function normalizeSolutions(solutions: PracticeExamSolutions | boolean): PracticeExamSolutions {
+  if (solutions === true) return "yes";
+  if (solutions === false) return "no";
+  return solutions;
+}
+
 /** Colzes lays the page out, saves it and opens it (the default): the agent writes only the content. */
-function htmlDelivery(solutions: boolean, count: number): string {
+function htmlDelivery(solutions: PracticeExamSolutions, count: number): string {
+  const solutionBullet =
+    solutions === "on-demand"
+      ? "- Leave `solution` out so the Practice Exam opens right away (Colzes shows a subtle note that solutions are available on demand). Keep the returned `exam_handle`; when I ask for solutions, call add_practice_exam_solutions(exam_handle, ...) with telegraphic worked solutions in Markdown (key equations, substitutions and final answers, verified once) — Colzes updates the page in place and reloading preserves my timer and progress."
+      : solutions === "yes"
+        ? "- Put each question's telegraphic worked solution in its Markdown `solution` field (key equations, substitutions and final answers, verified once): Colzes shows it collapsed so I can try the question before I look."
+        : "- Leave `solution` out and set `solutions_on_demand: false`.";
+
+  const doneHint =
+    solutions === "on-demand"
+      ? `tell me ${count > 1 ? "every file's full path" : "the file's full path"} briefly and let me know I can ask whenever I want the solutions.`
+      : `tell me ${count > 1 ? "every file's full path" : "the file's full path"}, briefly.`;
+
   return `How to deliver it:
 
-- Call save_practice_exam ${count > 1 ? `${count} times, once per Practice Exam` : "once, with the whole Practice Exam"}. It builds the HTML page (formulas, numbering, citations, source list, print styles), saves it without overwriting anything, and opens it in my browser. Pass my current folder as directory if you know its absolute path. Don't write the HTML file yourself, and don't read it back afterwards.
-- Write formulas in LaTeX between \`\\(…\\)\` (inline) and \`\\[…\\]\` (display). Draw a diagram or circuit as a small inline SVG only where the question needs one. Give marks when the source Exams give them.
-${solutions ? "- Put each question's solution in its solution_html: the page shows it collapsed, so I can try the question before I look. Keep solutions to the steps that matter.\n" : "- Leave solution_html out.\n"}- Cite each question's Exams through source_exam_ids (the ids you read with get_exam): the page turns them into links with title, year and upcommons_link, so don't write citations into the questions.
-- When you're done, tell me ${count > 1 ? "every file's full path" : "the file's full path"}, briefly. If opened is false, open ${count > 1 ? "each file" : "the file"} for me with a command if you can run one (\`xdg-open\`, \`open\` or \`start\`); otherwise give me the link.`;
+- Call save_practice_exam ${count > 1 ? `${count} times, once per Practice Exam` : "once, with the whole Practice Exam"}. It builds the HTML page (formulas, numbering, citations, source list, print styles), saves it without overwriting anything, and opens it in my browser. Omit \`directory\` unless you already know my preferred folder — Colzes saves to its default Practice Exams folder automatically. Don't write the HTML file yourself, and don't read it back afterwards.
+- Write each question in concise Markdown in its \`body\` field, with LaTeX math in \`$…$\` (inline) and \`$$…$$\` (display). Draw a minimal inline \`<svg>\` (≤15 primitives) only where the question genuinely needs a diagram or circuit. Give marks when the source Exams give them.
+${solutionBullet}
+- Pass the source Exam IDs once in top-level \`source_exam_ids\` and cite them on each question with 1-based \`source_indices\`: Colzes turns them into links with title, year and upcommons_link, so don't write inline citations or a source list into the questions.
+- When you're done, ${doneHint} If opened is false, open ${count > 1 ? "each file" : "the file"} for me with a command if you can run one (\`xdg-open\`, \`open\` or \`start\`); otherwise give me the link.`;
 }
 
 /** LaTeX compiled to PDF when the student asks for it and a TeX engine is installed; HTML otherwise. */
-function pdfDelivery(solutions: boolean, count: number): string {
+function pdfDelivery(solutions: PracticeExamSolutions, count: number): string {
   return `How to deliver it:
 
-- I asked for a PDF typeset with LaTeX. Write \`${fileStem(count)}.tex\`${count > 1 ? ` (one per Practice Exam, n = 1 to ${count})` : ""} in the current folder (\`article\` class with \`amsmath\`, \`amssymb\`, \`hyperref\`, and \`tikz\` or \`circuitikz\` for diagrams), with ${solutions ? "the solutions starting on a new page after all the questions, then " : ""}the source list on a new page, and every citation a \`\\href\` to its upcommons_link.
+- I asked for a PDF typeset with LaTeX. Write \`${fileStem(count)}.tex\`${count > 1 ? ` (one per Practice Exam, n = 1 to ${count})` : ""} in the current folder (\`article\` class with \`amsmath\`, \`amssymb\`, \`hyperref\`, and \`tikz\` or \`circuitikz\` for diagrams), with ${solutions === "yes" ? "the solutions starting on a new page after all the questions, then " : ""}the source list on a new page, and every citation a \`\\href\` to its upcommons_link.
 - Check for a TeX engine first (\`tectonic\`, \`latexmk\` or \`pdflatex\`, e.g. with \`command -v\`) and compile with the first one you find. Keep each \`.tex\` file next to its PDF, and tell me ${count > 1 ? "every PDF's" : "the PDF's"} full path.
 - If no TeX engine is installed, the compile fails and you can't fix it, or you can't run commands here, don't leave me with nothing: deliver it as HTML instead, as below, and tell me why there's no PDF (and, if a TeX engine was missing, that installing \`tectonic\` would make PDFs work next time).
 
@@ -59,7 +89,7 @@ function markdownDelivery(count: number): string {
 - Write ${count > 1 ? `one Markdown file per Practice Exam, named \`${fileStem(count)}.md\` (n = 1 to ${count}),` : `the Practice Exam as one Markdown file named \`${fileStem(count)}.md\``} in the current folder, with formulas in LaTeX between \`$…$\` and \`$$…$$\`, and every citation a Markdown link to its upcommons_link. Tell me ${count > 1 ? "every file's" : "the file's"} full path. If you can't write files here, give ${count > 1 ? "them" : "it"} to me in your reply.`;
 }
 
-function deliveryText(format: PracticeExamFormat, solutions: boolean, count: number): string {
+function deliveryText(format: PracticeExamFormat, solutions: PracticeExamSolutions, count: number): string {
   if (format === "pdf") return pdfDelivery(solutions, count);
   if (format === "markdown") return markdownDelivery(count);
   return htmlDelivery(solutions, count);
@@ -74,31 +104,79 @@ function resolveText(stored: StudentDefault): string {
     const mine = [school && `School ${school}`, degreePlan && `Degree Plan ${degreePlan}`].filter(Boolean).join(", ");
     return (
       (stored.missing.length ? `${missingNote(stored)} ` : "") +
-      `My default is ${mine}, and find_subjects applies it: don't ask about my School, degree or older plans' codes. ` +
-      "When default.applied is true, use the first result unless another has the same match or it is only a fuzzy guess; when it's false, use an exact code or the only match. Otherwise show me the candidates and ask which one I mean. Don't guess."
+      `My default is ${mine}, and prepare_practice_exam applies it automatically: don't ask about my School, degree or older plans' codes. ` +
+      'If it returns "needs_disambiguation", show me the candidates and ask which one I mean. Don\'t guess.'
     );
   }
   const choose =
-    "If several Subjects match (the same course under different codes in different Degree Plans, or similar names in different Schools), show me the candidates and ask which one I mean, and whether to include older plans' codes too. Don't guess.";
+    'If prepare_practice_exam returns "needs_disambiguation" (several Subjects match across Degree Plans or Schools), show me the candidates and ask which one I mean, and whether to include older plans\' codes too. Don\'t guess.';
   if (stored.state === "cleared") return choose;
   return (
     (stored.missing.length ? `${missingNote(stored)} ` : "") +
-    `${choose} Colzes doesn't know my School and Degree Plan yet: if the Subject has several of either, ask which are mine in that same question. Then call set_default once (subject_code, plus what I told you), together with list_exams; if I'd rather not say, call it with clear: true.`
+    `${choose} Colzes doesn't know my School and Degree Plan yet: if the candidates span several of either, ask which are mine in that same question. Then call set_default once (subject_code, plus what I told you) together with retrying prepare_practice_exam; if I'd rather not say, call it with clear: true.`
   );
 }
 
-export function practiceExamText({ subject, topics, length, solutions, format, count, studentDefault }: PracticeExamChoices): string {
-  const topicsLine = has(topics)
+function solutionsLine(mode: PracticeExamSolutions, format: PracticeExamFormat): string {
+  if (mode === "no") {
+    return "Solutions: do not include solutions. I will ask for them later if I want them.";
+  }
+  if (mode === "on-demand") {
+    if (format === "html") {
+      return (
+        "Solutions: on demand — deliver the Practice Exam with questions first (omit solutions in save_practice_exam) " +
+        "so I can start right away. When I ask for solutions, call add_practice_exam_solutions with the returned " +
+        "exam_handle and telegraphic worked solutions (key equations, substitutions and final answers, verified once)."
+      );
+    }
+    if (format === "pdf") {
+      return (
+        "Solutions: on demand — omit solutions from the file so I can start right away; I will ask for them later " +
+        "if I want them (if falling back to HTML, add them later with add_practice_exam_solutions using the returned exam_handle)."
+      );
+    }
+    return "Solutions: on demand — omit solutions from the file so I can start right away; I will ask for them later if I want them.";
+  }
+  if (format === "html") {
+    return (
+      "Solutions: include a telegraphic worked solution for every question (key equations, substitutions and final answers, verified once). " +
+      "When a source Exam includes solutions (includes_solutions), check yours against it."
+    );
+  }
+  return (
+    "Solutions: include a telegraphic worked solution for every question, in a separate section after all the questions, " +
+    "so I can attempt the Practice Exam first (verify numbers once; when a source Exam includes solutions, check yours against it)."
+  );
+}
+
+function sessionLine(session: SessionStatus | undefined): string | null {
+  if (!session) return null;
+  if (session.logged_in) return "UPCommons session: active.";
+  return (
+    "UPCommons session: not logged in (restricted Exams that aren't cached yet need a session; open-access and cached Exams do not). " +
+    'If prepare_practice_exam returns "needs_login", call the `login` tool directly to open the browser sign-in, ' +
+    "or ask me to run `npx colzes login` in a terminal if a browser isn't available."
+  );
+}
+
+export function practiceExamText({
+  subject,
+  topics,
+  length,
+  solutions,
+  format,
+  count,
+  studentDefault,
+  session,
+}: PracticeExamChoices): string {
+  const mode = normalizeSolutions(solutions);
+  const hasTopics = has(topics);
+  const topicsLine = hasTopics
     ? `Topics to cover: ${topics.trim()}.`
     : "Topics to cover: every topic of the Subject, weighted roughly as its past Exams weight them.";
   const lengthLine = has(length)
     ? `Length: ${length.trim()}.`
     : "Length: about the length of a typical Final of this Subject; judge it from the source Exams.";
-  const solutionsLine = solutions
-    ? "Solutions: include a worked solution for every question, in a separate section after all the questions, " +
-      "so the student can attempt the Practice Exam first. When a source Exam includes solutions " +
-      "(includes_solutions in list_exams), check yours against it."
-    : "Solutions: do not include solutions. The student will ask for them later if they want them.";
 
   const several = count > 1;
   const countLine = several
@@ -109,27 +187,53 @@ export function practiceExamText({ subject, topics, length, solutions, format, c
       "If the source Exams can't support that many without repeating, build as many as they can support and tell me why."
     : "How many: one Practice Exam.";
 
+  const examBudget = several ? "6–8 recent Exams (`max_exams`: 6 to 8)" : "2–3 recent Exams (`max_exams`: 2 to 3, default 3)";
+  const gatherSteps: string[] = [
+    `1. Call prepare_practice_exam once with \`subject\` for ${examBudget}. It resolves the Subject, checks the session, selects recent Exams (Kinds: Final, Partial — often numbered, Resit, and Quiz, including what Subjects call a "Control"), downloads and cleans their text concurrently, and skips cover-only scans. Pass \`kind\` only if I asked for a specific kind${mode === "yes" ? ", and `prefer_solutions: true` if helpful" : ""}. ${resolveText(studentDefault)}`,
+  ];
+  if (hasTopics) {
+    gatherSteps.push(
+      '2. Pass `topics` to prepare_practice_exam as an array of wordings in Catalan, Spanish and English (most UPC Exams are in Catalan or Spanish), e.g. `["cinemàtica", "cinemática", "kinematics"]`. If prepare_practice_exam does not return enough Exams covering those topics, fall back to search_exams (which searches titles and cached text of downloaded Exams) with those wordings and read promising hits with get_exam.',
+    );
+  }
+  const nextStep = gatherSteps.length + 1;
+  gatherSteps.push(
+    `${nextStep}. If prepare_practice_exam returns "needs_login", call the \`login\` tool directly to sign me in via browser (or ask me to run \`npx colzes login\` in a terminal if a browser isn't available), then retry prepare_practice_exam. Only read a linked PDF resource if a question you want to use is unreadable in the extracted text (garbled formulas, diagrams or circuits).`,
+  );
+
+  const composeBullets: string[] = [
+    `- I'm waiting for it, so be quick: go straight from prepare_practice_exam to ${format === "html" ? "save_practice_exam" : "writing the file"} without announcing steps or drafting twice.${mode === "yes" ? " Verify numbers in your solutions once." : ""}`,
+    "- Compose the Practice Exam yourself from what you read. Colzes only finds and serves Exams; it doesn't write questions. Write new questions in the style, level and format of the source Exams (adapt, combine or vary them; don't just copy one Exam whole), and match the language I'm writing to you in unless I ask otherwise.",
+  ];
+  if (format !== "html") {
+    composeBullets.push(
+      "- Cite your sources. After each question, name the Exam(s) it was based on: their title, year and upcommons_link. End with a list of every source Exam you used.",
+    );
+  }
+  composeBullets.push(
+    "- If you couldn't read enough Exams (none cached, restricted without a session, too few on these topics), tell me what you found and what's missing instead of filling gaps with made-up material presented as coming from real Exams.",
+  );
+
+  const headerLines = [
+    `Subject: ${subject.trim()}`,
+    countLine,
+    topicsLine,
+    lengthLine,
+    solutionsLine(mode, format),
+    sessionLine(session),
+  ].filter((line): line is string => line !== null);
+
   return `Build ${several ? `${count} Practice Exams` : "a Practice Exam"} for me from real UPC past Exams, using the Colzes tools.
 
-Subject: ${subject.trim()}
-${countLine}
-${topicsLine}
-${lengthLine}
-${solutionsLine}
+${headerLines.join("\n")}
 
 How to gather source Exams:
 
-1. Resolve the Subject with find_subjects (it matches a name, an acronym or the official code). ${resolveText(studentDefault)}
-2. List its Exams with list_exams, using the Subject's code. Prefer recent years. Kinds are Final, Partial (often numbered), Resit and Quiz (including what Subjects call a "Control"). About half of all Exams (54%; 77% at ETSEIB) have no kind in their title (it names only the term), so Colzes reads their kind from the downloaded text when it can; kind_source says whether a kind came from the title, the text, or neither ("none", kind "unknown"). To classify more of a Subject's Exams you can download it with sync_subject, but it is slow and one Practice Exam rarely needs it. Check kind_counts: when many are still unknown, list without the kind filter and judge each Exam from its original title, year and content instead of trusting the filter.
-3. Find Exams that cover the topics with search_exams. It searches titles plus only the cached text of Exams already downloaded on this machine, so a miss doesn't mean no Exam covers the topic: read promising Exams with get_exam first, or, if I asked for narrow topics and you still find too little, download the whole Subject with sync_subject (it can take minutes), then search again. Skip searching when I asked for the whole Subject. Search in Catalan, Spanish and English (most UPC Exams are in Catalan or Spanish), with several wordings per topic, e.g. "cinemàtica", "cinemática", "kinematics".
-4. Read the chosen Exams with get_exam: ${several ? "about 3 per Practice Exam, 10 at most" : "3 to 5 is enough"}, all requested together in one step rather than one after another. Read the PDF resource it links only when a question you want to use is unreadable without its formulas, diagrams or circuits, since extracted text can garble them. Restricted Exams need a UPCommons session: if get_exam says one is missing or expired, tell me to run \`colzes login\` in a terminal and then carry on. Open-access Exams never need it. You can check whether I'm logged in with status.
+${gatherSteps.join("\n")}
 
 How to compose it:
 
-- I'm waiting for it, so be quick: don't announce each step or draft it twice. Check the numbers in your solutions, but only once.
-- Compose the Practice Exam yourself from what you read. Colzes only finds and serves Exams; it doesn't write questions. Write new questions in the style, level and format of the source Exams (adapt, combine or vary them; don't just copy one Exam whole), and match the language I'm writing to you in unless I ask otherwise.
-- Cite your sources. After each question, name the Exam(s) it was based on: their title, year and upcommons_link (from get_exam). End with a list of every source Exam you used.
-- If you couldn't read enough Exams (none cached, restricted without a session, too few on these topics), tell me what you found and what's missing instead of filling gaps with made-up material presented as coming from real Exams.
+${composeBullets.join("\n")}
 
-${deliveryText(format, solutions, count)}`;
+${deliveryText(format, mode, count)}`;
 }

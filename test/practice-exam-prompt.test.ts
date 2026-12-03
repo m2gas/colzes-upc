@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
+import {
+  practiceExamText as renderPracticeExamText,
+  type PracticeExamInput,
+} from "../src/prompts/practice-exam-text.js";
 import { buildSeedFrom, startColzes, useUpcommonsStub } from "./support/harness.js";
 
-async function colzes() {
+async function colzes(options: { loggedIn?: boolean } = {}) {
   const stub = await useUpcommonsStub();
   const { seedPath } = await buildSeedFrom(stub);
-  return { stub, colzes: await startColzes({ stub, seedPath }) };
+  const sessionToken = options.loggedIn ? stub.issueToken() : undefined;
+  return { stub, colzes: await startColzes({ stub, seedPath, sessionToken }) };
 }
 
-async function practiceExamText(args: Record<string, string>) {
-  const { colzes: c } = await colzes();
+async function promptText(args: Record<string, string>, options: { loggedIn?: boolean } = {}) {
+  const { colzes: c } = await colzes(options);
   const { messages } = await c.client.getPrompt({ name: "practice_exam", arguments: args });
   expect(messages).toHaveLength(1);
   expect(messages[0]!.role).toBe("user");
@@ -33,10 +38,12 @@ describe("practice_exam prompt", () => {
       ["solutions", false],
       ["format", false],
     ]);
+    const solutionsArg = prompt?.arguments?.find((a) => a.name === "solutions");
+    expect(solutionsArg?.description).toMatch(/on-demand/);
   });
 
   it("carries the student's choices into the instructions", async () => {
-    const text = await practiceExamText({
+    const text = await promptText({
       subject: "Física I",
       topics: "cinemàtica, dinàmica del sòlid rígid",
       length: "4 problems, about 2 hours",
@@ -49,80 +56,154 @@ describe("practice_exam prompt", () => {
     expect(text).toMatch(/worked solution/i);
   });
 
-  it("tells the agent which Colzes tools to use, by their real names", async () => {
+  it("steers HTML mode through the 2-turn fast path with Markdown, source_indices and on-demand solutions by default", async () => {
     const { colzes: c } = await colzes();
     const { messages } = await c.client.getPrompt({ name: "practice_exam", arguments: { subject: "240016" } });
     const text = (messages[0]!.content as { text: string }).text;
     const { tools } = await c.client.listTools();
     const offered = new Set(tools.map((t) => t.name));
 
-    // Tools that exist today must be named exactly as the server offers them.
-    for (const name of ["find_subjects", "list_exams", "search_exams", "get_exam", "sync_subject", "status", "save_practice_exam"]) {
-      expect(offered).toContain(name);
-      expect(text).toContain(name);
-    }
-    // search_exams only searches downloaded text; sync_subject downloads a whole Subject first.
-    expect(text).toMatch(/search_exams[^\n]*cached/);
-    expect(text).toMatch(/search_exams[^\n]*sync_subject/);
-    expect(text).toMatch(/kind_counts/);
-    expect(text).toMatch(/unknown/);
-    // Kinds come from the title, then the downloaded text; syncing a Subject classifies more of them.
-    expect(text).toMatch(/kind_source/);
-    expect(text).toMatch(/kind[^\n]*sync_subject/);
-    expect(text).toMatch(/colzes login/);
-  });
-
-  it("asks the agent to search in Catalan, Spanish and English, compose the Practice Exam itself, and cite its Exams", async () => {
-    const text = await practiceExamText({ subject: "Física I" });
-
-    expect(text).toMatch(/Catalan, Spanish and English/);
-    expect(text).toMatch(/compose the Practice Exam yourself/i);
-    expect(text).toMatch(/cite/i);
-    expect(text).toMatch(/upcommons_link/);
-    for (const kind of ["Final", "Partial", "Resit", "Quiz"]) expect(text).toContain(kind);
-  });
-
-  it("leaves out solutions unless the student asks for them, and picks sensible defaults", async () => {
-    const text = await practiceExamText({ subject: "Física I", solutions: "no" });
-
-    expect(text).toMatch(/do not include solutions/i);
-    expect(text).not.toMatch(/worked solution/i);
-    expect(text).toMatch(/every topic/i);
-    expect(text).toMatch(/a typical Final/i);
-  });
-
-  it("has Colzes lay out, save and open the page by default, so the agent writes only the content", async () => {
-    const text = await practiceExamText({ subject: "Física I" });
-
-    expect(text).toMatch(/How to deliver it/);
-    expect(text).toMatch(/Call save_practice_exam once/);
-    expect(text).toMatch(/opens it in my browser/);
+    expect(offered).toContain("save_practice_exam");
+    expect(text).toContain("prepare_practice_exam");
+    expect(text).toContain("save_practice_exam");
+    expect(text).toContain("add_practice_exam_solutions");
+    expect(text).toMatch(/2–3 recent Exams/);
+    expect(text).toMatch(/Markdown/);
+    expect(text).toMatch(/`body`/);
+    expect(text).toMatch(/\$…\$/);
+    expect(text).toMatch(/\$\$…\$\$/);
+    expect(text).toMatch(/top-level `source_exam_ids`/);
+    expect(text).toMatch(/1-based `source_indices`/);
+    expect(text).toMatch(/<svg>` \(≤15 primitives\)/);
+    expect(text).toMatch(/Omit `directory` unless you already know/);
+    expect(text).toMatch(/add_practice_exam_solutions\(exam_handle/);
+    expect(text).toMatch(/telegraphic worked solutions/);
+    expect(text).toMatch(/verified once/);
     expect(text).toMatch(/Don't write the HTML file yourself/);
-    expect(text).toMatch(/source_exam_ids/);
-    expect(text).toMatch(/solution_html/);
+    expect(text).toMatch(/opens it in my browser/);
     expect(text).toMatch(/If opened is false/);
     expect(text).toMatch(/full path/);
+    expect(text).toMatch(/compose the Practice Exam yourself/i);
+    for (const kind of ["Final", "Partial", "Resit", "Quiz"]) expect(text).toContain(kind);
     expect(text).not.toMatch(/katex/i);
     expect(text).not.toMatch(/\.tex\b/);
-    expect(text).not.toMatch(/Markdown/);
+    expect(text).not.toMatch(/\.md\b/);
+    expect(text).not.toMatch(/current folder as directory/i);
   });
 
-  it("keeps the agent quick: few Exams, read together, without downloading the whole Subject", async () => {
-    const text = await practiceExamText({ subject: "Física I" });
-    expect(text).toMatch(/3 to 5 is enough, all requested together in one step/);
-    expect(text).toMatch(/one Practice Exam rarely needs it/);
-    expect(await practiceExamText({ subject: "Física I", count: "3" })).toMatch(/about 3 per Practice Exam, 10 at most/);
+  it("supports all three solution modes: on-demand (default), yes (inline), and no", async () => {
+    const defaultText = await promptText({ subject: "Física I" });
+    expect(await promptText({ subject: "Física I", solutions: "" })).toBe(defaultText);
+    expect(await promptText({ subject: "Física I", solutions: "on-demand" })).toBe(defaultText);
+    expect(await promptText({ subject: "Física I", solutions: "later" })).toBe(defaultText);
+    expect(defaultText).toMatch(/Solutions: on demand/);
+    expect(defaultText).toMatch(/Leave `solution` out so the Practice Exam opens right away/);
+    expect(defaultText).toContain("add_practice_exam_solutions");
+    expect(defaultText).not.toContain("solutions_on_demand: false");
+    expect(defaultText).not.toMatch(/separate section after all the questions/i);
+
+    const yesText = await promptText({ subject: "Física I", solutions: "yes" });
+    for (const word of ["YES", "sí", "si", "true", "inline"]) {
+      expect(await promptText({ subject: "Física I", solutions: word })).toBe(yesText);
+    }
+    expect(yesText).toMatch(/telegraphic worked solution for every question/i);
+    expect(yesText).toMatch(/Markdown `solution` field/);
+    expect(yesText).toMatch(/shows it collapsed/);
+    expect(yesText).not.toContain("add_practice_exam_solutions");
+    expect(yesText).not.toMatch(/separate section after all the questions/i);
+
+    const noText = await promptText({ subject: "Física I", solutions: "no" });
+    for (const word of ["NO", "sense", "sin", "false", "0"]) {
+      expect(await promptText({ subject: "Física I", solutions: word })).toBe(noText);
+    }
+    expect(noText).toMatch(/do not include solutions/i);
+    expect(noText).toContain("solutions_on_demand: false");
+    expect(noText).not.toMatch(/worked solution/i);
+    expect(noText).not.toContain("add_practice_exam_solutions");
+    expect(noText).not.toMatch(/shows it collapsed/);
+    expect(noText).toMatch(/every topic/i);
+    expect(noText).toMatch(/a typical Final/i);
   });
 
-  it("leaves solutions out of the page when the student wants none", async () => {
-    const text = await practiceExamText({ subject: "Física I", solutions: "no" });
-    expect(text).toMatch(/Leave solution_html out/);
-    expect(text).not.toMatch(/shows it collapsed/);
+  it("keeps boolean solutions backwards-compatible on PracticeExamInput", () => {
+    const base: Omit<PracticeExamInput, "solutions"> = {
+      subject: "Física I",
+      format: "html",
+      count: 1,
+      studentDefault: { state: "unset", school: null, degree_plan: null, missing: [] },
+    };
+    expect(renderPracticeExamText({ ...base, solutions: true })).toBe(
+      renderPracticeExamText({ ...base, solutions: "yes" }),
+    );
+    expect(renderPracticeExamText({ ...base, solutions: false })).toBe(
+      renderPracticeExamText({ ...base, solutions: "no" }),
+    );
+    expect(renderPracticeExamText({ ...base, solutions: "on-demand" })).not.toContain("UPCommons session:");
+  });
+
+  it("injects session status so logged-out prompts guide calling login or running npx colzes login", async () => {
+    const loggedOut = await promptText({ subject: "Física I" }, { loggedIn: false });
+    expect(loggedOut).toMatch(/UPCommons session: not logged in/);
+    expect(loggedOut).toMatch(/call the `login` tool directly/);
+    expect(loggedOut).toMatch(/npx colzes login/);
+
+    const loggedIn = await promptText({ subject: "Física I" }, { loggedIn: true });
+    expect(loggedIn).toMatch(/UPCommons session: active\./);
+    expect(loggedIn).not.toMatch(/UPCommons session: not logged in/);
+  });
+
+  it("omits topic-search instructions when topics is unset, and includes Catalan/Spanish/English search when set", async () => {
+    const wholeSubject = await promptText({ subject: "Física I" });
+    expect(wholeSubject).not.toContain("search_exams");
+    expect(wholeSubject).not.toMatch(/Catalan, Spanish and English/);
+
+    const narrow = await promptText({ subject: "Física I", topics: "cinemàtica" });
+    expect(narrow).toContain("search_exams");
+    expect(narrow).toContain("get_exam");
+    expect(narrow).toMatch(/Catalan, Spanish and English/);
+    expect(narrow).toMatch(/Pass `topics` to prepare_practice_exam/);
+  });
+
+  it("removes status and sync_subject temptations across all modes", async () => {
+    const cases: Record<string, string>[] = [
+      { subject: "Física I" },
+      { subject: "Física I", topics: "cinemàtica", solutions: "yes" },
+      { subject: "Física I", format: "pdf", solutions: "yes" },
+      { subject: "Física I", format: "markdown", solutions: "no" },
+    ];
+    for (const args of cases) {
+      const text = await promptText(args);
+      expect(text).not.toContain("sync_subject");
+      expect(text).not.toMatch(/\bstatus\b/);
+    }
+  });
+
+  it("emits separate-solutions section and inline citations only for pdf and markdown, never for html", async () => {
+    const htmlYes = await promptText({ subject: "Física I", solutions: "yes", format: "html" });
+    expect(htmlYes).not.toMatch(/separate section after all the questions/i);
+    expect(htmlYes).not.toMatch(/After each question, name the Exam/i);
+    expect(htmlYes).toMatch(/don't write inline citations or a source list into the questions/i);
+
+    const pdfYes = await promptText({ subject: "Física I", solutions: "yes", format: "pdf" });
+    expect(pdfYes).toMatch(/separate section after all the questions/i);
+    expect(pdfYes).toMatch(/After each question, name the Exam/i);
+    expect(pdfYes).toMatch(/solutions starting on a new page/);
+
+    const pdfOnDemand = await promptText({ subject: "Física I", format: "pdf" });
+    expect(pdfOnDemand).not.toMatch(/separate section after all the questions/i);
+    expect(pdfOnDemand).not.toMatch(/solutions starting on a new page/);
+    expect(pdfOnDemand).toMatch(/After each question, name the Exam/i);
+
+    const mdYes = await promptText({ subject: "Física I", solutions: "yes", format: "markdown" });
+    expect(mdYes).toMatch(/separate section after all the questions/i);
+    expect(mdYes).toMatch(/After each question, name the Exam/i);
+    expect(mdYes).not.toContain("save_practice_exam");
+    expect(mdYes).not.toContain("add_practice_exam_solutions");
   });
 
   it("typesets a PDF with LaTeX on request, falling back to HTML without a TeX engine", async () => {
     for (const format of ["pdf", "PDF", "latex"]) {
-      const text = await practiceExamText({ subject: "Física I", format });
+      const text = await promptText({ subject: "Física I", format });
       expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.tex/);
       expect(text).toMatch(/tectonic/);
       expect(text).toMatch(/pdflatex/);
@@ -134,52 +215,54 @@ describe("practice_exam prompt", () => {
   });
 
   it("writes Markdown only when the student asks for it", async () => {
-    const text = await practiceExamText({ subject: "Física I", format: "md" });
+    const text = await promptText({ subject: "Física I", format: "md" });
     expect(text).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>\.md/);
     expect(text).not.toMatch(/save_practice_exam/);
-    expect(await practiceExamText({ subject: "Física I", format: "markdown" })).toBe(text);
+    expect(text).not.toMatch(/add_practice_exam_solutions/);
+    expect(await promptText({ subject: "Física I", format: "markdown" })).toBe(text);
   });
 
   it("falls back to HTML for a format it doesn't know", async () => {
-    const unknown = await practiceExamText({ subject: "Física I", format: "docx" });
-    expect(unknown).toBe(await practiceExamText({ subject: "Física I" }));
-    expect(await practiceExamText({ subject: "Física I", format: "web" })).toBe(unknown);
+    const unknown = await promptText({ subject: "Física I", format: "docx" });
+    expect(unknown).toBe(await promptText({ subject: "Física I" }));
+    expect(await promptText({ subject: "Física I", format: "web" })).toBe(unknown);
   });
 
   it("builds one Practice Exam by default, in one file", async () => {
-    const text = await practiceExamText({ subject: "Física I" });
+    const text = await promptText({ subject: "Física I" });
     expect(text).toMatch(/^Build a Practice Exam for me/);
     expect(text).toMatch(/How many: one Practice Exam\./);
     expect(text).toMatch(/Call save_practice_exam once/);
     expect(text).not.toContain("-<n>");
   });
 
-  it("builds several distinct Practice Exams on request, one numbered file each, without repeating questions", async () => {
-    const text = await practiceExamText({ subject: "Física I", count: "3" });
+  it("builds several distinct Practice Exams on request, reading 6–8 recent Exams and writing one numbered file each", async () => {
+    const text = await promptText({ subject: "Física I", count: "3" });
     expect(text).toMatch(/^Build 3 Practice Exams for me/);
     expect(text).toMatch(/3 distinct Practice Exams/);
+    expect(text).toMatch(/6–8 recent Exams/);
     expect(text).toMatch(/Don't reuse a question across them/);
     expect(text).toMatch(/difficulty[^\n]*comparable/);
     expect(text).toMatch(/can't support that many[^\n]*tell me why/);
     expect(text).toMatch(/Call save_practice_exam 3 times, once per Practice Exam/);
     expect(text).toMatch(/every file's full path/);
 
-    const pdf = await practiceExamText({ subject: "Física I", count: "2", format: "pdf" });
+    const pdf = await promptText({ subject: "Física I", count: "2", format: "pdf" });
     expect(pdf).toMatch(/practice-exam-<subject code>-<YYYY-MM-DD>-<n>\.tex` \(one per Practice Exam, n = 1 to 2\)/);
-    const md = await practiceExamText({ subject: "Física I", count: "2", format: "md" });
+    const md = await promptText({ subject: "Física I", count: "2", format: "md" });
     expect(md).toMatch(/one Markdown file per Practice Exam, named `practice-exam-<subject code>-<YYYY-MM-DD>-<n>\.md`/);
   });
 
   it("reads the count leniently and caps it", async () => {
-    const three = await practiceExamText({ subject: "Física I", count: "3" });
+    const three = await promptText({ subject: "Física I", count: "3" });
     for (const count of ["three", "tres", "3 exams", " 3 "]) {
-      expect(await practiceExamText({ subject: "Física I", count })).toBe(three);
+      expect(await promptText({ subject: "Física I", count })).toBe(three);
     }
-    const one = await practiceExamText({ subject: "Física I" });
+    const one = await promptText({ subject: "Física I" });
     for (const count of ["", "0", "-2", "a few"]) {
-      expect(await practiceExamText({ subject: "Física I", count })).toBe(one);
+      expect(await promptText({ subject: "Física I", count })).toBe(one);
     }
-    expect(await practiceExamText({ subject: "Física I", count: "50" })).toMatch(/^Build 5 Practice Exams/);
+    expect(await promptText({ subject: "Física I", count: "50" })).toMatch(/^Build 5 Practice Exams/);
   });
 
   it("makes no UPCommons requests", async () => {
