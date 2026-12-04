@@ -104,7 +104,9 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
               solution: z
                 .string()
                 .optional()
-                .describe("Worked solution in Markdown; shown collapsed. Omit for faster on-demand delivery."),
+                .describe(
+                  "Worked solution in Markdown; shown collapsed. Omit here so the page opens fast, then immediately send solutions via `add_practice_exam_solutions`.",
+                ),
               solution_html: z.string().optional().describe("Worked solution as an HTML fragment; shown collapsed."),
               source_indices: z
                 .array(z.number().int().min(1))
@@ -120,7 +122,9 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
         solutions_on_demand: z
           .boolean()
           .optional()
-          .describe("Show the subtle on-demand solutions note when no solutions are included. Default true when no question has a solution."),
+          .describe(
+            "Enable live Solution panels when no solutions are included yet. Default true when no question has a solution; set false only if the student explicitly asked for no solutions.",
+          ),
         directory: z
           .string()
           .optional()
@@ -134,8 +138,12 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
         exam_handle: z
           .string()
           .optional()
-          .describe("Opaque session handle for adding on-demand solutions later with `add_practice_exam_solutions`."),
+          .describe("Opaque session handle to pass immediately to `add_practice_exam_solutions` in this same turn."),
         solutions_included: z.boolean().describe("Whether any question includes a worked solution."),
+        next_step: z
+          .string()
+          .optional()
+          .describe("Immediate follow-up action required when live Solution panels are waiting in the open browser page."),
         warnings: z.array(z.string()).optional().describe("Non-fatal sanitization warnings, if any."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -291,6 +299,12 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
       const url = pathToFileURL(path).href;
       const examHandle = practiceExams.registry?.register({ path, url, page }, preHandle);
       const opened = open === false ? false : await practiceExams.open(path);
+      const nextStep =
+        solutionsOnDemand && liveSolutions && examHandle !== undefined
+          ? `REQUIRED NOW (same turn): The open Practice Exam page is showing live "Preparing solutions…" panels waiting for you. ` +
+            `Call add_practice_exam_solutions(exam_handle: "${examHandle}", solutions: [...]) right now with concise telegraphic ` +
+            `worked solutions for all ${renderedQuestions.length} questions before replying to the student.`
+          : undefined;
 
       return structured({
         path,
@@ -298,6 +312,7 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
         opened,
         ...(examHandle !== undefined ? { exam_handle: examHandle } : {}),
         solutions_included: solutionsIncluded,
+        ...(nextStep !== undefined ? { next_step: nextStep } : {}),
         ...(warnings.length > 0 ? { warnings } : {}),
       });
     },

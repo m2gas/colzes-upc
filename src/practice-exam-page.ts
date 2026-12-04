@@ -43,6 +43,7 @@ interface Labels {
   solutions: string;
   solutionsOnDemand: string;
   solutionLoading: string;
+  solutionStillWaiting: string;
   solutionOffline: string;
   based: string;
   sources: string;
@@ -63,6 +64,7 @@ const LABELS: Record<PageLanguage, Labels> = {
     question: "Pregunta", solution: "Solució", solutions: "Solucions",
     solutionsOnDemand: "Solucions disponibles sota demanda: demana-les al xat quan vulguis i recarrega aquesta pàgina (el temporitzador i el progrés es conserven).",
     solutionLoading: "Preparant les solucions…",
+    solutionStillWaiting: "Encara no han arribat. Si el xat ja ha acabat, demana-hi les solucions i apareixeran aquí automàticament.",
     solutionOffline: "Les solucions encara no han arribat. Demana-les al xat i recarrega aquesta pàgina.",
     based: "Basada en", sources: "Exàmens consultats",
     note: "Examen de pràctica escrit per una IA a partir d'exàmens reals. No és un examen oficial de la UPC.",
@@ -73,6 +75,7 @@ const LABELS: Record<PageLanguage, Labels> = {
     question: "Pregunta", solution: "Solución", solutions: "Soluciones",
     solutionsOnDemand: "Soluciones disponibles bajo demanda: pídelas en el chat cuando quieras y recarga esta página (el temporizador y el progreso se conservan).",
     solutionLoading: "Preparando las soluciones…",
+    solutionStillWaiting: "Todavía no han llegado. Si el chat ya ha terminado, pídelas ahí y aparecerán aquí automáticamente.",
     solutionOffline: "Las soluciones todavía no han llegado. Pídelas en el chat y recarga esta página.",
     based: "Basada en", sources: "Exámenes consultados",
     note: "Examen de práctica escrito por una IA a partir de exámenes reales. No es un examen oficial de la UPC.",
@@ -83,6 +86,7 @@ const LABELS: Record<PageLanguage, Labels> = {
     question: "Question", solution: "Solution", solutions: "Solutions",
     solutionsOnDemand: "Solutions are available on demand: ask for them in chat whenever you're ready, then reload this page (your timer and progress are preserved).",
     solutionLoading: "Preparing solutions…",
+    solutionStillWaiting: "Still waiting for solutions. If the chat turn already finished, ask for them there and they'll appear here automatically.",
     solutionOffline: "Solutions haven't arrived yet. Ask for them in chat and reload this page.",
     based: "Based on", sources: "Source Exams",
     note: "Practice Exam written by an AI from real past Exams. Not an official UPC Exam.",
@@ -239,9 +243,10 @@ if(pending.size){
 const od=document.querySelector(".cz-ondemand");if(od)od.hidden=true;
 const katexOpts={throwOnError:false,delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}]};
 const ensureSection=()=>{if(solutions)return;solutions=document.createElement("section");solutions.className="cz-solutions";solutions.hidden=true;const h=document.createElement("h2");h.textContent=live.solutions;solutions.append(h);const src=document.querySelector(".cz-sources");if(src)src.before(solutions)};
-let es=null,finished=false,fails=0;
-const closeEs=()=>{if(es){es.close();es=null}};
-const markOffline=()=>{pending.forEach(d=>{const st=d.querySelector(".cz-sol-status");if(st)st.textContent=live.offline})};
+let es=null,finished=false,fails=0,waitTimer=0;
+const closeEs=()=>{if(waitTimer){clearTimeout(waitTimer);waitTimer=0}if(es){es.close();es=null}};
+const setStatus=(msg)=>pending.forEach(d=>{const st=d.querySelector(".cz-sol-status");if(st)st.textContent=msg});
+const markOffline=()=>setStatus(live.offline);
 const apply=(payload)=>{if(!payload||typeof payload.solutions!=="object")return;let added=false;
 Object.entries(payload.solutions).forEach(([k,html])=>{const n=Number(k),d=pending.get(n);if(!d||typeof html!=="string"||!html)return;
 const b=d.querySelector(".cz-body");b.innerHTML=html;d.classList.remove("cz-sol-live");upper(b);if(window.renderMathInElement)window.renderMathInElement(b,katexOpts);pending.delete(n);added=true});
@@ -250,6 +255,7 @@ if(payload.done||pending.size===0){finished=true;closeEs()}};
 const base=live.origin+"/exams/"+encodeURIComponent(live.handle);const qs="?token="+encodeURIComponent(live.token);
 const pull=()=>{if(finished||pending.size===0)return;fetch(base+"/solutions"+qs).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(apply).catch(()=>{if(!es)markOffline()})};
 pending.forEach((d,n)=>d.addEventListener("toggle",()=>{if(d.open&&pending.has(n))pull()}));
+if(live.waiting)waitTimer=setTimeout(()=>{if(!finished&&pending.size&&es)setStatus(live.waiting)},90000);
 if(typeof EventSource==="function"){es=new EventSource(base+"/events"+qs);es.addEventListener("solutions",e=>{fails=0;try{apply(JSON.parse(e.data))}catch{}});es.onerror=()=>{fails++;if(finished||pending.size===0){closeEs();return}if(fails>=2){closeEs();pull()}}}else pull();
 addEventListener("pagehide",closeEs);
 }}}
@@ -297,6 +303,7 @@ export function renderPracticeExam(page: PracticeExamPage): string {
             solution: t.solution,
             solutions: t.solutions,
             loading: t.solutionLoading,
+            waiting: t.solutionStillWaiting,
             offline: t.solutionOffline,
           }),
         )}"`

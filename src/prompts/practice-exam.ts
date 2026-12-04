@@ -58,7 +58,7 @@ export const registerPracticeExam: RegisterPrompt = (server, { store, session })
           .string()
           .optional()
           .describe(
-            'Worked solutions: "on-demand" (default: questions first, solutions added when asked), "yes" (inline), or "no".',
+            'Worked solutions: "on-demand" (default: questions open first, then solutions stream live into the page), "yes" (inline), or "no".',
           ),
         format: z
           .string()
