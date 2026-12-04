@@ -227,6 +227,7 @@ describe("live HTML solutions end-to-end via MCP", () => {
       questions: [{ body: "Q1", solution: "A1", source_exam_ids: [OPEN_WITH_TEXT] }],
     });
     const inlineHtml = readFileSync(inlineRes.path, "utf8");
+    expect(inlineRes.next_step).toBeUndefined();
     expect(extractLiveData(inlineHtml)).toBeUndefined();
     expect(inlineHtml).not.toContain("connect-src");
 
@@ -238,6 +239,7 @@ describe("live HTML solutions end-to-end via MCP", () => {
       questions: [{ body: "Q1", source_exam_ids: [OPEN_WITH_TEXT] }],
     });
     const noSolHtml = readFileSync(noSolRes.path, "utf8");
+    expect(noSolRes.next_step).toBeUndefined();
     expect(extractLiveData(noSolHtml)).toBeUndefined();
     expect(noSolHtml).not.toContain("connect-src");
 
@@ -252,6 +254,8 @@ describe("live HTML solutions end-to-end via MCP", () => {
         { body: "Pregunta 2: calcula $a$.", source_indices: [1] },
       ],
     });
+    expect(saved.next_step).toContain("add_practice_exam_solutions");
+    expect(saved.next_step).toContain(saved.exam_handle);
     const initialHtml = readFileSync(saved.path, "utf8");
     const liveData = extractLiveData(initialHtml);
     expect(liveData).toBeDefined();
