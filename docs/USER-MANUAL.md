@@ -76,7 +76,7 @@ claude mcp list                    # colzes-dev: node …/dist/cli.js - ✓ Conn
 
 Add `-s user` to have it in every project. Start a new `claude` session after any change: the server starts with the session. In the session, `/mcp` shows `colzes-dev` with its 12 tools and the `practice_exam` prompt. Tools show up to the agent as `mcp__colzes-dev__<tool>`.
 
-If you already have a `colzes` server registered (for example the `npx -y colzes` one from the README), remove it or disable it while testing, so the agent doesn't mix them up.
+If you already have a `colzes` server registered (for example the `npx -y @m2gas/colzes` one from the README), remove it or disable it while testing, so the agent doesn't mix them up.
 
 ### 1.5 Register the server in Claude Desktop
 
@@ -280,7 +280,7 @@ If you get `Could not download Exam "…" from UPCommons: UPCommons answered <st
 
 ### F8. `colzes login` (CLI)
 
-**For:** reading restricted Exams as yourself. A browser window opens at UPCommons. You sign in through UPC's own page (`login.upc.edu`, with two-factor), and Colzes keeps only the 30-minute UPCommons session token. Colzes never sees your password (ADR 0001). Students can also trigger this browser login directly from chat through the MCP `login` tool (see [F20](#f20-the-login-mcp-tool)); F8 exercises the terminal command (`npx colzes login`, or `node dist/cli.js login` in a checkout) and browser options.
+**For:** reading restricted Exams as yourself. A browser window opens at UPCommons. You sign in through UPC's own page (`login.upc.edu`, with two-factor), and Colzes keeps only the 30-minute UPCommons session token. Colzes never sees your password (ADR 0001). Students can also trigger this browser login directly from chat through the MCP `login` tool (see [F20](#f20-the-login-mcp-tool)); F8 exercises the terminal command (`npx @m2gas/colzes login`, or `node dist/cli.js login` in a checkout) and browser options.
 
 **Browser detection.** With no `COLZES_BROWSER`, Colzes uses your default browser if it's Chrome, Brave or Firefox, else tries Chrome → Brave → Firefox → Edge → Chromium. Your default is Brave, so a plain `node dist/cli.js login` opens Brave.
 
@@ -432,11 +432,11 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 - answers in the language you wrote in;
 - if it couldn't read enough (not logged in, nothing cached), says what's missing instead of inventing material presented as coming from real Exams.
 
-Try it once **logged out** too. `prepare_practice_exam` returns `status: "needs_login"` with no HTTP requests; the agent should call the `login` tool directly to open the browser sign-in (or ask you to run `npx colzes login` in a terminal if no browser is available) instead of making up "real" questions.
+Try it once **logged out** too. `prepare_practice_exam` returns `status: "needs_login"` with no HTTP requests; the agent should call the `login` tool directly to open the browser sign-in (or ask you to run `npx @m2gas/colzes login` in a terminal if no browser is available) instead of making up "real" questions.
 
 - [ ] F12a: prompt found and filled in Claude Code (and/or Desktop).
 - [ ] F12b: the Practice Exam cites title, year and link per question, plus a source list.
-- [ ] F12c: logged out, the agent calls `login` (or asks for `npx colzes login`) instead of inventing material.
+- [ ] F12c: logged out, the agent calls `login` (or asks for `npx @m2gas/colzes login`) instead of inventing material.
 - [ ] F12d: the default gives one `.html` file that opens in your browser right away, with typeset formulas (root signs included), one question at a time, a working timer, folded Solution panels populated live by `add_practice_exam_solutions` (and preserved on reload), a light/dark button that survives a reload, and a clean Print → Save as PDF.
 - [ ] F12g: note the time from sending the prompt to the page opening (before this change: 3.5 to 5 minutes).
 - [ ] F12e: with `format` `pdf`, the agent checks for `tectonic`, `latexmk` or `pdflatex`. If it finds one, you get a `.pdf` next to its `.tex`. If not (`command -v tectonic pdflatex latexmk` prints nothing), you get the HTML file and the agent says why. Note which happened.
@@ -662,7 +662,7 @@ Terminal form: `cz --method tools/call --tool-name set_default --tool-arg 'subje
 
 ### F20. The `login` MCP tool
 
-**For:** signing in to UPCommons directly from chat, without switching to a terminal to run `npx colzes login`. It opens the exact same throwaway browser window (respecting `COLZES_BROWSER`, storing only the UPCommons session token in `session.json` with mode 600, deleting the temporary profile, and never seeing your password — ADR 0001).
+**For:** signing in to UPCommons directly from chat, without switching to a terminal to run `npx @m2gas/colzes login`. It opens the exact same throwaway browser window (respecting `COLZES_BROWSER`, storing only the UPCommons session token in `session.json` with mode 600, deleting the temporary profile, and never seeing your password — ADR 0001).
 
 **Steps:**
 
@@ -676,7 +676,7 @@ Terminal form: `cz --method tools/call --tool-name set_default --tool-arg 'subje
 
 1. The browser window opens, closes automatically after sign-in, and `login` returns `{ "logged_in": true, "already_logged_in": false, "expires_at": "<about 30 minutes ahead>", "message": "…" }`. The running server refreshes its session immediately (no restart needed), so `status` shows `logged_in: true` and restricted Exams work right away.
 2. When already logged in, `login {}` returns immediately with **no** browser window: `{ "logged_in": true, "already_logged_in": true, "expires_at": "…", "message": "Already logged in to UPCommons (session expires at …)." }`. Passing `force: true` opens the browser even with an active session.
-3. If the window is closed before sign-in finishes or no browser is available, `login` returns `logged_in: false` with a `message` that falls back to asking the student to run `npx colzes login` in a terminal.
+3. If the window is closed before sign-in finishes or no browser is available, `login` returns `logged_in: false` with a `message` that falls back to asking the student to run `npx @m2gas/colzes login` in a terminal.
 
 Terminal form: `cz --method tools/call --tool-name login` (add `--tool-arg force=true` to force).
 

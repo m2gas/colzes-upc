@@ -147,7 +147,7 @@ describe("login MCP tool", () => {
     }
   });
 
-  it("returns logged_in: false with npx colzes login fallback when runner is unavailable or throws", async () => {
+  it("returns logged_in: false with npx @m2gas/colzes login fallback when runner is unavailable or throws", async () => {
     const noRunner = await startLoginTool();
     try {
       const res = await noRunner.callLogin();
@@ -155,7 +155,7 @@ describe("login MCP tool", () => {
         logged_in: false,
         already_logged_in: false,
         expires_at: null,
-        message: expect.stringMatching(/npx colzes login/),
+        message: expect.stringMatching(/npx @m2gas\/colzes login/),
       });
     } finally {
       await noRunner.close();
@@ -172,7 +172,7 @@ describe("login MCP tool", () => {
         logged_in: false,
         already_logged_in: false,
         expires_at: null,
-        message: expect.stringMatching(/Could not find a browser.*npx colzes login/),
+        message: expect.stringMatching(/Could not find a browser.*npx @m2gas\/colzes login/),
       });
     } finally {
       await throwing.close();
@@ -231,7 +231,7 @@ describe("login MCP tool", () => {
 });
 
 describe("runInteractiveLogin", () => {
-  it("returns a headless fallback with npx colzes login on Linux without DISPLAY/WAYLAND_DISPLAY", async () => {
+  it("returns a headless fallback with npx @m2gas/colzes login on Linux without DISPLAY/WAYLAND_DISPLAY", async () => {
     const dataDir = useTempDir("colzes-headless-");
     const result = await runInteractiveLogin(dataDir, {
       platform: "linux",
@@ -240,7 +240,7 @@ describe("runInteractiveLogin", () => {
     expect(result).toMatchObject({
       logged_in: false,
       expires_at: null,
-      message: expect.stringMatching(/headless.*npx colzes login/i),
+      message: expect.stringMatching(/headless.*npx @m2gas\/colzes login/i),
     });
   });
 
@@ -253,11 +253,11 @@ describe("runInteractiveLogin", () => {
     expect(result).toMatchObject({
       logged_in: false,
       expires_at: null,
-      message: expect.stringMatching(/npx colzes login/),
+      message: expect.stringMatching(/npx @m2gas\/colzes login/),
     });
   });
 
-  it("returns structured failure with npx colzes login when the browser window is closed", async () => {
+  it("returns structured failure with npx @m2gas/colzes login when the browser window is closed", async () => {
     const stub = await useUpcommonsStub();
     const dataDir = useTempDir("colzes-closed-");
     const browser = fakeLoginBrowser([{ cookies: [], storage: [] }, null]);
@@ -271,7 +271,7 @@ describe("runInteractiveLogin", () => {
     expect(result).toMatchObject({
       logged_in: false,
       expires_at: null,
-      message: expect.stringMatching(/closed before the login finished.*npx colzes login/),
+      message: expect.stringMatching(/closed before the login finished.*npx @m2gas\/colzes login/),
     });
     expect(browser.closed).toBe(true);
   });
@@ -299,7 +299,7 @@ describe("login polling interval and CLI wording", () => {
     expect(elapsed).toBeLessThan(800);
   });
 
-  it("uses `npx colzes login` wording in login errors while keeping `colzes login`", async () => {
+  it("uses `npx @m2gas/colzes login` wording in login errors while keeping `colzes login`", async () => {
     const stub = await useUpcommonsStub();
     const dataDir = useTempDir("colzes-wording-");
     const upcommons = createHttpUpcommonsClient({ ...FAST_CLIENT, baseUrl: stub.apiUrl });
@@ -312,7 +312,7 @@ describe("login polling interval and CLI wording", () => {
         loginUrl: loginPageFor(stub.apiUrl),
         pollMs: 5,
       }),
-    ).rejects.toThrow(/npx colzes login/);
+    ).rejects.toThrow(/npx @m2gas\/colzes login/);
 
     await expect(
       login({
@@ -323,7 +323,7 @@ describe("login polling interval and CLI wording", () => {
         pollMs: 5,
         timeoutMs: 30,
       }),
-    ).rejects.toThrow(/npx colzes login/);
+    ).rejects.toThrow(/npx @m2gas\/colzes login/);
   });
 });
 
@@ -348,15 +348,15 @@ describe("Session runway, guidance, fs.watch and onLogin", () => {
     }
   });
 
-  it("recommends the `login` tool and `npx colzes login` (keeping `colzes login` substring)", () => {
+  it("recommends the `login` tool and `npx @m2gas/colzes login` (keeping `colzes login` substring)", () => {
     const dataDir = useTempDir("colzes-guidance-");
     const session = Session.open(dataDir);
     try {
       const msg = session.status().message ?? "";
       expect(msg).toMatch(/`login` tool/);
-      expect(msg).toMatch(/npx colzes login/);
+      expect(msg).toMatch(/npx @m2gas\/colzes login/);
       expect(msg).toMatch(/colzes login/);
-      expect(session.loginInstruction()).toMatch(/`login` tool.*npx colzes login/);
+      expect(session.loginInstruction()).toMatch(/`login` tool.*npx @m2gas\/colzes login/);
     } finally {
       session.stop();
     }

@@ -23,29 +23,29 @@ Upgrading from the first, ETSEIB-only release? The first start after the update 
 
 - **Node.js 22.13 or newer** (`node --version`). Colzes uses Node's built-in SQLite.
 - A **UPC account**, to read Exams. Almost every Exam (40,642 of 40,904) is restricted to the UPC community. Searching and listing work without one.
-- **Google Chrome, Brave or Firefox**, for the `npx colzes login` window.
+- **Google Chrome, Brave or Firefox**, for the `npx @m2gas/colzes login` window.
 
 ## Install
 
 You don't need to install anything by hand. Your MCP client starts Colzes with `npx`, which downloads it on first use:
 
 ```sh
-npx -y colzes
+npx -y @m2gas/colzes
 ```
 
-On its own, that command just waits for an MCP client on stdin and stdout, so you'll normally put it in your client's configuration (below) instead of running it. Run `npx colzes --version` to check the installed version.
+On its own, that command just waits for an MCP client on stdin and stdout, so you'll normally put it in your client's configuration (below) instead of running it. Run `npx @m2gas/colzes --version` to check the installed version.
 
 On first start, Colzes loads the bundled Exam index (a few seconds), so it works right away with no long sync. On each later start, it fetches only the Exams added to UPCommons since then.
 
 > [!TIP]
-> If an MCP client times out on first start while `npx` downloads the package on a slow connection, install Colzes globally once (`npm install -g colzes`) and use `"command": "colzes"` (with no `args`) in your client config to avoid the download delay.
+> If an MCP client times out on first start while `npx` downloads the package on a slow connection, install Colzes globally once (`npm install -g @m2gas/colzes`) and use `"command": "colzes"` (with no `args`) in your client config to avoid the download delay.
 
 ## Connect your agent
 
 ### Claude Code
 
 ```sh
-claude mcp add colzes -- npx -y colzes
+claude mcp add colzes -- npx -y @m2gas/colzes
 ```
 
 Add `--scope user` to have it in every project.
@@ -59,13 +59,13 @@ Open *Settings → Developer → Edit Config* and add Colzes to `claude_desktop_
   "mcpServers": {
     "colzes": {
       "command": "npx",
-      "args": ["-y", "colzes"]
+      "args": ["-y", "@m2gas/colzes"]
     }
   }
 }
 ```
 
-Restart Claude Desktop. If it can't find `npx` on Windows, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "colzes"]`.
+Restart Claude Desktop. If it can't find `npx` on Windows, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "@m2gas/colzes"]`.
 
 ### Cursor
 
@@ -76,7 +76,7 @@ Add the same block to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` 
   "mcpServers": {
     "colzes": {
       "command": "npx",
-      "args": ["-y", "colzes"]
+      "args": ["-y", "@m2gas/colzes"]
     }
   }
 }
@@ -84,30 +84,30 @@ Add the same block to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` 
 
 ### Other MCP clients
 
-Any client that can start a local stdio server works: the command is `npx`, and the arguments are `-y colzes`.
+Any client that can start a local stdio server works: the command is `npx`, and the arguments are `-y @m2gas/colzes`.
 
 ## Log in to UPCommons
 
 To read restricted Exams, either let your agent call the `login` tool directly from chat, or sign in once from a terminal:
 
 ```sh
-npx colzes login
+npx @m2gas/colzes login
 ```
 
 A browser window opens at UPCommons. Sign in there with your usual UPC account, through UPC's own login page (`login.upc.edu`), including the two-factor step. When you're in, Colzes keeps only the **UPCommons session token**, closes the window and deletes that browser profile.
 
 - **Colzes never sees, asks for or stores your password.** You type it into UPC's page, not into Colzes.
 - The UPC single sign-on cookies aren't kept, so the stored token can't open your UPC email or intranet.
-- The token lasts 30 minutes, and Colzes renews it automatically while the server is running. After a longer break, your agent can open the login window again or ask you to run `npx colzes login`.
+- The token lasts 30 minutes, and Colzes renews it automatically while the server is running. After a longer break, your agent can open the login window again or ask you to run `npx @m2gas/colzes login`.
 - A server that is already running picks up a new login or logout without a restart.
 - The window opens in **Google Chrome, Brave or Firefox**, whichever you have. If your default browser is one of them, Colzes uses it; otherwise it tries Chrome, then Brave, then Firefox (and Microsoft Edge or Chromium if you have neither). Snap and flatpak installs on Linux work too.
 - It's a separate, empty browser profile, not your everyday one: you won't be signed in to anything there, and your own profile, cookies and open windows aren't touched. You can keep your browser open while you log in.
-- To pick the browser yourself, set `COLZES_BROWSER` to `chrome`, `brave` or `firefox`, or to a browser's executable path (for example `COLZES_BROWSER=firefox npx colzes login`). A path to any other Chromium-based browser works too.
+- To pick the browser yourself, set `COLZES_BROWSER` to `chrome`, `brave` or `firefox`, or to a browser's executable path (for example `COLZES_BROWSER=firefox npx @m2gas/colzes login`). A path to any other Chromium-based browser works too.
 
 To end the session and delete the token from your computer:
 
 ```sh
-npx colzes logout
+npx @m2gas/colzes logout
 ```
 
 You don't need to log in to search Subjects or list Exams. Only reading a restricted Exam needs a session. The few open-access Exams are always readable.
@@ -139,7 +139,7 @@ Colzes remembers your School and Degree Plan, so your agent doesn't keep asking 
 
 - **To change or clear it**, tell your agent: "change my default to FIB, Grau en Enginyeria Informàtica (Pla 2010)", or "clear my default School and degree". Choosing a Subject from another School later doesn't change it. After you clear it, the agent doesn't ask again until you set a new one. Ask for Colzes' `status` to see it.
 - **It never hides other Schools.** If nothing matches well in your degree, Colzes tries your default School first and then every School, saying so. An exact Subject code always works, and when other Subjects also match, the result says so. Name another School or degree ("Física I at FIB"), or ask for every School, and that wins for that search only.
-- It's kept in your [data folder](#where-your-data-lives), shared by all your agents there, and survives updates and `npx colzes logout`. It's never sent to UPCommons. If an update's index no longer has one of the names, Colzes ignores that name and says so.
+- It's kept in your [data folder](#where-your-data-lives), shared by all your agents there, and survives updates and `npx @m2gas/colzes logout`. It's never sent to UPCommons. If an update's index no longer has one of the names, Colzes ignores that name and says so.
 
 ### Subjects missing from the index
 
@@ -215,7 +215,7 @@ The prompt guides your agent through preparing the Subject's Exams (`prepare_pra
 ## Privacy, data and licences
 
 - **Unofficial.** Colzes is a student project, not affiliated with UPC. UPCommons is UPC's repository; Colzes only uses its public API and, after you log in, the access your own account already has in a browser.
-- **No passwords.** Colzes never handles your UPC password. It stores only a 30-minute UPCommons session token, in a file only your user can read, and `npx colzes logout` deletes it.
+- **No passwords.** Colzes never handles your UPC password. It stores only a 30-minute UPCommons session token, in a file only your user can read, and `npx @m2gas/colzes logout` deletes it.
 - **Restricted Exams stay on your computer.** Exams are downloaded with your own session and cached only in your local data folder. Colzes has no remote server of its own and sends Exams nowhere. Your agent sees an Exam only when it reads it.
 - **Local-only live solutions bridge.** While worked solutions are being streamed into an open Practice Exam HTML page, Colzes binds an ephemeral HTTP/SSE listener on `127.0.0.1` only, authenticated with a random per-exam token and accepting `file://` pages only (`Origin: null`). Once all solutions arrive, the rewritten HTML file on disk is completely self-contained with no loopback URL or `connect-src`.
 - **Exam PDFs are not ours to share.** Exams in UPCommons remain **all rights reserved** ("Tots els drets reservats") by their authors and UPC. Use them for your own study, and don't redistribute them.
@@ -274,10 +274,10 @@ It makes no requests and changes only the parsed columns (kind, number, solution
 To see how well kinds are read from real Exams' text, use your own account. Log in, ask your agent to download a big Subject whose titles mostly name no kind, then run the offline report:
 
 ```sh
-npx colzes login
+npx @m2gas/colzes login
 # In your agent: "sync_subject 240EI011" (CONTROL DE PROCESSOS: 57 Exams, 33 without a kind in the title)
 #            or "sync_subject 240171"   (TERMOTÈCNIA: 45 Exams, 33 without)
-npx colzes kind-report            # add --headers to see each header as Colzes read it
+npx @m2gas/colzes kind-report            # add --headers to see each header as Colzes read it
 ```
 
 `kind-report` reads only your local data folder and makes no requests. It prints how many downloaded Exams with no kind in their title were classified from their text, per kind, and how many are still unknown. For Exams whose title does name a kind, it prints how often the text agrees. `--headers` lets you check each classification by hand. `--json` gives the same numbers as JSON. The headers it prints come from restricted Exams, so don't paste them anywhere public. Share only the counts.

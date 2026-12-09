@@ -25,7 +25,7 @@ export const registerGetExam: RegisterTool = (server, { store, reader }) => {
         "available, otherwise Colzes extracts it from the PDF; either way formulas, diagrams and circuits may be lost " +
         "or garbled, so read the PDF resource (pdf_resource_uri) when the layout matters. " +
         "Restricted Exams need the student's UPCommons session (see status); open-access ones never do. " +
-        "If the read fails for lack of a session, call the `login` tool (or ask the student to run `npx colzes login`).",
+        "If the read fails for lack of a session, call the `login` tool (or ask the student to run `npx @m2gas/colzes login`).",
       inputSchema: {
         exam_id: z.string().trim().min(1).describe("The Exam's id, e.g. 8998dcf7-4bbb-4ef7-8545-002647f931ed."),
       },

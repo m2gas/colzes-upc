@@ -156,7 +156,7 @@ function sessionLine(session: SessionStatus | undefined): string | null {
   return (
     "UPCommons session: not logged in (restricted Exams that aren't cached yet need a session; open-access and cached Exams do not). " +
     'If prepare_practice_exam returns "needs_login", call the `login` tool directly to open the browser sign-in, ' +
-    "or ask me to run `npx colzes login` in a terminal if a browser isn't available."
+    "or ask me to run `npx @m2gas/colzes login` in a terminal if a browser isn't available."
   );
 }
 
@@ -199,7 +199,7 @@ export function practiceExamText({
   }
   const nextStep = gatherSteps.length + 1;
   gatherSteps.push(
-    `${nextStep}. If prepare_practice_exam returns "needs_login", call the \`login\` tool directly to sign me in via browser (or ask me to run \`npx colzes login\` in a terminal if a browser isn't available), then retry prepare_practice_exam. Only read a linked PDF resource if a question you want to use is unreadable in the extracted text (garbled formulas, diagrams or circuits).`,
+    `${nextStep}. If prepare_practice_exam returns "needs_login", call the \`login\` tool directly to sign me in via browser (or ask me to run \`npx @m2gas/colzes login\` in a terminal if a browser isn't available), then retry prepare_practice_exam. Only read a linked PDF resource if a question you want to use is unreadable in the extracted text (garbled formulas, diagrams or circuits).`,
   );
 
   const composeBullets: string[] = [

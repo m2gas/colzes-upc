@@ -3,7 +3,7 @@ import { structured, type LoginToolResult, type RegisterTool } from "./context.j
 
 const UNAVAILABLE_MESSAGE =
   "Interactive browser login is not available in this environment. " +
-  "Ask the student to run `npx colzes login` in a terminal, then try again.";
+  "Ask the student to run `npx @m2gas/colzes login` in a terminal, then try again.";
 
 export const registerLogin: RegisterTool = (server, { session, login }) => {
   let pendingLogin: Promise<LoginToolResult> | undefined;
@@ -91,8 +91,8 @@ export const registerLogin: RegisterTool = (server, { session, login }) => {
 
 function ensureCliFallback(message: string): string {
   const trimmed = message.trim();
-  if (/npx colzes login/.test(trimmed)) return trimmed;
+  if (/npx @m2gas\/colzes login/.test(trimmed)) return trimmed;
   return trimmed
-    ? `${trimmed} Ask the student to run \`npx colzes login\` in a terminal, then try again.`
+    ? `${trimmed} Ask the student to run \`npx @m2gas/colzes login\` in a terminal, then try again.`
     : UNAVAILABLE_MESSAGE;
 }

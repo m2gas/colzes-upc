@@ -141,11 +141,11 @@ describe("practice_exam prompt", () => {
     expect(renderPracticeExamText({ ...base, solutions: "on-demand" })).not.toContain("UPCommons session:");
   });
 
-  it("injects session status so logged-out prompts guide calling login or running npx colzes login", async () => {
+  it("injects session status so logged-out prompts guide calling login or running npx @m2gas/colzes login", async () => {
     const loggedOut = await promptText({ subject: "Física I" }, { loggedIn: false });
     expect(loggedOut).toMatch(/UPCommons session: not logged in/);
     expect(loggedOut).toMatch(/call the `login` tool directly/);
-    expect(loggedOut).toMatch(/npx colzes login/);
+    expect(loggedOut).toMatch(/npx @m2gas\/colzes login/);
 
     const loggedIn = await promptText({ subject: "Física I" }, { loggedIn: true });
     expect(loggedIn).toMatch(/UPCommons session: active\./);

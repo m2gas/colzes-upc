@@ -28,7 +28,7 @@ export interface SessionOptions {
 export const DEFAULT_RENEW_BEFORE_MS = 15 * 60_000;
 
 const LOGIN =
-  "Call the `login` tool to sign in via browser, or ask the student to run `npx colzes login` in a terminal, then try again.";
+  "Call the `login` tool to sign in via browser, or ask the student to run `npx @m2gas/colzes login` in a terminal, then try again.";
 /** Never renew more often than this, whatever the margin (a guard against a renewal loop). */
 const MIN_RENEW_GAP_MS = 1000;
 
@@ -39,7 +39,7 @@ type State =
   | { kind: "rejected"; token: string; expiresAt: number | null };
 
 /**
- * The student's UPCommons session: the token `npx colzes login` (or the `login`
+ * The student's UPCommons session: the token `npx @m2gas/colzes login` (or the `login`
  * MCP tool) stored in the data directory, kept alive while the server runs.
  *
  * - `bearer()` gives the HTTP client the token to send, only while it's usable.
@@ -96,7 +96,7 @@ export class Session implements SessionAuth {
   rejected(token: string): void {
     if (this.state.kind !== "active" || this.state.token !== token) return;
     this.state = { kind: "rejected", token, expiresAt: this.state.expiresAt };
-    this.log("UPCommons no longer accepts the stored session; the student needs to use the `login` tool or run `npx colzes login` again.");
+    this.log("UPCommons no longer accepts the stored session; the student needs to use the `login` tool or run `npx @m2gas/colzes login` again.");
     this.schedule();
   }
 
@@ -109,7 +109,7 @@ export class Session implements SessionAuth {
 
   /**
    * Why a restricted read can't be authorised right now and what to do about
-   * it, written for the agent. Recommends the `login` tool or `npx colzes login`.
+   * it, written for the agent. Recommends the `login` tool or `npx @m2gas/colzes login`.
    */
   loginInstruction(): string {
     this.sync(false);
@@ -125,7 +125,7 @@ export class Session implements SessionAuth {
 
   /**
    * Registers a callback invoked on non-active → active session transitions
-   * (from external `npx colzes login`, the `login` tool, or `refresh()`).
+   * (from external `npx @m2gas/colzes login`, the `login` tool, or `refresh()`).
    * Returns an unsubscribe function.
    */
   onLogin(fn: () => void): () => void {

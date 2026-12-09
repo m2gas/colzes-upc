@@ -201,7 +201,7 @@ describe("COLZES_BROWSER", () => {
 describe("no supported browser", () => {
   it("says to install Chrome, Brave or Firefox, or to set COLZES_BROWSER, without launching anything", async () => {
     const browser = localLoginBrowser({ system: machine({ executables: {} }) });
-    const error = /Install Google Chrome, Brave or Firefox, or set COLZES_BROWSER to `chrome`, `brave`, `firefox` or the path of a browser's executable.*npx colzes login/;
+    const error = /Install Google Chrome, Brave or Firefox, or set COLZES_BROWSER to `chrome`, `brave`, `firefox` or the path of a browser's executable.*npx @m2gas\/colzes login/;
     await expect(browser.open("https://upcommons.upc.edu/login")).rejects.toThrow(error);
     await expect(browser.open("https://upcommons.upc.edu/login")).rejects.toMatchObject({ name: "LoginError" });
   });

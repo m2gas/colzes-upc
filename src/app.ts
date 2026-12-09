@@ -108,7 +108,7 @@ export async function createColzes(options: ColzesOptions): Promise<Colzes> {
         "Colzes finds UPC past Exams published in UPCommons (unofficial, not affiliated with UPC). " +
         "For a Practice Exam request, follow the fast 2-step flow: " +
         "(1) Call prepare_practice_exam with the Subject name, shorthand, or code — it resolves the Subject, checks login, and reads & cleans the top Exams concurrently in one call. " +
-        "If it returns needs_login, call the login tool (or ask the student to run `npx colzes login`), then retry prepare_practice_exam; if needs_disambiguation, ask the student which Subject they want. " +
+        "If it returns needs_login, call the login tool (or ask the student to run `npx @m2gas/colzes login`), then retry prepare_practice_exam; if needs_disambiguation, ask the student which Subject they want. " +
         "(2) Compose the Practice Exam and call save_practice_exam using concise Markdown (`body` with `$...$`/`$$...$$` math) and top-level `source_exam_ids` + 1-based `source_indices`; omit `solution` here so the page opens fast, then immediately follow up in the same turn with add_practice_exam_solutions(exam_handle, ...) (unless the student asked for no solutions) so worked solutions stream live into the open page without returning to chat. " +
         "For ad-hoc browsing use find_subjects, list_exams, search_exams, and get_exam. " +
         "Remember the student's School and Degree Plan with set_default once known.",

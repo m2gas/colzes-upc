@@ -8,7 +8,7 @@ import { tokenExpiry } from "./session.js";
 import { deleteSessionToken, readSessionToken, writeSessionToken } from "./token-file.js";
 
 /**
- * `npx colzes login`, `colzes logout`, and the `login` MCP tool (ADR 0001).
+ * `npx @m2gas/colzes login`, `colzes logout`, and the `login` MCP tool (ADR 0001).
  *
  * Login opens a browser window at UPCommons, the student signs in there through
  * UPC's SSO (password and two-factor go to `login.upc.edu`, never to Colzes),
@@ -156,7 +156,7 @@ export async function login(options: LoginOptions): Promise<LoginResult> {
     const refused = new Set<string>();
     for (;;) {
       const state = await window.readAuthState();
-      if (state === null) throw new LoginError("The browser window was closed before the login finished. Run `npx colzes login` again.");
+      if (state === null) throw new LoginError("The browser window was closed before the login finished. Run `npx @m2gas/colzes login` again.");
       const token = extractUpcommonsToken(state);
       if (token && !refused.has(token)) {
         const expiresAt = tokenExpiry(token);
@@ -168,7 +168,7 @@ export async function login(options: LoginOptions): Promise<LoginResult> {
         log("UPCommons did not accept the session found in the browser yet; still waiting for the login to finish.");
       }
       if (Date.now() >= deadline) {
-        throw new LoginError(`No UPCommons login within ${duration(timeoutMs)}. Run \`npx colzes login\` again.`);
+        throw new LoginError(`No UPCommons login within ${duration(timeoutMs)}. Run \`npx @m2gas/colzes login\` again.`);
       }
       await sleep(pollMs);
     }
@@ -198,7 +198,7 @@ export async function runInteractiveLogin(
           expires_at: null,
           message:
             "Cannot open a browser window in a headless environment (neither DISPLAY nor WAYLAND_DISPLAY is set). " +
-            "Run `npx colzes login` on a machine with a graphical desktop, then try again.",
+            "Run `npx @m2gas/colzes login` on a machine with a graphical desktop, then try again.",
         };
       }
       // Lazy-import to avoid a circular ESM initialization error with
@@ -226,9 +226,9 @@ export async function runInteractiveLogin(
     };
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    const message = /npx colzes login/.test(detail)
+    const message = /npx @m2gas\/colzes login/.test(detail)
       ? detail
-      : `${detail} Run \`npx colzes login\` in a terminal as a fallback.`;
+      : `${detail} Run \`npx @m2gas/colzes login\` in a terminal as a fallback.`;
     return {
       logged_in: false,
       expires_at: null,

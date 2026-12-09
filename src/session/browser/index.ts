@@ -31,7 +31,7 @@ export interface LocalBrowserOptions {
   system?: DetectSystem;
   /**
    * Install SIGINT/SIGTERM/SIGHUP listeners that stop the browser, delete the
-   * temp dir and call `process.exit(...)`. Default `true` (for CLI `npx colzes login`);
+   * temp dir and call `process.exit(...)`. Default `true` (for CLI `npx @m2gas/colzes login`);
    * pass `false` from the MCP server so interactive login does not hijack server shutdown.
    */
   exitOnSignal?: boolean;
@@ -115,7 +115,7 @@ async function openWith(browser: FoundBrowser, url: string, options: LocalBrowse
     cleanUp();
     throw new LoginError(
       `Could not start ${label} at ${browser.executable}: ${firstLine(err)}. ` +
-        "Run `npx colzes login` again, or choose another browser with COLZES_BROWSER " +
+        "Run `npx @m2gas/colzes login` again, or choose another browser with COLZES_BROWSER " +
         "(`chrome`, `brave`, `firefox` or a browser's executable path).",
     );
   }

@@ -1,6 +1,9 @@
 {
-  "name": "colzes",
+  "name": "@m2gas/colzes",
   "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Unofficial, student-made local MCP server to search and read UPC past Exams from UPCommons.",
   "keywords": [
     "mcp",

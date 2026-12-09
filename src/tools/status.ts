@@ -30,7 +30,7 @@ const SessionSchema = z.object({
     .string()
     .nullable()
     .describe("When the session expires (or expired). Colzes renews it automatically while running; null when there is none."),
-  message: z.string().nullable().describe("When not logged in: why, and what the student should do (use the `login` tool or run `npx colzes login`)."),
+  message: z.string().nullable().describe("When not logged in: why, and what the student should do (use the `login` tool or run `npx @m2gas/colzes login`)."),
 });
 
 export const registerStatus: RegisterTool = (server, { store, session }) => {

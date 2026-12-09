@@ -256,11 +256,11 @@ describe("localLoginBrowser signal hygiene & startup error wording", () => {
     };
   }
 
-  it("does not install SIGINT/SIGTERM/SIGHUP listeners when exitOnSignal is false, and mentions npx colzes login on failure", async () => {
+  it("does not install SIGINT/SIGTERM/SIGHUP listeners when exitOnSignal is false, and mentions npx @m2gas/colzes login on failure", async () => {
     const onSpy = vi.spyOn(process, "on");
     const browser = localLoginBrowser({ system: missingBinarySystem(), exitOnSignal: false });
 
-    await expect(browser.open("https://upcommons.upc.edu/login")).rejects.toThrow(/Run `npx colzes login` again/);
+    await expect(browser.open("https://upcommons.upc.edu/login")).rejects.toThrow(/Run `npx @m2gas\/colzes login` again/);
 
     const registeredSignals = onSpy.mock.calls.map(([event]) => event);
     expect(registeredSignals).not.toContain("SIGINT");
@@ -273,7 +273,7 @@ describe("localLoginBrowser signal hygiene & startup error wording", () => {
     const offSpy = vi.spyOn(process, "off");
     const browser = localLoginBrowser({ system: missingBinarySystem() });
 
-    await expect(browser.open("https://upcommons.upc.edu/login")).rejects.toThrow(/Run `npx colzes login` again/);
+    await expect(browser.open("https://upcommons.upc.edu/login")).rejects.toThrow(/Run `npx @m2gas\/colzes login` again/);
 
     const registeredSignals = onSpy.mock.calls.map(([event]) => event);
     const removedSignals = offSpy.mock.calls.map(([event]) => event);
