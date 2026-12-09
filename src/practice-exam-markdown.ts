@@ -694,18 +694,30 @@ function renderListItem(itemLines: string[], ctx: StashContext): string {
 const SAFE_LINK_PROTOCOL = /^(?:https?:\/\/|mailto:)/i;
 
 function renderInline(text: string): string {
-  let out = escapeHtml(text);
+  const links: string[] = [];
+  let sentinels: [string, string] | undefined;
 
-  // Links [label](url) — allow only safe protocols
-  out = out.replace(/\[([^\[\]\n]+)\]\(([^()\s]+)\)/g, (full, label: string, url: string) => {
+  // Links [label](url) — allow only safe protocols; stash anchors before escaping and emphasis
+  // so URLs are escaped once (never &amp;amp;) and URLs/attributes are never touched by emphasis.
+  let out = text.replace(/\[([^\[\]\n]+)\]\(([^()\s]+)\)/g, (full, label: string, url: string) => {
     if (!SAFE_LINK_PROTOCOL.test(url)) return full;
-    return `<a href="${escapeAttr(url)}" target="_blank" rel="noopener">${renderEmphasis(label)}</a>`;
+    sentinels ??= pickSentinels(text);
+    const token = `${sentinels[0]}${links.length}${sentinels[1]}`;
+    links.push(`<a href="${escapeAttr(url)}" target="_blank" rel="noopener">${renderEmphasis(escapeHtml(label))}</a>`);
+    return token;
   });
 
+  out = escapeHtml(out);
   out = renderEmphasis(out);
 
   // Hard line breaks (two trailing spaces before newline)
   out = out.replace(/  \n/g, "<br>\n");
+
+  if (sentinels && links.length > 0) {
+    const [open, close] = sentinels;
+    const re = new RegExp(`${open}(\\d+)${close}`, "g");
+    out = out.replace(re, (full, idx) => links[Number(idx)] ?? full);
+  }
 
   return out;
 }

@@ -29,6 +29,12 @@ export interface LocalBrowserOptions {
   log?: (line: string) => void;
   /** Overrides the real machine, for tests. */
   system?: DetectSystem;
+  /**
+   * Install SIGINT/SIGTERM/SIGHUP listeners that stop the browser, delete the
+   * temp dir and call `process.exit(...)`. Default `true` (for CLI `npx colzes login`);
+   * pass `false` from the MCP server so interactive login does not hijack server shutdown.
+   */
+  exitOnSignal?: boolean;
 }
 
 export function localLoginBrowser(options: LocalBrowserOptions = {}): LoginBrowser & {
@@ -66,6 +72,7 @@ async function openWith(browser: FoundBrowser, url: string, options: LocalBrowse
   mkdirSync(profileDir);
   mkdirSync(tmp);
 
+  const exitOnSignal = options.exitOnSignal ?? true;
   let proc: BrowserProcess | undefined;
   const removeDir = () => rmSync(workDir, { recursive: true, force: true, maxRetries: 3 });
   const onExit = () => {
@@ -81,10 +88,14 @@ async function openWith(browser: FoundBrowser, url: string, options: LocalBrowse
   };
   const signals: NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
   process.once("exit", onExit);
-  for (const s of signals) process.on(s, onSignal);
+  if (exitOnSignal) {
+    for (const s of signals) process.on(s, onSignal);
+  }
   const cleanUp = () => {
     process.off("exit", onExit);
-    for (const s of signals) process.off(s, onSignal);
+    if (exitOnSignal) {
+      for (const s of signals) process.off(s, onSignal);
+    }
     removeDir();
   };
 
@@ -104,7 +115,7 @@ async function openWith(browser: FoundBrowser, url: string, options: LocalBrowse
     cleanUp();
     throw new LoginError(
       `Could not start ${label} at ${browser.executable}: ${firstLine(err)}. ` +
-        "Run `colzes login` again, or choose another browser with COLZES_BROWSER " +
+        "Run `npx colzes login` again, or choose another browser with COLZES_BROWSER " +
         "(`chrome`, `brave`, `firefox` or a browser's executable path).",
     );
   }

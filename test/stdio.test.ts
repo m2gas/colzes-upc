@@ -1,9 +1,21 @@
+import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { promisify } from "node:util";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { buildSeedFrom, useTempDir, useUpcommonsStub } from "./support/harness.js";
 
 describe("the colzes binary", () => {
+  it("prints the package.json version for --version, -v, and version", async () => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    for (const flag of ["--version", "-v", "version"]) {
+      const { stdout, stderr } = await promisify(execFile)(process.execPath, ["dist/cli.js", flag]);
+      expect(stdout).toBe(`${pkg.version}\n`);
+      expect(stderr).toBe("");
+    }
+  });
+
   it("serves MCP over stdio, loading the seed into the data directory", async () => {
     const stub = await useUpcommonsStub();
     const { seedPath } = await buildSeedFrom(stub);

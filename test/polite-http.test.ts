@@ -265,14 +265,19 @@ describe("PoliteHttp scheduling and priority lanes", () => {
       // interactiveIntervalMs omitted (default 250) -> capped to 80
     });
 
+    const started = performance.now();
     await Promise.all([
       client.listFiles("cap-1", { priority: "interactive" }),
       client.listFiles("cap-2", { priority: "interactive" }),
+      client.listFiles("cap-3", { priority: "interactive" }),
     ]);
+    const total = performance.now() - started;
 
-    const gap = srv.hits[1]!.arrivedAt - srv.hits[0]!.arrivedAt;
-    expect(gap).toBeGreaterThanOrEqual(80 - 20);
-    expect(gap).toBeLessThan(210);
+    expect(srv.hits).toHaveLength(3);
+    // 3 requests at 80 ms start-to-start spacing take ~160 ms (vs ~500 ms if uncapped at 250 ms).
+    // Measuring total elapsed avoids cold-TCP arrival jitter compressing a single pair's server delta.
+    expect(total).toBeGreaterThanOrEqual(140);
+    expect(total).toBeLessThan(450);
   });
 
   it("keeps background requests strictly serialized (1 in-flight) at >= minIntervalMs spacing", async () => {

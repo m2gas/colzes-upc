@@ -8,8 +8,14 @@
     "upc",
     "upcommons",
     "exams",
-    "etseib"
+    "practice-exams",
+    "etseib",
+    "fib",
+    "eseiaat",
+    "fme",
+    "etsetb"
   ],
+  "author": "Marçal",
   "license": "MIT",
   "homepage": "https://github.com/m2gas/colzes-upc#readme",
   "bugs": {

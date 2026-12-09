@@ -178,6 +178,56 @@ describe("login MCP tool", () => {
       await throwing.close();
     }
   });
+
+  it("deduplicates concurrent login calls so only one browser login runs and both resolve to logged_in: true", async () => {
+    const stub = await useUpcommonsStub();
+    const dataDir = useTempDir("colzes-login-concurrent-");
+    const token = stub.issueToken(30 * MINUTE);
+    const expiresAt = new Date(Date.now() + 30 * MINUTE).toISOString();
+
+    let finishLogin!: (result: LoginToolResult) => void;
+    const runner = vi.fn<() => Promise<LoginToolResult>>(
+      () =>
+        new Promise<LoginToolResult>((resolve) => {
+          finishLogin = resolve;
+        }),
+    );
+
+    const app = await startLoginTool({ dataDir, login: runner });
+    try {
+      const first = app.callLogin();
+      const second = app.callLogin();
+
+      await vi.waitFor(() => expect(runner).toHaveBeenCalledTimes(1));
+
+      writeSessionToken(dataDir, token);
+      finishLogin({
+        logged_in: true,
+        expires_at: expiresAt,
+        message: "Logged in to UPCommons.",
+      });
+
+      const [res1, res2] = await Promise.all([first, second]);
+      expect(runner).toHaveBeenCalledTimes(1);
+      expect(res1.logged_in).toBe(true);
+      expect(res2.logged_in).toBe(true);
+      expect(res1.already_logged_in).toBe(false);
+      expect(res2.already_logged_in).toBe(false);
+
+      // pendingLogin was cleared in finally, so a later forced login invokes the runner again.
+      const third = app.callLogin({ force: true });
+      await vi.waitFor(() => expect(runner).toHaveBeenCalledTimes(2));
+      finishLogin({
+        logged_in: true,
+        expires_at: expiresAt,
+        message: "Logged in to UPCommons.",
+      });
+      const res3 = await third;
+      expect(res3.logged_in).toBe(true);
+    } finally {
+      await app.close();
+    }
+  });
 });
 
 describe("runInteractiveLogin", () => {

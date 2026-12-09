@@ -23,7 +23,7 @@ Upgrading from the first, ETSEIB-only release? The first start after the update 
 
 - **Node.js 22.13 or newer** (`node --version`). Colzes uses Node's built-in SQLite.
 - A **UPC account**, to read Exams. Almost every Exam (40,642 of 40,904) is restricted to the UPC community. Searching and listing work without one.
-- **Google Chrome, Brave or Firefox**, for the `colzes login` window.
+- **Google Chrome, Brave or Firefox**, for the `npx colzes login` window.
 
 ## Install
 
@@ -33,9 +33,12 @@ You don't need to install anything by hand. Your MCP client starts Colzes with `
 npx -y colzes
 ```
 
-On its own, that command just waits for an MCP client on stdin and stdout, so you'll normally put it in your client's configuration (below) instead of running it.
+On its own, that command just waits for an MCP client on stdin and stdout, so you'll normally put it in your client's configuration (below) instead of running it. Run `npx colzes --version` to check the installed version.
 
-On first start, Colzes loads the Exam metadata that comes with the package, so it works right away with no long sync. On each later start, it fetches only the Exams added to UPCommons since then.
+On first start, Colzes loads the bundled Exam index (a few seconds), so it works right away with no long sync. On each later start, it fetches only the Exams added to UPCommons since then.
+
+> [!TIP]
+> If an MCP client times out on first start while `npx` downloads the package on a slow connection, install Colzes globally once (`npm install -g colzes`) and use `"command": "colzes"` (with no `args`) in your client config to avoid the download delay.
 
 ## Connect your agent
 
@@ -136,7 +139,7 @@ Colzes remembers your School and Degree Plan, so your agent doesn't keep asking 
 
 - **To change or clear it**, tell your agent: "change my default to FIB, Grau en Enginyeria Informàtica (Pla 2010)", or "clear my default School and degree". Choosing a Subject from another School later doesn't change it. After you clear it, the agent doesn't ask again until you set a new one. Ask for Colzes' `status` to see it.
 - **It never hides other Schools.** If nothing matches well in your degree, Colzes tries your default School first and then every School, saying so. An exact Subject code always works, and when other Subjects also match, the result says so. Name another School or degree ("Física I at FIB"), or ask for every School, and that wins for that search only.
-- It's kept in your [data folder](#where-your-data-lives), shared by all your agents there, and survives updates and `colzes logout`. It's never sent to UPCommons. If an update's index no longer has one of the names, Colzes ignores that name and says so.
+- It's kept in your [data folder](#where-your-data-lives), shared by all your agents there, and survives updates and `npx colzes logout`. It's never sent to UPCommons. If an update's index no longer has one of the names, Colzes ignores that name and says so.
 
 ### Subjects missing from the index
 
@@ -212,7 +215,7 @@ The prompt guides your agent through preparing the Subject's Exams (`prepare_pra
 ## Privacy, data and licences
 
 - **Unofficial.** Colzes is a student project, not affiliated with UPC. UPCommons is UPC's repository; Colzes only uses its public API and, after you log in, the access your own account already has in a browser.
-- **No passwords.** Colzes never handles your UPC password. It stores only a 30-minute UPCommons session token, in a file only your user can read, and `colzes logout` deletes it.
+- **No passwords.** Colzes never handles your UPC password. It stores only a 30-minute UPCommons session token, in a file only your user can read, and `npx colzes logout` deletes it.
 - **Restricted Exams stay on your computer.** Exams are downloaded with your own session and cached only in your local data folder. Colzes has no remote server of its own and sends Exams nowhere. Your agent sees an Exam only when it reads it.
 - **Local-only live solutions bridge.** While worked solutions are being streamed into an open Practice Exam HTML page, Colzes binds an ephemeral HTTP/SSE listener on `127.0.0.1` only, authenticated with a random per-exam token and accepting `file://` pages only (`Origin: null`). Once all solutions arrive, the rewritten HTML file on disk is completely self-contained with no loopback URL or `connect-src`.
 - **Exam PDFs are not ours to share.** Exams in UPCommons remain **all rights reserved** ("Tots els drets reservats") by their authors and UPC. Use them for your own study, and don't redistribute them.

@@ -104,6 +104,28 @@ describe("markdownToHtml", () => {
     const html = markdownToHtml(md);
     expect(html).toBe(`<p>Diagrama:</p>\n${svg}\n<p>Fi.</p>`);
   });
+
+  it("renders links with underscores, query strings, emphasis in URLs/labels, and surrounding emphasis without corruption", () => {
+    expect(markdownToHtml("[Fourier](https://en.wikipedia.org/wiki/Fourier_transform_inversion)")).toBe(
+      '<p><a href="https://en.wikipedia.org/wiki/Fourier_transform_inversion" target="_blank" rel="noopener">Fourier</a></p>',
+    );
+
+    expect(markdownToHtml("[Query](https://example.com/search?a=1&b=2&c_d=3)")).toBe(
+      '<p><a href="https://example.com/search?a=1&amp;b=2&amp;c_d=3" target="_blank" rel="noopener">Query</a></p>',
+    );
+
+    expect(markdownToHtml("See [**bold_label**](https://example.com/foo_bar_baz?x=1&y=2) and _italic_.")).toBe(
+      '<p>See <a href="https://example.com/foo_bar_baz?x=1&amp;y=2" target="_blank" rel="noopener"><strong>bold_label</strong></a> and <em>italic</em>.</p>',
+    );
+
+    expect(markdownToHtml('[Special](https://example.com/_a_/*b*/~~c~~?q="1"&r=2)')).toBe(
+      '<p><a href="https://example.com/_a_/*b*/~~c~~?q=&quot;1&quot;&amp;r=2" target="_blank" rel="noopener">Special</a></p>',
+    );
+
+    expect(markdownToHtml("Unsafe [x < y](javascript:alert(1)&foo=2) stays literal.")).toBe(
+      "<p>Unsafe [x &lt; y](javascript:alert(1)&amp;foo=2) stays literal.</p>",
+    );
+  });
 });
 
 describe("sanitizeHtmlFragment", () => {

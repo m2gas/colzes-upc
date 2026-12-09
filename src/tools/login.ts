@@ -1,11 +1,13 @@
 import { z } from "zod";
-import { structured, type RegisterTool } from "./context.js";
+import { structured, type LoginToolResult, type RegisterTool } from "./context.js";
 
 const UNAVAILABLE_MESSAGE =
   "Interactive browser login is not available in this environment. " +
   "Ask the student to run `npx colzes login` in a terminal, then try again.";
 
 export const registerLogin: RegisterTool = (server, { session, login }) => {
+  let pendingLogin: Promise<LoginToolResult> | undefined;
+
   server.registerTool(
     "login",
     {
@@ -50,8 +52,12 @@ export const registerLogin: RegisterTool = (server, { session, login }) => {
         });
       }
 
+      const isOwner = !pendingLogin;
+      if (isOwner) {
+        pendingLogin = (async () => await login())();
+      }
       try {
-        const result = await login();
+        const result = await pendingLogin!;
         session.refresh();
         const after = session.status();
         if (result.logged_in) {
@@ -76,6 +82,8 @@ export const registerLogin: RegisterTool = (server, { session, login }) => {
           expires_at: null,
           message: ensureCliFallback(detail),
         });
+      } finally {
+        if (isOwner) pendingLogin = undefined;
       }
     },
   );

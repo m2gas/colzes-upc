@@ -12,6 +12,7 @@ import { localLoginBrowser } from "./session/browser/index.js";
 import { Session } from "./session/session.js";
 import { Store, type KindReport } from "./store/store.js";
 import { createHttpUpcommonsClient, DEFAULT_UPCOMMONS_API } from "./upcommons/client.js";
+import { VERSION } from "./version.js";
 
 const log = (line: string) => process.stderr.write(`[colzes] ${line}\n`);
 
@@ -20,6 +21,7 @@ const USAGE = `Usage:
   colzes login           Sign in to UPCommons in a browser window (UPC SSO, two-factor);
                          stores only the UPCommons session token, never your password.
   colzes logout          End the UPCommons session and delete the stored token.
+  colzes --version       Print the Colzes version and exit.
   colzes build-seed [--config <scope.json>] [--out <seed.sql>]
                          Maintainer: harvest Exam metadata from UPCommons into a SQL seed.
   colzes reparse-seed [--seed <seed.sql>] [--out <seed.sql>]
@@ -47,6 +49,10 @@ export async function main(argv: string[]): Promise<void> {
     if (command === "logout") return await logoutCommand();
     if (command === "reparse-seed") return reparseSeedCommand(rest);
     if (command === "kind-report") return kindReportCommand(rest);
+    if (command === "--version" || command === "-v" || command === "version") {
+      process.stdout.write(`${VERSION}\n`);
+      return;
+    }
     if (command === "help" || command === "--help" || command === "-h") {
       process.stdout.write(USAGE + "\n");
       return;
@@ -78,7 +84,19 @@ async function serve(): Promise<void> {
     log,
   });
   const transport = new StdioServerTransport();
-  transport.onclose = () => void colzes.close();
+  let closing = false;
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    process.off("SIGINT", close);
+    process.off("SIGTERM", close);
+    void colzes.close().catch((err) => {
+      log(err instanceof Error ? err.message : String(err));
+    });
+  };
+  transport.onclose = close;
+  process.on("SIGINT", close);
+  process.on("SIGTERM", close);
   await colzes.server.connect(transport);
 }
 

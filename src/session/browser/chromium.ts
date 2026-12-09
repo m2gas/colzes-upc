@@ -1,3 +1,4 @@
+import type { StdioOptions } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Readable, Writable } from "node:stream";
@@ -6,9 +7,11 @@ import { STORAGE_EXPRESSION, isOnOrigin } from "./auth-state.js";
 import { BrowserProcess, within } from "./process.js";
 
 /**
- * Chrome, Brave, Edge or Chromium, driven over the Chrome DevTools Protocol on
- * a pipe (`--remote-debugging-pipe`), so no other process on the machine can
- * connect to the login window the way it could to a debugging port.
+ * Chrome, Brave, Edge or Chromium, driven over the Chrome DevTools Protocol.
+ * On POSIX we use a pipe (`--remote-debugging-pipe`), so no other process on
+ * the machine can connect to the login window. On Windows, Chromium does not
+ * support `--remote-debugging-pipe`, so we fall back to a random localhost
+ * debugging port (`--remote-debugging-port=0`) over WebSocket.
  */
 
 export interface LaunchOptions {
@@ -21,7 +24,48 @@ export interface LaunchOptions {
   started(proc: BrowserProcess): void;
 }
 
+export interface CdpTransport {
+  readonly closed: boolean;
+  onEvent: (method: string, params: Record<string, unknown>) => void;
+  send(method: string, params?: Record<string, unknown>, sessionId?: string): Promise<unknown>;
+  markClosed(): void;
+}
+
+export interface ChromiumLaunchSpec {
+  args: string[];
+  stdio: StdioOptions;
+  transport: "pipe" | "websocket";
+}
+
 const STARTUP_TIMEOUT_MS = 30_000;
+const DEVTOOLS_ENDPOINT_RE = /DevTools listening on (ws:\/\/\S+)/;
+
+/** Computes Chromium CLI args, stdio configuration, and CDP transport for the given platform. */
+export function chromiumLaunchSpec(
+  options: Pick<LaunchOptions, "profileDir" | "url" | "headless">,
+  platform: NodeJS.Platform = process.platform,
+): ChromiumLaunchSpec {
+  const useWebSocket = platform === "win32";
+  const args = [
+    `--user-data-dir=${options.profileDir}`,
+    useWebSocket ? "--remote-debugging-port=0" : "--remote-debugging-pipe",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-sync",
+    "--disable-background-networking",
+    "--password-store=basic",
+    "--use-mock-keychain",
+    ...(options.headless ? ["--headless=new"] : []),
+    options.url,
+  ];
+  return {
+    args,
+    // POSIX: fd 3 = our commands to the browser, fd 4 = its replies.
+    // Windows: stderr carries the `DevTools listening on ws://...` URL.
+    stdio: useWebSocket ? ["ignore", "ignore", "pipe"] : ["ignore", "ignore", "pipe", "pipe", "pipe"],
+    transport: useWebSocket ? "websocket" : "pipe",
+  };
+}
 
 export async function openChromium(options: LaunchOptions): Promise<ChromiumWindow> {
   const { executable, profileDir, env, url, headless } = options;
@@ -31,23 +75,28 @@ export async function openChromium(options: LaunchOptions): Promise<ChromiumWind
     join(profileDir, "Default", "Preferences"),
     JSON.stringify({ credentials_enable_service: false, profile: { password_manager_enabled: false } }),
   );
-  const args = [
-    `--user-data-dir=${profileDir}`,
-    "--remote-debugging-pipe",
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--disable-sync",
-    "--disable-background-networking",
-    "--password-store=basic",
-    "--use-mock-keychain",
-    ...(headless ? ["--headless=new"] : []),
-    url,
-  ];
-  // fd 3: our commands to the browser; fd 4: its replies.
-  const proc = BrowserProcess.start(executable, args, env, ["ignore", "ignore", "pipe", "pipe", "pipe"]);
+  const { args, stdio: stdioConfig, transport } = chromiumLaunchSpec({ profileDir, url, headless });
+  const proc = BrowserProcess.start(executable, args, env, stdioConfig);
   options.started(proc);
-  const stdio = proc.child.stdio;
-  const cdp = new CdpPipe(stdio[3] as Writable, stdio[4] as Readable);
+
+  let cdp: CdpTransport;
+  if (transport === "websocket") {
+    const endpoint = await within(
+      new Promise<string>((resolve, reject) => {
+        proc.onStderrLine((line) => {
+          const match = DEVTOOLS_ENDPOINT_RE.exec(line);
+          if (match) resolve(match[1]!);
+        });
+        void proc.exited.then(() => reject(new Error(`the browser exited (${proc.lastOutput() || "no output"})`)));
+      }),
+      STARTUP_TIMEOUT_MS,
+      () => `the browser didn't start its DevTools WebSocket endpoint (${proc.lastOutput() || "no output"})`,
+    );
+    cdp = await CdpSocket.connect(endpoint);
+  } else {
+    const stdio = proc.child.stdio;
+    cdp = new CdpPipe(stdio[3] as Writable, stdio[4] as Readable);
+  }
   void proc.exited.then(() => cdp.markClosed());
 
   const window = new ChromiumWindow(cdp, proc, new URL(url).origin);
@@ -68,7 +117,7 @@ export class ChromiumWindow implements LoginWindow {
   private readonly sessions = new Map<string, string>();
 
   constructor(
-    private readonly cdp: CdpPipe,
+    private readonly cdp: CdpTransport,
     private readonly proc: BrowserProcess,
     private readonly origin: string,
   ) {
@@ -138,8 +187,8 @@ export class ChromiumWindow implements LoginWindow {
       await within(this.cdp.send("Storage.clearCookies"), 3000, () => "timeout").catch(() => {});
       await within(this.cdp.send("Browser.close"), 3000, () => "timeout").catch(() => {});
     }
-    await this.proc.stop();
     this.cdp.markClosed();
+    await this.proc.stop();
   }
 
   private async session(targetId: string): Promise<string> {
@@ -151,12 +200,35 @@ export class ChromiumWindow implements LoginWindow {
   }
 }
 
+type PendingRequest = { resolve(v: unknown): void; reject(e: Error): void };
+
+function dispatchCdpMessage(
+  text: string,
+  pending: Map<number, PendingRequest>,
+  onEvent: (method: string, params: Record<string, unknown>) => void,
+): void {
+  let message: { id?: number; method?: string; params?: Record<string, unknown>; result?: unknown; error?: { message?: string } };
+  try {
+    message = JSON.parse(text);
+  } catch {
+    return;
+  }
+  if (message.id !== undefined) {
+    const waiter = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) waiter?.reject(new Error(message.error.message ?? "CDP error"));
+    else waiter?.resolve(message.result);
+  } else if (message.method) {
+    onEvent(message.method, message.params ?? {});
+  }
+}
+
 /** A minimal CDP client over the browser's pipe: NUL-separated JSON messages. */
-class CdpPipe {
+export class CdpPipe implements CdpTransport {
   closed = false;
   onEvent: (method: string, params: Record<string, unknown>) => void = () => {};
   private nextId = 1;
-  private readonly pending = new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>();
+  private readonly pending = new Map<number, PendingRequest>();
   private buffered = Buffer.alloc(0);
 
   constructor(
@@ -190,20 +262,63 @@ class CdpPipe {
     for (let end = this.buffered.indexOf(0); end !== -1; end = this.buffered.indexOf(0)) {
       const text = this.buffered.subarray(0, end).toString("utf8");
       this.buffered = this.buffered.subarray(end + 1);
-      let message: { id?: number; method?: string; params?: Record<string, unknown>; result?: unknown; error?: { message?: string } };
+      dispatchCdpMessage(text, this.pending, this.onEvent);
+    }
+  }
+}
+
+/** A minimal CDP client over Node's built-in WebSocket (used on Windows). */
+export class CdpSocket implements CdpTransport {
+  closed = false;
+  onEvent: (method: string, params: Record<string, unknown>) => void = () => {};
+  private nextId = 1;
+  private readonly pending = new Map<number, PendingRequest>();
+
+  private constructor(private readonly ws: WebSocket) {
+    ws.addEventListener("message", (event) => dispatchCdpMessage(String(event.data), this.pending, this.onEvent));
+    ws.addEventListener("close", () => this.markClosed());
+    ws.addEventListener("error", () => this.markClosed());
+  }
+
+  static connect(url: string): Promise<CdpSocket> {
+    return new Promise((resolve, reject) => {
+      const ws = new WebSocket(url);
+      const onOpen = () => {
+        ws.removeEventListener("error", onError);
+        resolve(new CdpSocket(ws));
+      };
+      const onError = () => {
+        ws.removeEventListener("open", onOpen);
+        reject(new Error(`could not connect to Chromium DevTools at ${url}`));
+      };
+      ws.addEventListener("open", onOpen, { once: true });
+      ws.addEventListener("error", onError, { once: true });
+    });
+  }
+
+  send(method: string, params: Record<string, unknown> = {}, sessionId?: string): Promise<unknown> {
+    if (this.closed) return Promise.reject(new Error("browser connection closed"));
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
       try {
-        message = JSON.parse(text);
-      } catch {
-        continue;
+        this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+      } catch (err) {
+        this.pending.delete(id);
+        reject(err instanceof Error ? err : new Error(String(err)));
       }
-      if (message.id !== undefined) {
-        const waiter = this.pending.get(message.id);
-        this.pending.delete(message.id);
-        if (message.error) waiter?.reject(new Error(message.error.message ?? "CDP error"));
-        else waiter?.resolve(message.result);
-      } else if (message.method) {
-        this.onEvent(message.method, message.params ?? {});
-      }
+    });
+  }
+
+  markClosed(): void {
+    if (this.closed) return;
+    this.closed = true;
+    for (const { reject } of this.pending.values()) reject(new Error("browser connection closed"));
+    this.pending.clear();
+    try {
+      this.ws.close();
+    } catch {
+      // already closed
     }
   }
 }

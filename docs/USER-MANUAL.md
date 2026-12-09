@@ -6,12 +6,12 @@ It is written for the maintainer's machine: Linux, Brave and Firefox (no Chrome)
 
 Terms follow [`GLOSSARY.md`](../GLOSSARY.md): **Exam** (a real past exam paper in UPCommons), **Practice Exam** (what your agent composes), **Final**, **Partial**, **Resit**, **Quiz**, **Subject**, **Degree Plan**, **School**.
 
-Every command, tool name, argument and message below was checked against the source (`src/main.ts`, `src/tools/`, `src/prompts/`, `src/session/`, `src/exams/`) on `docs/users-manual`. The expected values come from the real seed of every UPC School (`seed/seed.sql`: 40,904 Exams, 3,459 Subjects, 303 Degree Plans, 22 Schools; re-measured on `ticket/13-all-schools-seed`). Numbers can move by a few if UPCommons published new Exams since 2026-11-27. That's the top-up working, not a failure.
+Updated for **`0.1.0`** (12 tools — adding `prepare_practice_exam`, `add_practice_exam_solutions`, and `login` — plus the `practice_exam` prompt). Every command, tool name, argument and message below was checked against the source (`src/main.ts`, `src/tools/`, `src/prompts/`, `src/session/`, `src/exams/`). The expected values come from the real seed of every UPC School (`seed/seed.sql`: 40,904 Exams, 3,459 Subjects, 303 Degree Plans, 22 Schools). Numbers can move by a few if UPCommons published new Exams since 2026-11-27. That's the top-up working, not a failure.
 
 **Contents**
 
 1. [Setup](#1-setup)
-2. [Features](#2-features), F1 to F19
+2. [Features](#2-features), F1 to F20
 3. [Troubleshooting](#3-troubleshooting)
 4. [Report back](#report-back)
 5. [Known issues found while writing](#known-issues-found-while-writing)
@@ -57,7 +57,7 @@ cz() {
     -e COLZES_UPCOMMONS_URL="${COLZES_UPCOMMONS_URL:-https://upcommons.upc.edu/server/api}" \
     node "$COLZES_REPO/dist/cli.js" "$@" 2>/dev/null | tee -a "$COLZES_LOG"
 }
-cz --method tools/list | grep '"name"'      # 9 tools
+cz --method tools/list | grep '"name"'      # 12 tools
 ```
 
 Two traps, both found while writing this manual (see [Known issues](#known-issues-found-while-writing)):
@@ -74,7 +74,7 @@ claude mcp add colzes-dev -e COLZES_DATA_DIR="$COLZES_DATA_DIR" -- node "$COLZES
 claude mcp list                    # colzes-dev: node …/dist/cli.js - ✓ Connected
 ```
 
-Add `-s user` to have it in every project. Start a new `claude` session after any change: the server starts with the session. In the session, `/mcp` shows `colzes-dev` with its 9 tools and the `practice_exam` prompt. Tools show up to the agent as `mcp__colzes-dev__<tool>`.
+Add `-s user` to have it in every project. Start a new `claude` session after any change: the server starts with the session. In the session, `/mcp` shows `colzes-dev` with its 12 tools and the `practice_exam` prompt. Tools show up to the agent as `mcp__colzes-dev__<tool>`.
 
 If you already have a `colzes` server registered (for example the `npx -y colzes` one from the README), remove it or disable it while testing, so the agent doesn't mix them up.
 
@@ -110,7 +110,7 @@ claude mcp add colzes-dev -- node "$COLZES_REPO/dist/cli.js"     # no -e: uses ~
 
 In Claude Desktop, delete the `"env"` entry (or the whole `colzes-dev` block) and restart. To remove the throwaway data, run `node dist/cli.js logout` with `COLZES_DATA_DIR="$HOME/colzes-try"` first, then `rm -rf "$HOME/colzes-try" "$COLZES_LOG"`.
 
-- [ ] Claude Code: `colzes-dev` connected, 9 tools and 1 prompt in `/mcp`.
+- [ ] Claude Code: `colzes-dev` connected, 12 tools and 1 prompt in `/mcp`.
 - [ ] Claude Desktop: `colzes-dev` listed with its tools (skip if you don't use Desktop).
 
 ---
@@ -278,9 +278,9 @@ If you get `Could not download Exam "…" from UPCommons: UPCommons answered <st
 
 - [ ] F7 passes: open access read with no login, restricted read gives the login message, unknown id gives a clear error.
 
-### F8. `colzes login`
+### F8. `colzes login` (CLI)
 
-**For:** reading restricted Exams as yourself. A browser window opens at UPCommons. You sign in through UPC's own page (`login.upc.edu`, with two-factor), and Colzes keeps only the 30-minute UPCommons session token. Colzes never sees your password (ADR 0001).
+**For:** reading restricted Exams as yourself. A browser window opens at UPCommons. You sign in through UPC's own page (`login.upc.edu`, with two-factor), and Colzes keeps only the 30-minute UPCommons session token. Colzes never sees your password (ADR 0001). Students can also trigger this browser login directly from chat through the MCP `login` tool (see [F20](#f20-the-login-mcp-tool)); F8 exercises the terminal command (`npx colzes login`, or `node dist/cli.js login` in a checkout) and browser options.
 
 **Browser detection.** With no `COLZES_BROWSER`, Colzes uses your default browser if it's Chrome, Brave or Firefox, else tries Chrome → Brave → Firefox → Edge → Chromium. Your default is Brave, so a plain `node dist/cli.js login` opens Brave.
 
@@ -412,32 +412,32 @@ Expected: `downloaded: 1` (the open-access `ELECTROTÈCNIA (Examen parcial 2n qu
 
 ### F12. The `practice_exam` prompt
 
-**For:** a ready-made instruction that guides your agent to compose a Practice Exam from real Exams: resolve the Subject, list, search in three languages, read, then compose, citing every source Exam. Colzes doesn't write the questions: your agent does (ADR 0002).
+**For:** a ready-made instruction that guides your agent through the fast 2-step Practice Exam flow: call `prepare_practice_exam` once to resolve the Subject and fetch/clean recent Exams concurrently, compose and open the Practice Exam immediately with `save_practice_exam`, and (under the default `solutions: on-demand`) stream worked solutions live into each question's collapsed **Solution** panel with `add_practice_exam_solutions`. Colzes doesn't write the questions: your agent does (ADR 0002).
 
-**Arguments** (all free text): `subject` (required: name, acronym or code), `topics` (default: the whole Subject, weighted like its Exams), `length` (default: like a typical Final), `count` (default 1, at most 5; digits or a number word such as `three` or `tres`; anything else means 1), `solutions` (default yes; `no`, `n`, `false`, `0`, `sense`, `sin`, `without` or `none` turn them off), `format` (default `html`; `pdf`, `latex` or `tex` for a LaTeX PDF; `md` or `markdown`; anything else gives HTML).
+**Arguments** (all free text): `subject` (required: name, acronym or code), `topics` (default: the whole Subject, weighted like its Exams), `length` (default: like a typical Final), `count` (default 1, at most 5; digits or a number word such as `three` or `tres`; anything else means 1), `solutions` (default `on-demand`: questions open first in the browser, then solutions stream live into collapsed Solution panels and are saved into the HTML file on disk; `yes`, `y`, `true`, `1`, `si`, `sí`, `s`, `amb`, `con`, `with`, `inline`, `now` or `all` pass solutions inline in `save_practice_exam`; `no`, `n`, `false`, `0`, `sense`, `sin`, `without` or `none` turn them off), `format` (default `html`; `pdf`, `latex` or `tex` for a LaTeX PDF; `md` or `markdown`; anything else gives HTML).
 
 **How to pick it:**
 
-- **Claude Code:** type `/mcp__colzes-dev__practice_exam` followed by the arguments in order, separated by spaces: `/mcp__colzes-dev__practice_exam 240171`, or `/mcp__colzes-dev__practice_exam 240171 convecció 3-problemes no pdf`. Keep each value to one word, since a space starts the next argument. If your version asks for the arguments one by one instead, use that, and note it.
+- **Claude Code:** type `/mcp__colzes-dev__practice_exam` followed by the arguments in order, separated by spaces: `/mcp__colzes-dev__practice_exam 240171`, or `/mcp__colzes-dev__practice_exam 240171 convecció 3-problemes 1 no pdf`. Keep each value to one word, since a space starts the next argument. If your version asks for the arguments one by one instead, use that, and note it.
 - **Claude Desktop:** from the `+` menu, pick the Colzes prompt **Practice Exam**, fill in the form, and send.
-- **Terminal (just to see the text):** `cz --method prompts/get --prompt-name practice_exam --prompt-args subject=240171 --prompt-args solutions=no`. The text starts `Build a Practice Exam for me from real UPC past Exams, using the Colzes tools.`, has `Subject: 240171`, and with `solutions=no` says `Solutions: do not include solutions.`
+- **Terminal (just to see the text):** `cz --method prompts/get --prompt-name practice_exam --prompt-args subject=240171 --prompt-args solutions=no`. The text starts `Build a Practice Exam for me from real UPC past Exams, using the Colzes tools.`, has `Subject: 240171`, and with `solutions=no` says `Solutions: do not include solutions.` Without `solutions`, it uses the default `on-demand` wording (`prepare_practice_exam` → `save_practice_exam` → `add_practice_exam_solutions`).
 
-**Run it** for 240171 (logged in, ideally after F11d, or with a few Exams read) with solutions on. A **good answer**:
+**Run it** for 240171 (logged in, ideally after F11d, or with a few Exams read) with the default `solutions: on-demand`. A **good answer**:
 
-- calls `find_subjects`, then `list_exams` (looking at `kind_counts` and `kind_source`), then `search_exams` in Catalan, Spanish and English, then `get_exam` on several Exams (maybe the PDF for diagrams);
+- calls `prepare_practice_exam` once with `subject` (and `topics` in Catalan, Spanish and English if asked). It resolves the Subject (applying your default School and Degree Plan), checks login locally with no HTTP requests, selects recent Exams (2–3 by default; 6–8 when `count > 1`), downloads and cleans their text concurrently, and automatically replaces cover-only scans or wrong-kind Exams (falling back to `search_exams` / `get_exam` or a PDF resource only if needed);
 - writes **new** questions in the style and level of the source Exams, not a copy of one Exam;
-- after **every** question, cites the source Exam(s) by title, year and `upcommons_link` (`https://hdl.handle.net/2117/…`), and ends with a list of all source Exams;
-- keeps the solutions apart from the questions;
-- calls `save_practice_exam`, which writes **one HTML file**, `practice-exam-240171-<today>.html` (`-2` if that exists), in the session's folder, and **opens it in your browser by itself**; the agent tells you its full path. Formulas are typeset (KaTeX; needs a connection), and citations are links. The page shows one question at a time, with its solution folded under it, a timer that counts up from when you click Start, a Done box per question, and ←/→ to move. It follows your system's light or dark mode until you click the sun/moon button beside the title; from then on your choice wins and is remembered (in Chrome, Edge and Brave for every Practice Exam; in browsers that keep each file's storage apart, such as Firefox, for that file). To follow the system again, clear the browser's stored data for local files. Print is always light. Reloading keeps the time and the Done boxes; time with the page closed isn't counted. Print → Save as PDF has every question first, then the solutions, unfolded, from a new page, and the source list;
+- passes the source Exam IDs once in top-level `source_exam_ids` and cites them per question with 1-based `source_indices`, so Colzes renders every question's citations (title, year and `upcommons_link`, `https://hdl.handle.net/2117/…`) and a full source list at the end;
+- calls `save_practice_exam` with concise Markdown (`body`) and omits `solution` under the default `on-demand` mode, which writes **one HTML file**, `practice-exam-240171-<today>.html` (`-2` if that exists), in `~/Colzes` by default (unless you asked for another folder), and **opens it in your browser right away**. Formulas are typeset (KaTeX; needs a connection), and citations are links. The page shows one question at a time, with a collapsed **Solution** panel under it, a timer that counts up from when you click Start, a Done box per question, and ←/→ to move. It follows your system's light or dark mode until you click the sun/moon button beside the title; from then on your choice wins and is remembered (in Chrome, Edge and Brave for every Practice Exam; in browsers that keep each file's storage apart, such as Firefox, for that file). To follow the system again, clear the browser's stored data for local files. Print is always light. Reloading keeps the time and the Done boxes; time with the page closed isn't counted. Print → Save as PDF has every question first, then the solutions, unfolded, from a new page, and the source list;
+- immediately follows up in the same turn with `add_practice_exam_solutions` using the returned `exam_handle`: Colzes streams telegraphic worked solutions live into each question's collapsed **Solution** panel over a local-only (`127.0.0.1`) SSE bridge (no reload or return to chat needed) and atomically rewrites the saved HTML file on disk so reloads and offline opens have them permanently (preserving the timer, current question and Done boxes). The agent tells you the file's full path and lets you know the solutions are ready;
 - answers in the language you wrote in;
 - if it couldn't read enough (not logged in, nothing cached), says what's missing instead of inventing material presented as coming from real Exams.
 
-Try it once **logged out** too. The agent should tell you to run `colzes login` and not make up "real" questions.
+Try it once **logged out** too. `prepare_practice_exam` returns `status: "needs_login"` with no HTTP requests; the agent should call the `login` tool directly to open the browser sign-in (or ask you to run `npx colzes login` in a terminal if no browser is available) instead of making up "real" questions.
 
 - [ ] F12a: prompt found and filled in Claude Code (and/or Desktop).
 - [ ] F12b: the Practice Exam cites title, year and link per question, plus a source list.
-- [ ] F12c: logged out, the agent asks for `colzes login` instead of inventing material.
-- [ ] F12d: the default gives one `.html` file that opens in your browser by itself, with typeset formulas (root signs included), one question at a time, a working timer, folded solutions, a light/dark button that survives a reload, and a clean Print → Save as PDF.
+- [ ] F12c: logged out, the agent calls `login` (or asks for `npx colzes login`) instead of inventing material.
+- [ ] F12d: the default gives one `.html` file that opens in your browser right away, with typeset formulas (root signs included), one question at a time, a working timer, folded Solution panels populated live by `add_practice_exam_solutions` (and preserved on reload), a light/dark button that survives a reload, and a clean Print → Save as PDF.
 - [ ] F12g: note the time from sending the prompt to the page opening (before this change: 3.5 to 5 minutes).
 - [ ] F12e: with `format` `pdf`, the agent checks for `tectonic`, `latexmk` or `pdflatex`. If it finds one, you get a `.pdf` next to its `.tex`. If not (`command -v tectonic pdflatex latexmk` prints nothing), you get the HTML file and the agent says why. Note which happened.
 - [ ] F12f: with `count` `3`, you get three numbered files (`….html`, `…-2.html`, `…-3.html`), each opened, no question appears in two of them, and they draw on different source Exams where the Subject has enough.
@@ -660,6 +660,29 @@ Terminal form: `cz --method tools/call --tool-name set_default --tool-arg 'subje
 
 - [ ] F19 passes: asked once, applied with no question in a new session, never hides another School's Subject, changed and cleared on request, kept after logout.
 
+### F20. The `login` MCP tool
+
+**For:** signing in to UPCommons directly from chat, without switching to a terminal to run `npx colzes login`. It opens the exact same throwaway browser window (respecting `COLZES_BROWSER`, storing only the UPCommons session token in `session.json` with mode 600, deleting the temporary profile, and never seeing your password — ADR 0001).
+
+**Steps:**
+
+1. **Logged out:** run `node dist/cli.js logout` first, then ask the agent:
+   > Log me in to UPCommons in Colzes.
+   → `login {}`. Complete the UPC sign-in + 2FA in the browser window that opens.
+2. **Already logged in:** ask the agent to log in again (`login {}`).
+3. **Force re-login (optional):** ask the agent to force a fresh login (`login { force: true }`).
+
+**Expected:**
+
+1. The browser window opens, closes automatically after sign-in, and `login` returns `{ "logged_in": true, "already_logged_in": false, "expires_at": "<about 30 minutes ahead>", "message": "…" }`. The running server refreshes its session immediately (no restart needed), so `status` shows `logged_in: true` and restricted Exams work right away.
+2. When already logged in, `login {}` returns immediately with **no** browser window: `{ "logged_in": true, "already_logged_in": true, "expires_at": "…", "message": "Already logged in to UPCommons (session expires at …)." }`. Passing `force: true` opens the browser even with an active session.
+3. If the window is closed before sign-in finishes or no browser is available, `login` returns `logged_in: false` with a `message` that falls back to asking the student to run `npx colzes login` in a terminal.
+
+Terminal form: `cz --method tools/call --tool-name login` (add `--tool-arg force=true` to force).
+
+- [ ] F20a: logged out, `login {}` opens the browser, signs in from chat, and immediately enables restricted Exams.
+- [ ] F20b: while logged in, `login {}` returns immediately with `already_logged_in: true` and no browser window (and `force: true` re-opens it).
+
 ---
 
 ## 3. Troubleshooting
@@ -772,6 +795,8 @@ F18  privacy ............................ :
        eyJ count = <n> / session.json keys + mode / data dir + pdf modes = <…> / connections = <…>
 F19  default School and Degree Plan ..... :
        asked once / next use no question / other School found / change + clear:
+F20  login MCP tool ..................... :
+       logged out → browser sign-in / already_logged_in fast path / force:
 
 Anything else:
 ```

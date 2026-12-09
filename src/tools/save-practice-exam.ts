@@ -213,7 +213,7 @@ export const registerSavePracticeExam: RegisterTool = (server, { store, practice
 
       for (const rawId of [...topIds, ...perQuestionRawIds.flat()]) {
         if (!resolveCitation(rawId)) {
-          return failure(`No Exam with id "${rawId}" in the index. Cite only Exams you read with get_exam.`);
+          return failure(`No Exam with id "${rawId}" in the index. Cite only Exams you read with prepare_practice_exam or get_exam.`);
         }
       }
 

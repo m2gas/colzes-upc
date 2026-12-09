@@ -31,7 +31,7 @@ export const registerSyncSubject: RegisterTool = (server, { store, reader, sessi
         "downloads one file at a time at about 2 requests per second to be polite to UPCommons, so a Subject with " +
         "many Exams takes minutes; progress is reported when the client asks for it. Restricted Exams need the " +
         "student's UPCommons session: without one they're skipped as needs_login (not failures) and login_message " +
-        "says what to do (run `colzes login`, then sync again). To read just a few Exams, use get_exam instead.",
+        "says what to do (call the `login` tool or ask the student to run `npx colzes login`, then sync again). To read just a few Exams, use get_exam instead.",
       inputSchema: {
         subject_code: z.string().trim().min(1).describe('The Subject\'s official code, e.g. "240016".'),
       },
@@ -40,7 +40,7 @@ export const registerSyncSubject: RegisterTool = (server, { store, reader, sessi
         downloaded: z.number().int().describe("Exams downloaded by this call."),
         skipped: z.number().int().describe("Exams not downloaded: already on this machine, or needing a login."),
         failed: z.number().int().describe("Exams that couldn't be downloaded; each has a message. Syncing again retries them."),
-        skipped_needing_login: z.number().int().describe("Of the skipped, restricted Exams that need `colzes login`."),
+        skipped_needing_login: z.number().int().describe("Of the skipped, restricted Exams that need `npx colzes login`."),
         login_message: z
           .string()
           .nullable()

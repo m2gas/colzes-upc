@@ -105,6 +105,15 @@ describe("save_practice_exam", () => {
     const font = /url\(([^)]+)\)/.exec(face)![1];
     expect(html).toContain(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}">`);
     expect(html).toMatch(/--sans:"National Park",[^;]*sans-serif;/);
+
+    const katexCss = /<link rel="stylesheet"[^>]*katex\.min\.css[^>]*>/.exec(html)?.[0];
+    const katexJs = /<script[^>]*katex\.min\.js[^>]*>/.exec(html)?.[0];
+    const katexAuto = /<script[^>]*contrib\/auto-render\.min\.js[^>]*>/.exec(html)?.[0];
+    for (const tag of [katexCss, katexJs, katexAuto]) {
+      expect(tag).toBeDefined();
+      expect(tag).toMatch(/integrity="sha384-[A-Za-z0-9+/=]+"/);
+      expect(tag).toContain('crossorigin="anonymous"');
+    }
   });
 
   it("runs no script but its own", async () => {

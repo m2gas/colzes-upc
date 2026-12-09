@@ -59,7 +59,7 @@ export function browserLabel(name: BrowserName): string {
 /** Advice shared by every "no browser" error. */
 export const BROWSER_ADVICE =
   "Install Google Chrome, Brave or Firefox, or set COLZES_BROWSER to `chrome`, `brave`, `firefox` " +
-  "or the path of a browser's executable; then run `colzes login` again.";
+  "or the path of a browser's executable; then run `npx colzes login` again.";
 
 export type Choice = { ok: true; browser: FoundBrowser } | { ok: false; error: string };
 

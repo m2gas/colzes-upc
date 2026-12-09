@@ -204,7 +204,7 @@ export async function runInteractiveLogin(
       // Lazy-import to avoid a circular ESM initialization error with
       // `src/session/browser/auth-state.ts` importing `AUTH_INFO_KEY` from this module.
       const { localLoginBrowser } = await import("./browser/index.js");
-      browser = localLoginBrowser({ env, log: options.log });
+      browser = localLoginBrowser({ env, log: options.log, exitOnSignal: false });
     }
     const apiUrl = options.apiUrl ?? (env.COLZES_UPCOMMONS_URL || DEFAULT_UPCOMMONS_API);
     const upcommons = options.upcommons ?? createHttpUpcommonsClient({ baseUrl: apiUrl });

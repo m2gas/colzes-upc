@@ -31,6 +31,11 @@ export interface PracticeExamPage {
 /** Pinned so every Practice Exam renders the same; loaded from a CDN, so formulas need a connection. */
 const CDN = "https://cdn.jsdelivr.net";
 const KATEX = `${CDN}/npm/katex@0.16.11/dist`;
+const KATEX_SRI = {
+  css: "sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+",
+  js: "sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg",
+  autoRender: "sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk",
+} as const;
 /** National Park (SIL OFL 1.1): all weights in one 39 KB file, with every letter of Catalan, Spanish and English. */
 const FONT = `${CDN}/npm/@fontsource-variable/national-park@5.3.0/files/national-park-latin-wght-normal.woff2`;
 
@@ -345,9 +350,9 @@ export function renderPracticeExam(page: PracticeExamPage): string {
 <style id="cz-dark" media="${SYSTEM_DARK}">${DARK_CSS}</style>
 <script nonce="${nonce}">${MODE_JS}</script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${FONT}">
-<link rel="stylesheet" href="${KATEX}/katex.min.css">
-<script nonce="${nonce}" defer src="${KATEX}/katex.min.js"></script>
-<script nonce="${nonce}" defer src="${KATEX}/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="${KATEX}/katex.min.css" integrity="${KATEX_SRI.css}" crossorigin="anonymous">
+<script nonce="${nonce}" defer src="${KATEX}/katex.min.js" integrity="${KATEX_SRI.js}" crossorigin="anonymous"></script>
+<script nonce="${nonce}" defer src="${KATEX}/contrib/auto-render.min.js" integrity="${KATEX_SRI.autoRender}" crossorigin="anonymous"></script>
 <script nonce="${nonce}">
 addEventListener("DOMContentLoaded",()=>{if(window.renderMathInElement)renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:"$$",right:"$$",display:true},{left:"\\\\[",right:"\\\\]",display:true},{left:"$",right:"$",display:false},{left:"\\\\(",right:"\\\\)",display:false}]})});
 </script>
