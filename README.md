@@ -85,7 +85,7 @@ Any client that can start a local stdio server works: the command is `npx`, and 
 
 ## Log in to UPCommons
 
-To read restricted Exams, sign in once from a terminal:
+To read restricted Exams, either let your agent call the `login` tool directly from chat, or sign in once from a terminal:
 
 ```sh
 npx colzes login
@@ -95,7 +95,7 @@ A browser window opens at UPCommons. Sign in there with your usual UPC account, 
 
 - **Colzes never sees, asks for or stores your password.** You type it into UPC's page, not into Colzes.
 - The UPC single sign-on cookies aren't kept, so the stored token can't open your UPC email or intranet.
-- The token lasts 30 minutes, and Colzes renews it while the server is running. After a longer break, your agent will tell you to run `npx colzes login` again.
+- The token lasts 30 minutes, and Colzes renews it automatically while the server is running. After a longer break, your agent can open the login window again or ask you to run `npx colzes login`.
 - A server that is already running picks up a new login or logout without a restart.
 - The window opens in **Google Chrome, Brave or Firefox**, whichever you have. If your default browser is one of them, Colzes uses it; otherwise it tries Chrome, then Brave, then Firefox (and Microsoft Edge or Chromium if you have neither). Snap and flatpak installs on Linux work too.
 - It's a separate, empty browser profile, not your everyday one: you won't be signed in to anything there, and your own profile, cookies and open windows aren't touched. You can keep your browser open while you log in.
@@ -115,13 +115,16 @@ These are the tools Colzes gives your agent. You don't call them yourself; just 
 
 | Tool | What it does |
 | --- | --- |
-| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan; without a filter, your [default](#your-default-school-and-degree-plan) applies. When nothing (or only a typo guess) matches in the index, it asks UPCommons and adds what it finds there (`live`); see below. |
+| `prepare_practice_exam` | Fast one-call setup for Practice Exams: resolves the Subject (by name, shorthand like `F1`/`M2`/`PRO1`, or code), checks login, and reads & cleans the top Exams concurrently. |
+| `find_subjects` | Finds Subjects by name (accents, case and "I" vs "1" don't matter, small typos are forgiven), shorthand/acronym or official code, best match first. Each result shows the Subject's Degree Plans, Schools, number of Exams and how it matched (`code`, `name`, `acronym`, `prefix`, `words`, `fragment` or `fuzzy`). You can filter by School or Degree Plan; without a filter, your [default](#your-default-school-and-degree-plan) applies. When nothing (or only a typo guess) matches in the index, it asks UPCommons and adds what it finds there (`live`); see below. |
 | `list_degree_plans` | Lists the Degree Plans with their number of Exams, so the agent can match "GETI 2022" to the right one. Only your default School's, once you have one, unless the agent asks for others. |
 | `list_exams` | Lists a Subject's Exams with year, kind, Partial number, language, whether solutions are included, access (open or restricted), whether it's downloaded, and a UPCommons link. You can filter by years, kind and language. |
 | `search_exams` | Keyword search over Exam titles and the text of the Exams you've downloaded. The agent searches in Catalan, Spanish and English. |
 | `get_exam` | Reads an Exam: downloads it the first time, then serves it from your computer. Returns the text and a link to the original PDF. |
 | `sync_subject` | Downloads every Exam of one Subject, so you can search all of it offline. PDFs are fetched when you open them. |
-| `save_practice_exam` | Lays out a Practice Exam your agent composed as an HTML page, saves it and opens it in your browser. It never overwrites a file. |
+| `save_practice_exam` | Lays out a Practice Exam your agent composed (Markdown or HTML) as an HTML page, saves it and opens it in your browser. It never overwrites a file. |
+| `add_practice_exam_solutions` | Streams worked solutions live into an open Practice Exam page from this session (via its `exam_handle`) and atomically rewrites the saved HTML file so reloads and offline opens have them permanently. |
+| `login` | Opens the same throwaway UPCommons browser login window directly from chat so you can authenticate without switching to a terminal. |
 | `set_default` | Remembers, changes or clears your default School and Degree Plan. |
 | `status` | Your default School and Degree Plan, whether you're logged in and until when, how fresh the index is, and how many Exams are indexed and downloaded. |
 
@@ -132,12 +135,12 @@ Colzes remembers your School and Degree Plan, so your agent doesn't keep asking 
 **When it's set:** on first use, if your School and Degree Plan are clear from the Subject you choose or from what you say. Many Subjects belong to several degrees; in that case the agent asks you once. Searching alone never sets it.
 
 - **To change or clear it**, tell your agent: "change my default to FIB, Grau en Enginyeria Informàtica (Pla 2010)", or "clear my default School and degree". Choosing a Subject from another School later doesn't change it. After you clear it, the agent doesn't ask again until you set a new one. Ask for Colzes' `status` to see it.
-- **It never hides other Schools.** If nothing matches well in your degree, Colzes searches every School and says so. An exact Subject code always works, and when other Subjects also match, the result says so. Name another School or degree ("Física I at FIB"), or ask for every School, and that wins for that search only.
+- **It never hides other Schools.** If nothing matches well in your degree, Colzes tries your default School first and then every School, saying so. An exact Subject code always works, and when other Subjects also match, the result says so. Name another School or degree ("Física I at FIB"), or ask for every School, and that wins for that search only.
 - It's kept in your [data folder](#where-your-data-lives), shared by all your agents there, and survives updates and `colzes logout`. It's never sent to UPCommons. If an update's index no longer has one of the names, Colzes ignores that name and says so.
 
 ### Subjects missing from the index
 
-The index ships with ETSEIB's Exams and tops itself up at every start. When you ask for a Subject it doesn't have (another School's, or one published since the seed was built), `find_subjects` asks UPCommons directly, across every School:
+The index ships with every UPC School's Exams and tops itself up automatically. When you ask for a Subject it doesn't have (for example, one published since the seed was built), `find_subjects` asks UPCommons directly, across every School:
 
 - It only asks when the index has no match, or only typo guesses (`fuzzy`). A normal search never leaves your computer.
 - It searches UPCommons' course field for your words, and adds only the Exams of Subjects whose name or code really matches your query, so a loose hit doesn't fill your index with unrelated Subjects. Those Subjects come back marked `match: "live"`.
@@ -201,20 +204,21 @@ Colzes also offers a **Practice Exam** prompt (`practice_exam`). In clients that
 - **topics**: what to focus on. The default is the whole Subject, weighted like its Exams;
 - **length**: for example "3 problems" or "like a Final". The default is a typical Final;
 - **count**: how many Practice Exams, 1 to 5. The default is 1. With more, each is its own numbered file (`practice-exam-<code>-<date>.html`, `-2`, `-3`, …), no question repeats across them, and their difficulty stays comparable;
-- **solutions**: yes or no. The default is yes, kept apart from the questions;
+- **solutions**: `on-demand` (default), `yes` (inline), or `no`. By default, your Practice Exam opens in the browser immediately so you can start working right away while your agent streams worked solutions live into each question's collapsed **Solution** panel (and saves them into the HTML file on disk so reloads and offline opens have them permanently);
 - **format**: the file you get. The default is `html`: one page that Colzes saves and opens in your browser, with formulas typeset (KaTeX, so it needs an internet connection), one question at a time, a timer, light or dark (it follows your system until you use the light/dark button), solutions folded away until you open them, and a print layout for Print → Save as PDF (all the questions, then the solutions). `pdf` asks your agent to typeset it with LaTeX, if a TeX engine such as `tectonic` is installed, and falls back to HTML if not. `markdown` gives a `.md` file.
 
-The prompt guides your agent through finding the Subject, picking and reading Exams, and composing the Practice Exam. Each question cites the Exams it was based on (title, year and UPCommons link). Your agent writes the Practice Exam itself: Colzes needs no AI API key, only lays out what the agent wrote, and never generates or grades anything. The file goes in your agent's current folder, or in `~/Colzes` if it names none. Set `COLZES_NO_OPEN=1` to save without opening.
+The prompt guides your agent through preparing the Subject's Exams (`prepare_practice_exam`), composing the Practice Exam (`save_practice_exam`), and streaming worked solutions (`add_practice_exam_solutions`). Each question cites the Exams it was based on (title, year and UPCommons link). Your agent writes the Practice Exam itself: Colzes needs no AI API key, only lays out what the agent wrote, and never generates or grades anything. The file goes in `~/Colzes` by default (or a folder you ask for). Set `COLZES_NO_OPEN=1` to save without opening.
 
 ## Privacy, data and licences
 
 - **Unofficial.** Colzes is a student project, not affiliated with UPC. UPCommons is UPC's repository; Colzes only uses its public API and, after you log in, the access your own account already has in a browser.
 - **No passwords.** Colzes never handles your UPC password. It stores only a 30-minute UPCommons session token, in a file only your user can read, and `colzes logout` deletes it.
-- **Restricted Exams stay on your computer.** Exams are downloaded with your own session and cached only in your local data folder. Colzes has no server of its own and sends Exams nowhere. Your agent sees an Exam only when it reads it.
+- **Restricted Exams stay on your computer.** Exams are downloaded with your own session and cached only in your local data folder. Colzes has no remote server of its own and sends Exams nowhere. Your agent sees an Exam only when it reads it.
+- **Local-only live solutions bridge.** While worked solutions are being streamed into an open Practice Exam HTML page, Colzes binds an ephemeral HTTP/SSE listener on `127.0.0.1` only, authenticated with a random per-exam token and accepting `file://` pages only (`Origin: null`). Once all solutions arrive, the rewritten HTML file on disk is completely self-contained with no loopback URL or `connect-src`.
 - **Exam PDFs are not ours to share.** Exams in UPCommons remain **all rights reserved** ("Tots els drets reservats") by their authors and UPC. Use them for your own study, and don't redistribute them.
 - **Metadata is CC0.** The Exam metadata shipped with Colzes (titles, Subjects, Degree Plans, dates) comes from UPCommons' public API, where it is published under CC0.
 - **Colzes' code is MIT-licensed** ([LICENSE](LICENSE)). The MIT licence covers the code only, not the Exams.
-- **Polite to UPCommons.** Colzes sends one request at a time, at most about two per second, with a user-agent that identifies it.
+- **Polite to UPCommons.** Colzes sends requests through a throttled client with a descriptive user-agent.
 
 ### Where your data lives
 

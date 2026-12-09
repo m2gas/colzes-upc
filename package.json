@@ -1,6 +1,6 @@
 {
   "name": "colzes",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Unofficial, student-made local MCP server to search and read UPC past Exams from UPCommons.",
   "keywords": [
     "mcp",
@@ -11,6 +11,10 @@
     "etseib"
   ],
   "license": "MIT",
+  "homepage": "https://github.com/m2gas/colzes-upc#readme",
+  "bugs": {
+    "url": "https://github.com/m2gas/colzes-upc/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/m2gas/colzes-upc.git"
@@ -24,6 +28,7 @@
   },
   "files": [
     "dist/**/*.js",
+    "assets/icon.svg",
     "config",
     "seed"
   ],
