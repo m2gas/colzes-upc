@@ -34,13 +34,13 @@ export const MONO = '"JetBrains Mono","Cascadia Code","SF Mono",monospace';
 export const EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
 export const FPS = 60;
-/** Beat lengths in frames (60 fps). Total 2460 = 41 s. */
+/** Beat lengths in frames (60 fps). Total 2166 ≈ 36.1 s (v2 pacing). */
 export const BEATS = {
   hook: 240,
-  reveal: 300,
-  prompt: 420,
-  exam: 840, // beats 4 + 5 (one continuous sheet)
-  privacy: 360,
+  reveal: 210,
+  prompt: 330,
+  exam: 876, // beats 4 + 5 (one continuous sheet)
+  privacy: 210,
   end: 300,
 };
 export const EXAM_BEAT4 = 480;

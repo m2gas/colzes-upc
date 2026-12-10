@@ -8,12 +8,12 @@ const p = DARK;
 
 export const Prompt: React.FC<{ c: Copy["prompt"] }> = ({ c }) => {
   const f = useCurrentFrame();
-  const text = typed(c.text, f, 8, 1.05);
+  const text = typed(c.text, f, 6, 1.45);
   const typing = text.length < c.text.length;
   // Tight on the prompt box first, then pull back as the tool calls run.
-  const zoom = 1.14 - 0.14 * ease(f, 100, 150);
-  const rowAt = [130, 190, 250];
-  const doneAt = [175, 240, 330];
+  const zoom = 1.14 - 0.14 * ease(f, 66, 106);
+  const rowAt = [90, 130, 170];
+  const doneAt = [122, 162, 222];
   return (
     <AbsoluteFill style={{ background: p.bg, fontFamily: SANS }}>
       <DraftFrame p={p} />
@@ -49,7 +49,7 @@ export const Prompt: React.FC<{ c: Copy["prompt"] }> = ({ c }) => {
             <span style={{ fontFamily: MONO, fontSize: 42, color: p.accent, lineHeight: 1.35 }}>›</span>
             <div style={{ fontSize: 44, lineHeight: 1.3, color: p.ink, fontWeight: 450 }}>
               {text}
-              <Caret color={p.ink} h={44} on={typing || f < 120} />
+              <Caret color={p.ink} h={44} on={typing || f < 84} />
             </div>
           </div>
           <div style={{ borderTop: `1px solid ${p.rule}` }}>

@@ -8,22 +8,20 @@ import { ease } from "../ui";
 
 /** The Practice Exam page is laid out in a 1200×675 viewport and filmed by a camera. */
 const VW = 1200;
-const VH = 675;
+const VH = 599;
+/** Caption bar on top (120 px + 2 px rule); the browser viewport fills the rest. */
+const BAR_H = 122;
+const VIEW_H = 1080 - BAR_H;
 
 type Cam = { f: number; cx: number; cy: number; s: number };
 const FULL = { cx: VW / 2, cy: VH / 2, s: 1920 / VW };
-const PUSH = { cx: 890, cy: 506, s: 3.2 };
-const SOLZ = { cx: 640, cy: 391, s: 1.9 };
+const PUSH = { cx: 890, cy: 449, s: 3.2 };
 const CAMERA: Cam[] = [
   { f: 0, ...FULL },
   { f: 170, ...FULL },
   { f: 215, ...PUSH },
   { f: 355, ...PUSH },
   { f: 405, ...FULL },
-  { f: 530, ...FULL },
-  { f: 575, ...SOLZ },
-  { f: 728, ...SOLZ },
-  { f: 760, ...FULL },
 ];
 
 // Clicks (frames of this scene).
@@ -31,9 +29,9 @@ const CLICK = { run: 220, done: 280, next: 335, rail1: 510, sol: 590, mode: 768 
 const SOL_ARRIVES = 650;
 
 /** Scroll of the sheet, in page px. */
-const SCROLL1 = 250;
-const SCROLL2 = 330;
-const SCROLL3 = 560;
+const SCROLL1 = 211;
+const SCROLL2 = 291;
+const SCROLL3 = 601;
 
 const camAt = (f: number) => {
   let i = 0;
@@ -111,7 +109,7 @@ export const Exam: React.FC<{ lang: Lang; c: Copy["exam"] }> = ({ lang, c }) => 
   // ---- camera -------------------------------------------------------------
   const cam = camAt(f);
   const tx = 960 - cam.cx * cam.s;
-  const ty = 540 - cam.cy * cam.s;
+  const ty = VIEW_H / 2 - cam.cy * cam.s;
 
   // ---- measure click targets (page px) -----------------------------------
   const ref = useRef<HTMLDivElement>(null);
@@ -160,8 +158,7 @@ export const Exam: React.FC<{ lang: Lang; c: Copy["exam"] }> = ({ lang, c }) => 
       d.css +
       d.dark +
       `.czr{position:absolute;left:0;top:0;width:${VW}px;height:${VH}px;overflow:hidden;transform-origin:0 0}
-.czr .cz-stage{padding-top:180px}
-.czr .cz-body .katex{font-size:1.12em}`,
+.czr .cz-fade{position:absolute;left:calc(var(--f) + var(--zone) + 2px);right:calc(var(--f) + 2px);bottom:calc(var(--f) + var(--block));height:3.2rem;background:linear-gradient(to bottom,transparent,var(--bg) 75%);z-index:2;pointer-events:none}`,
     [d],
   );
 
@@ -169,11 +166,13 @@ export const Exam: React.FC<{ lang: Lang; c: Copy["exam"] }> = ({ lang, c }) => 
   return (
     <AbsoluteFill style={{ background: p.bg, overflow: "hidden" }}>
       <style>{css}</style>
+      <CaptionBar dark={dark} head={beat5 ? c.head5 : c.head4} sub={beat5 ? c.sub5 : c.sub4} at={beat5 ? EXAM_BEAT4 : 0} />
+      <div style={{ position: "absolute", left: 0, top: BAR_H, width: 1920, height: VIEW_H, overflow: "hidden" }}>
       <div
         ref={ref}
         className={`czr js cz-modes${dark ? " dark" : ""}`}
         style={{ transform: `translate(${tx}px, ${ty}px) scale(${cam.s})` }}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: html + '<div class="cz-fade"></div>' }}
       />
       {showCursor && (
         <>
@@ -201,35 +200,39 @@ export const Exam: React.FC<{ lang: Lang; c: Copy["exam"] }> = ({ lang, c }) => 
           </svg>
         </>
       )}
-      <Plate dark={dark} head={beat5 ? c.head5 : c.head4} sub={beat5 ? c.sub5 : c.sub4} at={beat5 ? EXAM_BEAT4 : 0} />
+      </div>
     </AbsoluteFill>
   );
 };
 
-/** Caption plate: a solid drafting label pinned top-left, inside the sheet's frame. */
-const Plate: React.FC<{ dark: boolean; head: string; sub: string; at: number }> = ({ dark, head, sub, at }) => {
+/** Caption bar: 120 px band above the browser viewport, closed by a 2 px rule. */
+const CaptionBar: React.FC<{ dark: boolean; head: string; sub: string; at: number }> = ({ dark, head, sub, at }) => {
   const f = useCurrentFrame();
   const t = ease(f, at, at + 16);
-  const bg = dark ? DARK.ink : LIGHT.ink;
-  const fg = dark ? DARK.bg : LIGHT.bg;
-  const accent = dark ? "#c5381c" : "#f2845c";
+  const p = dark ? DARK : LIGHT;
   return (
     <div
       style={{
         position: "absolute",
-        left: 150,
-        top: 66,
-        maxWidth: 1660,
-        background: bg,
-        color: fg,
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: BAR_H,
+        boxSizing: "border-box",
+        borderBottom: `2px solid ${p.rule}`,
+        background: p.bg,
         fontFamily: SANS,
-        padding: "22px 40px 26px",
-        borderLeft: `8px solid ${accent}`,
-        clipPath: `inset(0 ${(1 - t) * 100}% 0 0)`,
+        display: "flex",
+        alignItems: "center",
+        gap: 28,
+        padding: "0 72px",
       }}
     >
-      <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.08 }}>{head}</div>
-      <div style={{ fontSize: 40, fontWeight: 450, lineHeight: 1.25, marginTop: 8, opacity: 0.86 }}>{sub}</div>
+      <div style={{ width: 8, alignSelf: "stretch", margin: "22px 0", background: p.accent }} />
+      <div style={{ clipPath: `inset(0 ${(1 - t) * 100}% 0 0)` }}>
+        <div style={{ fontSize: 50, fontWeight: 700, lineHeight: 1.05, color: p.ink, whiteSpace: "nowrap" }}>{head}</div>
+        <div style={{ fontSize: 31, fontWeight: 450, lineHeight: 1.25, marginTop: 4, color: p.soft, whiteSpace: "nowrap" }}>{sub}</div>
+      </div>
     </div>
   );
 };

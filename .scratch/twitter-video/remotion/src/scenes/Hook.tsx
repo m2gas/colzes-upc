@@ -61,42 +61,38 @@ const Counter: React.FC<{ c: Copy["hook"] }> = ({ c }) => {
 
 const SchoolStrip: React.FC = () => {
   const f = useCurrentFrame();
-  const appear = ease(f, 20, 40);
+  const rule = ease(f, 14, 34);
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: 128,
-        right: 128,
-        bottom: 120,
-        display: "flex",
-        borderTop: `2px solid ${p.rule}`,
-        borderBottom: `2px solid ${p.rule}`,
-        clipPath: `inset(0 ${(1 - appear) * 100}% 0 0)`,
-      }}
-    >
-      {SCHOOLS.map((s, i) => {
-        const on = f >= 40 + i * 10 && f < 40 + i * 10 + 12;
-        const lit = f >= 40 + i * 10;
-        return (
-          <div
-            key={s}
-            style={{
-              flex: 1,
-              textAlign: "center",
-              padding: "22px 0",
-              borderLeft: i ? `1px solid ${p.rule}` : undefined,
-              fontFamily: MONO,
-              fontWeight: 700,
-              fontSize: 38,
-              background: on ? p.ink : "transparent",
-              color: on ? p.bg : lit ? p.ink : p.line,
-            }}
-          >
-            {s}
-          </div>
-        );
-      })}
+    <div style={{ position: "absolute", left: 128, right: 128, bottom: 120 }}>
+      <div style={{ height: 2, width: `${rule * 100}%`, background: p.rule }} />
+      <div style={{ display: "flex" }}>
+        {SCHOOLS.map((s, i) => {
+          const at = 24 + i * 9;
+          const on = f >= at && f < at + 12;
+          const shown = f >= at;
+          return (
+            <div
+              key={s}
+              style={{
+                flex: "1 1 0",
+                minWidth: 0,
+                textAlign: "center",
+                padding: "22px 0",
+                borderLeft: i && shown ? `1px solid ${p.rule}` : "1px solid transparent",
+                fontFamily: MONO,
+                fontWeight: 700,
+                fontSize: 36,
+                background: on ? p.ink : "transparent",
+                color: on ? p.bg : p.ink,
+                opacity: shown ? 1 : 0,
+              }}
+            >
+              {s}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ height: 2, width: `${rule * 100}%`, background: p.rule }} />
     </div>
   );
 };
@@ -115,14 +111,16 @@ const CARDS = [
 
 const Pdfs: React.FC<{ c: Copy["hook"] }> = ({ c }) => {
   const f = useCurrentFrame() - CUT;
-  const k = ease(f, 18, 44); // collapse
+  const k = ease(f, 26, 52); // collapse into the vermilion rule
   return (
     <AbsoluteFill style={{ fontFamily: SANS }}>
-      <div style={{ position: "absolute", left: 960, top: 420 }}>
+      <div style={{ position: "absolute", left: 960, top: 360 }}>
         {CARDS.map(([x, y, r], i) => {
+          const drop = ease(f, i * 2, i * 2 + 10);
           const w = interpolate(k, [0, 1], [210, 1000]);
           const h = interpolate(k, [0, 1], [270, 8]);
           const collapsed = k > 0.6;
+          const last = i === CARDS.length - 1;
           return (
             <div
               key={i}
@@ -131,19 +129,23 @@ const Pdfs: React.FC<{ c: Copy["hook"] }> = ({ c }) => {
                 width: w,
                 height: h,
                 left: -w / 2 + x * (1 - k),
-                top: -h / 2 + y * (1 - k),
-                transform: `rotate(${r * (1 - k)}deg)`,
-                background: collapsed ? p.accent : p.sel,
-                border: collapsed ? "none" : `1.5px solid ${p.line}`,
+                top: -h / 2 + y * (1 - k) - (1 - drop) * 40,
+                transform: `rotate(${(r + (1 - drop) * r) * (1 - k)}deg)`,
+                background: collapsed ? p.accent : p.bg,
+                border: collapsed ? "none" : `2px solid ${k > 0.25 ? p.accent : p.ink}`,
+                boxSizing: "border-box",
                 overflow: "hidden",
-                opacity: collapsed && i < CARDS.length - 1 ? 0 : 1,
+                opacity: f < i * 2 ? 0 : collapsed && !last ? 0 : 1,
               }}
             >
               {!collapsed && (
-                <div style={{ padding: 20, opacity: 1 - k * 1.6 }}>
-                  <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, color: p.soft }}>PDF</div>
+                <div style={{ padding: 18, opacity: Math.max(0, 1 - k * 2) }}>
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 32, color: p.ink }}>PDF</span>
+                    <span style={{ width: 34, height: 34, borderLeft: `2px solid ${p.ink}`, borderBottom: `2px solid ${p.ink}` }} />
+                  </div>
                   {[0, 1, 2, 3, 4].map((j) => (
-                    <div key={j} style={{ height: 8, background: p.line, marginTop: 16, width: `${90 - j * 12}%` }} />
+                    <div key={j} style={{ height: 0, borderTop: `2px solid ${p.line}`, marginTop: 22, width: `${92 - j * 13}%` }} />
                   ))}
                 </div>
               )}
@@ -152,7 +154,7 @@ const Pdfs: React.FC<{ c: Copy["hook"] }> = ({ c }) => {
         })}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 540, display: "flex", justifyContent: "center" }}>
-        <Caption p={p} head={c.question} at={40} headSize={88} align="center" />
+        <Caption p={p} head={c.question} at={CUT + 46} headSize={88} align="center" />
       </div>
     </AbsoluteFill>
   );

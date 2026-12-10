@@ -1,5 +1,6 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { Img, interpolate, useCurrentFrame } from "remotion";
+import icon from "../../../../assets/icon.svg";
 import { EASE, MONO, Palette, SANS } from "./theme";
 
 /** Pen tick from the Practice Exam page (the "Done" mark). */
@@ -149,3 +150,22 @@ export const Caret: React.FC<{ color: string; h: number; on?: boolean }> = ({ co
     />
   );
 };
+
+/** Official Colzes icon (assets/icon.svg) paired with the COLZES wordmark. */
+export const Logo: React.FC<{ p: Palette; size: number }> = ({ p, size }) => (
+  <div style={{ display: "inline-flex", alignItems: "center", gap: size * 0.32 }}>
+    <Img src={icon} style={{ width: size * 1.25, height: size * 1.25, display: "block" }} />
+    <span
+      style={{
+        fontFamily: SANS,
+        fontWeight: 700,
+        fontSize: size,
+        lineHeight: 1,
+        letterSpacing: "0.06em",
+        color: p.ink,
+      }}
+    >
+      COLZES
+    </span>
+  </div>
+);

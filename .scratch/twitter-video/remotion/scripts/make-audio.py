@@ -15,12 +15,12 @@ import numpy as np
 
 SR = 48000
 FPS = 60
-DUR = 41.0
+DUR = 2166 / 60
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 
 # Beat offsets (frames), as in src/theme.ts
-HOOK, REVEAL, PROMPT, EXAM, PRIVACY, END = 0, 240, 540, 960, 1800, 2160
+HOOK, REVEAL, PROMPT, EXAM, PRIVACY, END = 0, 240, 450, 780, 1656, 1866
 
 L = np.zeros(N)
 R = np.zeros(N)
@@ -167,19 +167,19 @@ add(click(4200, 220, 0.5), 0.0, 0.35)
 for i in range(8):
     add(click(2600 + i * 120, 260, 0.4, 0.02), at(HOOK + 40 + i * 10), 0.16, pan=-0.6 + i * 0.17)
 add(click(3000, 200, 0.6), at(HOOK + 150), 0.25)
-add(thud(), at(HOOK + 150 + 40), 0.35)
+add(thud(), at(HOOK + 150 + 48), 0.35)
 
 # Reveal: hard cut, wordmark snap, install command typed, three pills
 add(click(3600, 200, 0.5), at(REVEAL), 0.28)
 add(click(2200, 140, 0.5, 0.04), at(REVEAL + 10), 0.3)
-typing(REVEAL, 66, 0.6, len("claude mcp add colzes -- npx -y @m2gas/colzes"), 0.22)
+typing(REVEAL, 54, 0.78, len("claude mcp add colzes -- npx -y @m2gas/colzes"), 0.22)
 for i in range(3):
-    add(click(2800, 240, 0.4, 0.02), at(REVEAL + 150 + i * 12), 0.18)
+    add(click(2800, 240, 0.4, 0.02), at(REVEAL + 122 + i * 10), 0.18)
 
 # Prompt: question typed, tool calls tick done
 add(click(3600, 200, 0.5), at(PROMPT), 0.22)
-typing(PROMPT, 8, 1.05, 80, 0.2)
-for f in (175, 240, 330):
+typing(PROMPT, 6, 1.45, 80, 0.2)
+for f in (122, 162, 222):
     add(click(3400, 200, 0.3, 0.03), at(PROMPT + f), 0.2)
     add(click(5100, 260, 0.2, 0.02), at(PROMPT + f) + 0.035, 0.12)
 

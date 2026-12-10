@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Copy } from "../copy";
 import { LIGHT, MONO, SANS } from "../theme";
-import { Caption, DraftFrame, ease, Wordmark } from "../ui";
+import { Caption, DraftFrame, ease, Logo } from "../ui";
 
 const p = LIGHT;
 
@@ -14,7 +14,7 @@ export const EndCard: React.FC<{ c: Copy["end"] }> = ({ c }) => {
     <AbsoluteFill style={{ background: p.bg, fontFamily: SANS }}>
       <DraftFrame p={p} draw={18} />
       <div style={{ position: "absolute", top: 100, left: 0, right: 0, textAlign: "center", opacity: f >= 6 ? 1 : 0 }}>
-        <Wordmark p={p} size={120} />
+        <Logo p={p} size={110} />
         <div style={{ fontFamily: MONO, fontSize: 36, color: p.soft, marginTop: 26 }}>@m2gas/colzes</div>
       </div>
       <div style={{ position: "absolute", top: 448, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
@@ -25,16 +25,16 @@ export const EndCard: React.FC<{ c: Copy["end"] }> = ({ c }) => {
           style={{
             background: p.ink,
             color: p.bg,
-            padding: "26px 52px",
+            padding: "26px 48px",
             fontFamily: MONO,
-            fontSize: 54,
+            fontSize: 44,
             fontWeight: 500,
             borderLeft: `10px solid ${p.accent}`,
             opacity: box > 0 ? 1 : 0,
             clipPath: `inset(0 ${(1 - box) * 100}% 0 0)`,
           }}
         >
-          <span style={{ color: "#f2845c", marginRight: 26 }}>$</span>npx -y @m2gas/colzes
+          <span style={{ color: "#f2845c", marginRight: 26 }}>$</span>claude mcp add colzes -- npx -y @m2gas/colzes
         </div>
       </div>
       <div
