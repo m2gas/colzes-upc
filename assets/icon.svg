@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#c026d3"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">UM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Colzes">
+  <rect x="1" y="1" width="62" height="62" rx="10" fill="#181817" stroke="#3d3b37" stroke-width="1.5"/>
+  <rect x="9" y="9" width="46" height="46" rx="1.5" fill="none" stroke="#5c5952" stroke-width="1.5"/>
+  <line x1="16" y1="9" x2="16" y2="46.5" stroke="#45433e" stroke-width="1.25"/>
+  <line x1="9" y1="46.5" x2="55" y2="46.5" stroke="#45433e" stroke-width="1.25"/>
+  <line x1="42" y1="46.5" x2="42" y2="55" stroke="#45433e" stroke-width="1.25"/>
+  <rect x="9" y="25.75" width="7" height="4" fill="#c5381c"/>
+  <path d="M 44 18.5 H 27 V 37 H 44" fill="none" stroke="#f0eee9" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="12.5" y="50" width="16" height="1.75" fill="#5c5952"/>
+  <rect x="44.75" y="49.5" width="7.5" height="2.75" fill="#c5381c"/>
 </svg>
