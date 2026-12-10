@@ -583,3 +583,17 @@ Record a decision whenever you chose between real options. That includes interpr
 
 
 
+
+## 2026-12-10 · X launch video (Remotion, CA + EN cuts) · `claude/project-thread-v1yjh3`
+
+- **Build the video as a Remotion project under `.scratch/twitter-video/remotion/`, with two compositions (`Colzes-CA`, `Colzes-EN`) sharing every scene and differing only in copy.** The brief has two cuts; one codebase keeps timing and design identical. The Catalan cut is rendered first because the request was in Catalan. (`.scratch/twitter-video/remotion/src/Root.tsx`, `src/copy.ts`)
+- **Generate the demo Practice Exam with Colzes' real renderer (`renderPracticeExam`) instead of hand-copied HTML.** The brief's `demo-practice-exam-{en,ca}.html` were not in the repo; `scripts/build-exam.ts` now writes them from 100% original Termotècnia problems, so the sheet in the video is the real UI. (`.scratch/twitter-video/remotion/scripts/build-exam.ts`, `.scratch/twitter-video/demo-practice-exam-{en,ca}.html`)
+- **Drive the real page CSS + markup frame by frame inside Remotion (a 1200×675 "viewport" filmed by a camera transform) rather than screen-recording a browser.** Deterministic frames, exact timer/Done/Next/solutions/dark-mode states, and push-ins that keep UI text ≥ 28 px. Rejected: Playwright screen capture (non-deterministic, and `cdn.jsdelivr.net` is blocked in the build container). (`src/scenes/Exam.tsx`)
+- **Pre-render KaTeX at build time with the npm `katex@0.16.11` package and load National Park from `@fontsource-variable/national-park@5.3.0`.** Same versions the production page pins from the CDN; no raw `$…$` can appear on screen. (`scripts/build-exam.ts`, `src/theme.ts`)
+- **Cite real CC0 metadata for Subject 240171 Finals: handles 2117/463523 (2026), 2117/382180 (2023), 2117/368029 (2022).** The 2026 title is stored as `TERMOTÈCNIA ( Examen final 1r quadrimestre)`; the stray space is dropped on screen because it reads as a typo in a close-up. The "5 Finals, 2022–2026" count in the prompt beat matches the seed. (`scripts/build-exam.ts`, `src/copy.ts`)
+- **Beat 5 shows the real live-solutions flow: the cursor returns to Question 1 via the left rail, opens `Solution 1`, which shows "Preparing solutions…" with a vermilion pulse, then fills with the worked solution.** The brief puts Solution 1 after the jump to Question 2; going back through the rail is the honest way to reach it. (`src/scenes/Exam.tsx`)
+- **No audio track.** The brief makes audio optional and the video must work muted; no licensed ambient bed was available. (`.scratch/twitter-video/remotion`)
+- **Catalan copy: "per als exàmens d'UPCommons" instead of the brief's "pels".** Normative Catalan for a public launch. (`src/copy.ts`)
+- **Exam-beat captions sit on a solid drafting plate (68 px headline, 40 px sub) pinned top-left; other beats use 76–88 px headlines with 44–48 px subs.** A 64 px sub line would not fit on one line at 1080p for the longer Catalan captions. (`src/scenes/Exam.tsx`, `src/ui.tsx`)
+- **Rendered MP4s are not committed.** They are delivered as files; `out/` and `node_modules/` stay out of git. (`.scratch/twitter-video/remotion/.gitignore`)
+- **Final encode: Remotion master from PNG frames, then x264 `-b:v 9M -maxrate 10M`, `yuv420p` TV range, `+faststart`.** Remotion's default JPEG frames produced `yuvj420p` (full range), which the brief rules out. The flat drafting graphics only need ~2–2.5 Mbps on average, so x264 stays below the 9 Mbps target without visible loss; 10 Mbps is the cap. (`.scratch/twitter-video/remotion/scripts/render.sh`)
